@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
-import { COUNTRIES, REGIONS, TOPICS } from '../src/data/mock';
+import { countryName, REGIONS, TOPICS } from '../src/data/mock';
 import { MAPS } from '../src/data/maps';
 import { useApp } from '../src/state';
 import { colors } from '../src/theme';
@@ -12,7 +12,7 @@ import { colors } from '../src/theme';
 export default function Posted() {
   const app = useApp();
   const mine = app.myPosts[0];
-  const name = COUNTRIES[app.country]?.ko ?? app.country;
+  const name = countryName(app.country);
   // 내 나라 위치 (예시 데이터에 없는 나라면 대한민국 위치로 보여 줘요)
   const kr = REGIONS.asia.bubbles.find((b) => b.id === app.country) ?? REGIONS.asia.bubbles[0];
   const topic = TOPICS.find((t) => t.id === mine?.topic)?.ko ?? '';
@@ -34,7 +34,7 @@ export default function Posted() {
         </Svg>
         <View style={styles.pill}>
           <Txt weight="bold" size={12} color={colors.bg}>
-            {name} {(kr.count + 1).toLocaleString('ko-KR')} (+1)
+            {name} {(app.counts[app.country] ?? 1).toLocaleString('ko-KR')} (+1)
           </Txt>
         </View>
       </View>
@@ -44,15 +44,11 @@ export default function Posted() {
           훌훌,{'\n'}내려놓았어요
         </Txt>
         <Txt size={15} color={colors.muted} style={{ lineHeight: 24 }}>
-          {name}에 불빛이 하나 더 켜졌어요.{'\n'}오늘 같은{' '}
+          {name}에 불빛이 하나 더 켜졌어요.{'\n'}
           <Txt weight="bold" size={15}>
             {topic}
           </Txt>{' '}
-          걱정을 털어놓은 사람이{' '}
-          <Txt weight="bold" size={15} color={colors.accent}>
-            128명
-          </Txt>{' '}
-          더 있어요.
+          걱정으로 올렸어요.
         </Txt>
       </View>
 
@@ -62,7 +58,7 @@ export default function Posted() {
             내가 털어놓은 걱정 · 방금
           </Txt>
           <Txt size={14} numberOfLines={2} style={{ lineHeight: 22 }}>
-            {mine.ko}
+            {mine.body}
           </Txt>
         </View>
       )}

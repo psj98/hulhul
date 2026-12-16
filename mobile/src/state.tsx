@@ -1,6 +1,7 @@
-import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getLocales } from 'expo-localization';
-import { MY_POSTS, Post, Topic } from './data/mock';
+import { api, ensureSignedIn, MyPost } from './api';
+import { Topic } from './data/mock';
 
 // 나라는 따로 고르지 않고 휴대폰의 지역 설정에서 정해요. GPS 위치는 쓰지 않아요.
 function detectCountry(): { country: string; lang: 'ko' | 'en' } {
@@ -10,18 +11,19 @@ function detectCountry(): { country: string; lang: 'ko' | 'en' } {
   return { country, lang };
 }
 
-type MyPost = Post & { date: string; resolved?: boolean };
-
 type AppState = {
   country: string;
   lang: 'ko' | 'en';
-  liked: Record<string, boolean>;
-  toggleLike: (id: string) => void;
+  ready: boolean; // 익명 로그인이 끝났는지
+  error: string | null;
+  counts: Record<string, number>;
+  refreshCounts: () => Promise<void>;
   draft: { text: string; topic: Topic };
   setDraft: (d: { text: string; topic: Topic }) => void;
   myPosts: MyPost[];
-  publishDraft: () => void;
-  toggleResolved: (id: string) => void;
+  refreshMine: () => Promise<void>;
+  publishDraft: () => Promise<void>;
+  toggleResolved: (id: string) => Promise<void>;
   notify: boolean;
   setNotify: (v: boolean) => void;
 };
@@ -30,24 +32,47 @@ const Ctx = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const detected = useMemo(detectCountry, []);
-  const [liked, setLiked] = useState<Record<string, boolean>>({ kr1: true });
-  const [draft, setDraft] = useState<{ text: string; topic: Topic }>({
-    text: '회사에서 실수를 한 뒤로 팀장님 눈치를 계속 보게 돼요. 출근길마다 배가 아프고, 그만두고 싶다가도 다음 달 카드값이 떠올라서 그냥 버티고 있어요.',
-    topic: 'work',
-  });
-  const [myPosts, setMyPosts] = useState<MyPost[]>(MY_POSTS.slice(1).map((p, i) => ({ ...p, resolved: i === 1 })));
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const [draft, setDraft] = useState<{ text: string; topic: Topic }>({ text: '', topic: 'work' });
+  const [myPosts, setMyPosts] = useState<MyPost[]>([]);
   const [notify, setNotify] = useState(true);
+
+  const refreshCounts = useCallback(async () => setCounts(await api.counts()), []);
+  const refreshMine = useCallback(async () => setMyPosts(await api.myPosts()), []);
+
+  useEffect(() => {
+    ensureSignedIn()
+      .then(() => setReady(true))
+      .then(() => Promise.all([refreshCounts(), refreshMine()]))
+      .catch((e: Error) => setError(e.message));
+  }, [refreshCounts, refreshMine]);
 
   const value: AppState = {
     ...detected,
-    liked,
-    toggleLike: (id) => setLiked((l) => ({ ...l, [id]: !l[id] })),
+    ready,
+    error,
+    counts,
+    refreshCounts,
     draft,
     setDraft,
     myPosts,
-    publishDraft: () =>
-      setMyPosts((ps) => [{ id: `me-${Date.now()}`, topic: draft.topic, minutesAgo: 0, date: '오늘', count: 0, ko: draft.text, en: '' }, ...ps]),
-    toggleResolved: (id) => setMyPosts((ps) => ps.map((p) => (p.id === id ? { ...p, resolved: !p.resolved } : p))),
+    refreshMine,
+    publishDraft: async () => {
+      await api.createPost(detected.country, draft.topic, draft.text, detected.lang);
+      setDraft({ text: '', topic: draft.topic });
+      await Promise.all([refreshCounts(), refreshMine()]);
+    },
+    toggleResolved: async (id) => {
+      const p = myPosts.find((x) => x.id === id);
+      if (!p) return;
+      setMyPosts((ps) => ps.map((x) => (x.id === id ? { ...x, resolved: !x.resolved } : x)));
+      await api.setResolved(id, !p.resolved).catch((e) => {
+        setMyPosts((ps) => ps.map((x) => (x.id === id ? { ...x, resolved: p.resolved } : x)));
+        throw e;
+      });
+    },
     notify,
     setNotify,
   };

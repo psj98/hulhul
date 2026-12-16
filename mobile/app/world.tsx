@@ -1,16 +1,26 @@
+import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BubbleMap } from '../src/components/BubbleMap';
 import { TabBar } from '../src/components/TabBar';
 import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
-import { CONTINENTS, COUNTRIES, TOP_COUNTRIES, TOTAL } from '../src/data/mock';
+import { CONTINENTS, countryName, sumByContinent, withCounts } from '../src/data/mock';
+import { useApp } from '../src/state';
 import { colors } from '../src/theme';
 
 // 세계 지도: 대륙별 버블. 버블이나 + 버튼을 누르면 대륙이 확대돼요.
 export default function World() {
   const { width } = useWindowDimensions();
   const w = Math.min(width, 480);
+  const app = useApp();
+  const { ready, refreshCounts } = app;
+  // 화면에 돌아올 때마다 새 숫자를 받아요
+  useFocusEffect(useCallback(() => { if (ready) refreshCounts().catch(() => {}); }, [ready, refreshCounts]));
+
+  const entries = Object.entries(app.counts);
+  const total = entries.reduce((s, [, n]) => s + n, 0);
+  const top = entries.sort((a, b) => b[1] - a[1]).slice(0, 3);
 
   return (
     <View style={styles.root}>
@@ -26,18 +36,23 @@ export default function World() {
               </IconButton>
             </View>
             <Txt weight="title" size={25} accessibilityRole="header">
-              오늘, 세계가 털어놓은 걱정
+              세계가 털어놓은 걱정
             </Txt>
             <Txt size={14} color={colors.muted}>
               <Txt weight="bold" size={14} color={colors.accent}>
-                {TOTAL.worries.toLocaleString('ko-KR')}
+                {total.toLocaleString('ko-KR')}
               </Txt>
               개 ·{' '}
               <Txt weight="bold" size={14}>
-                {TOTAL.countries}
+                {entries.length}
               </Txt>
               개 나라에서
             </Txt>
+            {app.error && (
+              <Txt size={13} color={colors.accent}>
+                서버에 연결하지 못했어요: {app.error}
+              </Txt>
+            )}
           </View>
 
           <View style={{ marginTop: 56, alignSelf: 'center' }}>
@@ -46,7 +61,7 @@ export default function World() {
               width={w}
               baseScale={0.75}
               insideLabelMin={29}
-              bubbles={CONTINENTS}
+              bubbles={withCounts(CONTINENTS, sumByContinent(app.counts))}
               labelSide={{ SA: 'left', AF: 'left', OC: 'left' }}
               onPressBubble={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
             />
@@ -61,23 +76,28 @@ export default function World() {
 
           <Sheet style={{ marginTop: 24, paddingBottom: 16 }}>
             <Txt weight="title" size={19} color={colors.sheetText}>
-              오늘 걱정이 많은 나라
+              걱정이 많은 나라
             </Txt>
-            {TOP_COUNTRIES.map((c, i) => (
+            {top.length === 0 && (
+              <Txt size={14} color={colors.sheetMuted}>
+                아직 올라온 걱정이 없어요. 처음으로 털어놓아 보세요.
+              </Txt>
+            )}
+            {top.map(([code, count], i) => (
               <Pressable
-                key={c.code}
+                key={code}
                 accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/country/[code]', params: { code: c.code } })}
-                style={[styles.rank, i < 2 && { borderBottomWidth: 1, borderBottomColor: colors.sheetLine }]}
+                onPress={() => router.push({ pathname: '/country/[code]', params: { code } })}
+                style={[styles.rank, i < top.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.sheetLine }]}
               >
                 <Txt weight="bold" color={i === 0 ? '#B5632A' : colors.sheetMuted} style={{ width: 24 }}>
                   {i + 1}
                 </Txt>
                 <Txt weight="medium" color={colors.sheetText} style={{ flex: 1 }}>
-                  {COUNTRIES[c.code].ko}
+                  {countryName(code)}
                 </Txt>
                 <Txt weight="bold" color={colors.sheetText}>
-                  {c.count.toLocaleString('ko-KR')}
+                  {count.toLocaleString('ko-KR')}
                 </Txt>
               </Pressable>
             ))}

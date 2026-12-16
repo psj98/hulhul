@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BubbleMap } from '../../src/components/BubbleMap';
 import { Button, Icon, IconButton, Sheet, Txt } from '../../src/components/ui';
-import { POSTS, REGIONS } from '../../src/data/mock';
+import { api, FeedPost } from '../../src/api';
+import { REGIONS, sumByContinent, withCounts } from '../../src/data/mock';
+import { useApp } from '../../src/state';
 import { colors } from '../../src/theme';
 
 // 대륙 확대: 나라별 버블. 버블을 누르면 아래 카드가 그 나라로 바뀌어요.
@@ -15,9 +17,26 @@ export default function Region() {
   const w = Math.min(width, 480);
   const [selected, setSelected] = useState(region.focus);
 
-  const bubbles = region.bubbles.map((b) => ({ ...b, hot: b.id === selected }));
-  const cur = region.bubbles.find((b) => b.id === selected)!;
-  const sample = POSTS[selected]?.[0];
+  const app = useApp();
+  const counted = withCounts(region.bubbles, app.counts);
+  const bubbles = counted.map((b) => ({ ...b, hot: b.id === selected }));
+  const cur = counted.find((b) => b.id === selected)!;
+  const total = sumByContinent(app.counts)[id === 'europe' ? 'EU' : 'AS'] ?? 0;
+
+  // 고른 나라에서 공감이 가장 많은 글 하나를 미리 보여 줘요
+  const [sample, setSample] = useState<FeedPost | null>(null);
+  useEffect(() => {
+    if (!app.ready) return;
+    let live = true;
+    setSample(null);
+    api
+      .countryPosts(selected)
+      .then((ps) => live && setSample([...ps].sort((a, b) => b.likes - a.likes)[0] ?? null))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [selected, app.ready]);
 
   return (
     <View style={styles.root}>
@@ -39,7 +58,7 @@ export default function Region() {
             {region.title}
           </Txt>
           <Txt weight="bold" color={colors.accent}>
-            {region.total.toLocaleString('ko-KR')}
+            {total.toLocaleString('ko-KR')}
           </Txt>
         </View>
         <IconButton label="축소해서 세계 보기" onPress={() => router.back()} style={styles.square}>
@@ -70,12 +89,11 @@ export default function Region() {
         </View>
         <View style={styles.quote}>
           <Txt size={14} color={colors.sheetText} style={{ lineHeight: 22 }}>
-            {sample ? `“${sample.ko}”` : '아직 미리 볼 글이 없어요.'}
+            {sample ? `“${sample.body}”` : '아직 미리 볼 글이 없어요.'}
           </Txt>
           {sample && (
             <Txt size={12} color={colors.sheetMuted}>
-              공감 {sample.count}
-              {sample.translatedFrom === 'en' ? ' · 영어에서 자동 번역됨' : ''}
+              공감 {sample.likes}
             </Txt>
           )}
         </View>

@@ -1,4 +1,4 @@
-// 예시 데이터예요. 실제 서버가 생기면 이 파일을 API 호출로 바꾸면 돼요.
+// 지도 위치·나라 이름 같은 고정 데이터예요. 걱정 글과 개수는 서버(src/api.ts)에서 받아요.
 import type { MapId } from './maps';
 
 export type Topic = 'work' | 'relation' | 'money' | 'health' | 'family' | 'etc';
@@ -22,8 +22,6 @@ export const COUNTRIES: Record<string, { ko: string; en: string }> = {
 };
 
 export type Bubble = { id: string; name: string; count: number; x: number; y: number; r: number; hot?: boolean; target?: string };
-
-export const TOTAL = { worries: 13830, countries: 87 };
 
 // 세계 지도(520×229 기준 좌표를 화면 폭 390에 맞춰 0.75배) 위 대륙 버블
 export const CONTINENTS: Bubble[] = [
@@ -75,32 +73,6 @@ export const REGIONS: Record<'asia' | 'europe', { title: string; total: number; 
   },
 };
 
-export const TOP_COUNTRIES = [
-  { code: 'KR', count: 2341 },
-  { code: 'US', count: 1980 },
-  { code: 'JP', count: 1204 },
-];
-
-export type Post = { id: string; topic: Topic; minutesAgo: number; ko: string; en: string; count: number; translatedFrom?: 'ko' | 'en' };
-
-export const POSTS: Record<string, Post[]> = {
-  KR: [
-    { id: 'kr1', topic: 'work', minutesAgo: 12, count: 482, ko: '취업 준비 2년째인데 주변은 다 자리 잡은 것 같아요. 나만 멈춰 있는 기분이라 명절이 벌써 무서워요.', en: 'Two years of job hunting, and it feels like everyone around me has settled down. I feel stuck, and I already dread the holidays.' },
-    { id: 'kr2', topic: 'relation', minutesAgo: 35, count: 317, ko: '친한 친구한테 서운한 게 쌓였는데, 말하면 관계가 끝날까 봐 계속 괜찮은 척하고 있어요.', en: 'I have been hurt by a close friend for a while, but I keep pretending I am fine because I am scared saying it will end things.' },
-    { id: 'kr3', topic: 'money', minutesAgo: 60, count: 254, ko: '월세가 또 올랐어요. 월급의 절반이 집값으로 나가니까 모으는 게 불가능하게 느껴져요.', en: 'My rent went up again. Half my paycheck goes to housing, so saving feels impossible.' },
-    { id: 'kr4', topic: 'health', minutesAgo: 120, count: 198, ko: '몇 달째 잠을 제대로 못 자요. 누우면 내일 할 일 생각이 멈추질 않아요.', en: 'I have not slept well in months. When I lie down, I cannot stop thinking about tomorrow.' },
-  ],
-  GB: [
-    { id: 'gb1', topic: 'money', minutesAgo: 20, count: 211, ko: '월세를 내고 나면 남는 게 하나도 없어요.', en: 'After rent, there is nothing left.', translatedFrom: 'en' },
-  ],
-};
-
-export const MY_POSTS: (Post & { date: string })[] = [
-  { id: 'me1', topic: 'work', minutesAgo: 0, date: '오늘', count: 128, ko: '회사에서 실수를 한 뒤로 팀장님 눈치를 계속 보게 돼요. 출근길마다 배가 아파요.', en: '' },
-  { id: 'me2', topic: 'relation', minutesAgo: 0, date: '12월 2일', count: 57, ko: '동생이랑 크게 싸우고 한 달째 말을 안 하고 있어요. 먼저 연락하기가 너무 어려워요.', en: '' },
-  { id: 'me3', topic: 'health', minutesAgo: 0, date: '11월 18일', count: 29, ko: '건강검진 결과를 기다리는 동안 아무것도 손에 안 잡혀요.', en: '' },
-];
-
 // 나라별 상담 연락처. 출시 전에 반드시 각 나라 공식 기관 번호를 다시 확인해야 해요.
 export const HELPLINES: Record<string, { name: string; number: string; note: string; tel: string }[]> = {
   KR: [
@@ -114,3 +86,47 @@ export const OTHER_HELPLINES = [
   { code: 'UK', number: '116 123' },
   { code: 'JP', number: '0570-783-556' },
 ];
+
+// 나라 → 대륙. 여기에 없는 나라도 나라 화면에는 나오고, 대륙 숫자에만 빠져요.
+const CONTINENT_LIST: Record<string, string> = {
+  NA: 'US CA MX GT CU HT DO HN NI SV CR PA JM PR BS',
+  SA: 'BR AR CO PE VE CL EC BO PY UY GY SR',
+  EU: 'GB IE FR DE NL BE LU ES PT IT CH AT PL CZ SK HU SE NO DK FI IS EE LV LT UA BY RO BG GR HR SI RS BA ME MK AL MD TR RU',
+  AF: 'NG EG ZA KE ET GH MA DZ TN TZ UG SN CI CM AO SD ZW ZM RW',
+  AS: 'KR JP CN TW HK MN IN PK BD LK NP VN TH MY SG ID PH KH LA MM SA AE IL IR IQ KZ UZ QA KW JO LB',
+  OC: 'AU NZ FJ PG',
+};
+export const CONTINENT_OF: Record<string, string> = Object.fromEntries(
+  Object.entries(CONTINENT_LIST).flatMap(([c, list]) => list.split(' ').map((code) => [code, c])),
+);
+
+export function sumByContinent(counts: Record<string, number>) {
+  const out: Record<string, number> = {};
+  for (const [code, n] of Object.entries(counts)) {
+    const c = CONTINENT_OF[code];
+    if (c) out[c] = (out[c] ?? 0) + n;
+  }
+  return out;
+}
+
+// 실제 개수로 버블을 다시 그려요. 위치는 그대로, 크기는 가장 많은 곳을 디자인 크기로 맞춰요.
+export function withCounts(bubbles: Bubble[], counts: Record<string, number>): Bubble[] {
+  const rMax = Math.max(...bubbles.map((b) => b.r));
+  const nMax = Math.max(1, ...bubbles.map((b) => counts[b.id] ?? 0));
+  return bubbles.map((b) => {
+    const n = counts[b.id] ?? 0;
+    return { ...b, count: n, r: n ? Math.max(10, rMax * Math.sqrt(n / nMax)) : 8, hot: n > 0 && n === nMax };
+  });
+}
+
+export function countryName(code: string, lang: 'ko' | 'en' = 'ko') {
+  const known = COUNTRIES[code]?.[lang];
+  if (known) return known;
+  const bubble = lang === 'ko' ? Object.values(REGIONS).flatMap((r) => r.bubbles).find((b) => b.id === code) : undefined;
+  if (bubble) return bubble.name;
+  try {
+    return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code;
+  } catch {
+    return code; // 이름 정보를 지원하지 않는 기기에서는 나라 코드로 보여요
+  }
+}

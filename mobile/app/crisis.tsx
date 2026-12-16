@@ -1,4 +1,5 @@
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
@@ -10,6 +11,7 @@ import { colors } from '../src/theme';
 export default function Crisis() {
   const app = useApp();
   const lines = HELPLINES[app.country] ?? HELPLINES.KR;
+  const [sending, setSending] = useState(false);
   const countryName = HELPLINES[app.country] ? COUNTRIES[app.country]?.ko ?? app.country : COUNTRIES.KR.ko;
 
   return (
@@ -79,11 +81,19 @@ export default function Crisis() {
       <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
         <Button label="글 고치기" variant="outline" style={{ flex: 1 }} onPress={() => router.back()} />
         <Button
-          label="그래도 올리기"
+          label={sending ? '올리는 중…' : '그래도 올리기'}
           style={{ flex: 1 }}
-          onPress={() => {
-            app.publishDraft();
-            router.replace('/posted');
+          onPress={async () => {
+            if (sending) return;
+            setSending(true);
+            try {
+              await app.publishDraft();
+              router.replace('/posted');
+            } catch (e) {
+              Alert.alert('올리지 못했어요', (e as Error).message);
+            } finally {
+              setSending(false);
+            }
           }}
         />
       </View>

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { api, ReportReason } from '../src/api';
 import { Button, Sheet, Txt } from '../src/components/ui';
 import { colors } from '../src/theme';
 
-const REASONS = [
+const REASONS: { id: ReportReason; title: string; desc: string }[] = [
   { id: 'danger', title: '작성자가 위험해 보여요', desc: '자해나 극단적인 생각이 걱정돼요' },
   { id: 'hate', title: '혐오·괴롭힘', desc: '누군가를 공격하거나 비하해요' },
   { id: 'privacy', title: '개인정보가 들어 있어요', desc: '이름, 연락처, 학교·회사 등' },
@@ -14,9 +15,21 @@ const REASONS = [
 
 // 글 신고·숨기기 (아래에서 올라오는 창)
 export default function Report() {
-  const [pick, setPick] = useState('danger');
-  // TODO: 서버가 생기면 신고 내용을 보내요. 지금은 창만 닫아요.
-  const done = () => router.back();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [pick, setPick] = useState<ReportReason>('danger');
+  const [sending, setSending] = useState(false);
+  // 신고하거나 숨긴 글은 나에게서 바로 사라져요. 3명이 신고하면 모두에게서 숨겨져요.
+  const done = async () => {
+    if (!id || sending) return;
+    setSending(true);
+    try {
+      await api.report(id, pick);
+      router.back();
+    } catch (e) {
+      Alert.alert('보내지 못했어요', (e as Error).message);
+      setSending(false);
+    }
+  };
 
   return (
     <View style={styles.root}>
@@ -57,7 +70,7 @@ export default function Report() {
         {pick === 'danger' && (
           <View style={styles.warn}>
             <Txt size={13} color={colors.warnText} style={{ lineHeight: 20 }}>
-              작성자에게 상담 연락처를 한 번 더 보여 주고, 운영팀이 먼저 확인해요.
+              신고가 기록되고 이 글은 나에게서 숨겨져요. 3명 이상 신고하면 모두에게서 숨겨져요.
             </Txt>
           </View>
         )}

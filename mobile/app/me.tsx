@@ -1,4 +1,6 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TabBar } from '../src/components/TabBar';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
@@ -9,7 +11,13 @@ import { colors } from '../src/theme';
 // 내가 털어놓은 걱정 (나만 볼 수 있어요)
 export default function Me() {
   const app = useApp();
-  const total = app.myPosts.reduce((s, p) => s + p.count, 0);
+  const { ready, refreshMine } = app;
+  useFocusEffect(useCallback(() => { if (ready) refreshMine().catch(() => {}); }, [ready, refreshMine]));
+  const total = app.myPosts.reduce((s, p) => s + p.likes, 0);
+  const day = (iso: string) => {
+    const d = new Date(iso);
+    return d.toDateString() === new Date().toDateString() ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  };
 
   return (
     <View style={styles.root}>
@@ -47,29 +55,34 @@ export default function Me() {
           <Txt size={13} color={colors.muted}>
             이 화면은 나만 볼 수 있어요.
           </Txt>
+          {app.myPosts.length === 0 && (
+            <Txt size={14} color={colors.muted}>
+              아직 털어놓은 걱정이 없어요.
+            </Txt>
+          )}
 
           {app.myPosts.map((p) => (
             <View key={p.id} style={styles.card}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Txt size={12} color={colors.muted}>
-                  {p.date} · {TOPICS.find((t) => t.id === p.topic)?.ko}
+                  {day(p.created_at)} · {TOPICS.find((t) => t.id === p.topic)?.ko}
                 </Txt>
                 <IconButton label="글 메뉴" style={{ width: 40, height: 32, marginRight: -10 }}>
                   <Icon name="more" size={18} color={colors.muted} />
                 </IconButton>
               </View>
-              <Txt style={{ lineHeight: 24 }}>{p.ko}</Txt>
+              <Txt style={{ lineHeight: 24 }}>{p.body}</Txt>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Icon name="heartFill" size={16} color={colors.accent} />
                   <Txt weight="bold" size={13} color={colors.accent}>
-                    {p.count}명이 공감했어요
+                    {p.likes}명이 공감했어요
                   </Txt>
                 </View>
                 <Button
                   label={p.resolved ? '훌훌 털어냈어요' : '이제 괜찮아요'}
                   variant={p.resolved ? 'accent' : 'outline'}
-                  onPress={() => app.toggleResolved(p.id)}
+                  onPress={() => app.toggleResolved(p.id).catch(() => Alert.alert('저장하지 못했어요. 다시 시도해 주세요.'))}
                   style={{ height: 36, borderRadius: 999, paddingHorizontal: 12 }}
                 />
               </View>

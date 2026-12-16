@@ -1,35 +1,38 @@
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { Button, Chip, CodeBadge, Icon, IconButton, Txt } from '../../src/components/ui';
-import { COUNTRIES, POSTS, REGIONS, TOPICS } from '../../src/data/mock';
+import { api, FeedPost, minutesAgo } from '../../src/api';
+import { countryName, REGIONS, TOPICS } from '../../src/data/mock';
 import { MAPS } from '../../src/data/maps';
 import { useApp } from '../../src/state';
 import { colors } from '../../src/theme';
 
 const T = {
   ko: {
-    today: (n: string) => `오늘 ${n}개의 걱정`,
+    today: (n: string) => `${n}개의 걱정`,
+    empty: '아직 이 나라에 올라온 걱정이 없어요.',
+    fail: '글을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.',
     most: '가장 많은 건',
     anon: '익명',
     metoo: '나도 그래요',
     share: '나도 털어놓기',
     tabs: ['공감 많은 순', '최신'],
-    ago: (m: number) => (m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`),
-    translated: '자동 번역됨 · 원문 보기',
+    ago: (m: number) => (m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`),
     report: '신고·숨기기',
   },
   en: {
-    today: (n: string) => `${n} worries today`,
+    today: (n: string) => `${n} worries`,
+    empty: 'No worries shared from here yet.',
+    fail: 'Could not load posts. Please try again soon.',
     most: 'Most about',
     anon: 'Anonymous',
     metoo: 'Me too',
     share: "Share what's on my mind",
     tabs: ['Most felt', 'Latest'],
-    ago: (m: number) => (m < 60 ? `${m} min ago` : `${Math.round(m / 60)} hr ago`),
-    translated: 'Translated from Korean · See original',
+    ago: (m: number) => (m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} d ago`),
     report: 'Report or hide',
   },
 };
@@ -70,11 +73,38 @@ export default function Country() {
   const [tab, setTab] = useState(0);
   const [topic, setTopic] = useState<string | null>(null);
 
-  const name = COUNTRIES[code]?.[lang] ?? code;
-  const all = POSTS[code] ?? [];
-  const total = REGIONS.asia.bubbles.concat(REGIONS.europe.bubbles).find((b) => b.id === code)?.count ?? all.length;
+  const [all, setAll] = useState<FeedPost[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ok' | 'fail'>('loading');
+  // 신고하고 돌아오거나 글을 올리고 왔을 때도 새로 받아요
+  useFocusEffect(
+    useCallback(() => {
+      if (!app.ready) return;
+      let live = true;
+      api
+        .countryPosts(code)
+        .then((ps) => live && (setAll(ps), setStatus('ok')))
+        .catch(() => live && setStatus('fail'));
+      return () => {
+        live = false;
+      };
+    }, [code, app.ready]),
+  );
+
+  const like = (p: FeedPost) => {
+    const flip = (x: FeedPost) => (x.id === p.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x);
+    setAll((ps) => ps.map(flip)); // 먼저 화면에 반영하고, 실패하면 되돌려요
+    api.toggleLike(p.id).catch(() => {
+      setAll((ps) => ps.map(flip));
+      Alert.alert(t.fail);
+    });
+  };
+
+  const name = countryName(code, lang);
+  const total = app.counts[code] ?? all.length;
+  const byTopic = all.reduce<Record<string, number>>((m, p) => ((m[p.topic] = (m[p.topic] ?? 0) + 1), m), {});
+  const most = Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0]?.[0];
   let posts = topic ? all.filter((p) => p.topic === topic) : all;
-  posts = tab === 1 ? [...posts].sort((a, b) => a.minutesAgo - b.minutesAgo) : [...posts].sort((a, b) => b.count - a.count);
+  posts = tab === 1 ? posts : [...posts].sort((a, b) => b.likes - a.likes); // 서버가 최신순으로 줘요
   const fmt = (n: number) => n.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
   const topicName = (id: string) => TOPICS.find((x) => x.id === id)![lang];
 
@@ -93,11 +123,15 @@ export default function Country() {
             <Txt weight="bold" size={14} color={colors.accent}>
               {t.today(fmt(total))}
             </Txt>
-            {' · '}
-            {t.most}{' '}
-            <Txt weight="bold" size={14}>
-              {topicName('work')}
-            </Txt>
+            {most && (
+              <>
+                {' · '}
+                {t.most}{' '}
+                <Txt weight="bold" size={14}>
+                  {topicName(most)}
+                </Txt>
+              </>
+            )}
           </Txt>
           <View style={styles.chips}>
             {t.tabs.map((label, i) => (
@@ -110,9 +144,18 @@ export default function Country() {
         </View>
 
         <View style={{ paddingHorizontal: 20, gap: 12 }}>
+          {status !== 'ok' && (
+            <Txt size={14} color={colors.muted}>
+              {status === 'fail' ? t.fail : ' '}
+            </Txt>
+          )}
+          {status === 'ok' && posts.length === 0 && (
+            <Txt size={14} color={colors.muted}>
+              {t.empty}
+            </Txt>
+          )}
           {posts.map((p) => {
-            const on = !!app.liked[p.id];
-            const translated = lang === 'en' && !p.translatedFrom;
+            const on = p.liked;
             return (
               <View key={p.id} style={styles.card}>
                 <View style={styles.cardTop}>
@@ -123,7 +166,7 @@ export default function Country() {
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                     <Txt size={12} color={colors.muted}>
-                      {t.anon} · {t.ago(p.minutesAgo)}
+                      {t.anon} · {t.ago(minutesAgo(p.created_at))}
                     </Txt>
                     <IconButton
                       label={t.report}
@@ -135,17 +178,12 @@ export default function Country() {
                   </View>
                 </View>
                 <Txt size={15} style={{ lineHeight: 25 }}>
-                  {lang === 'en' ? p.en : p.ko}
+                  {p.body}
                 </Txt>
-                {translated && (
-                  <Txt size={12} color={colors.muted}>
-                    {t.translated}
-                  </Txt>
-                )}
                 <Button
-                  label={`${t.metoo} · ${fmt(p.count + (on ? 1 : 0))}`}
+                  label={`${t.metoo} · ${fmt(p.likes)}`}
                   variant={on ? 'accent' : 'outline'}
-                  onPress={() => app.toggleLike(p.id)}
+                  onPress={() => like(p)}
                   icon={<Icon name={on ? 'heartFill' : 'heart'} size={18} color={on ? colors.bg : colors.textSoft} />}
                   style={{ alignSelf: 'flex-start', height: 40, borderRadius: 999 }}
                 />

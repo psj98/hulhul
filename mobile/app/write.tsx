@@ -1,8 +1,9 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, Icon, IconButton, Txt } from '../src/components/ui';
-import { COUNTRIES, TOPICS } from '../src/data/mock';
+import { countryName, TOPICS } from '../src/data/mock';
 import { looksLikeCrisis } from '../src/safety';
 import { useApp } from '../src/state';
 import { colors, fonts } from '../src/theme';
@@ -13,15 +14,21 @@ const MAX = 500;
 export default function Write() {
   const app = useApp();
   const { text, topic } = app.draft;
-  const countryName = COUNTRIES[app.country]?.ko ?? app.country;
+  const country = countryName(app.country);
+  const [sending, setSending] = useState(false);
 
-  const submit = () => {
-    if (!text.trim()) return;
+  const submit = async () => {
+    if (!text.trim() || sending) return;
     // 힘든 표현이 보이면 올리기 전에 도움받을 곳부터 보여 줘요
-    if (looksLikeCrisis(text)) router.push('/crisis');
-    else {
-      app.publishDraft();
+    if (looksLikeCrisis(text)) return router.push('/crisis');
+    setSending(true);
+    try {
+      await app.publishDraft();
       router.replace('/posted');
+    } catch (e) {
+      Alert.alert('올리지 못했어요', (e as Error).message);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -43,7 +50,7 @@ export default function Write() {
             <Icon name="lock" size={20} color={colors.accent} />
             <Txt size={13} color={colors.textSoft} style={{ flex: 1, lineHeight: 20 }}>
               <Txt weight="bold" size={13} color={colors.textSoft}>
-                {countryName}
+                {country}
               </Txt>
               에서 올리는 걸로 표시돼요.{'\n'}이름·아이디·프로필은 아무에게도 보이지 않아요.
             </Txt>
@@ -86,7 +93,7 @@ export default function Write() {
         </ScrollView>
 
         <View style={{ gap: 10, paddingBottom: 8 }}>
-          <Button label="훌훌 털어놓기" onPress={submit} style={{ height: 56 }} />
+          <Button label={sending ? '올리는 중…' : '훌훌 털어놓기'} onPress={submit} style={{ height: 56, opacity: sending || !text.trim() ? 0.6 : 1 }} />
           <Txt size={12} color={colors.muted} style={{ textAlign: 'center' }}>
             힘든 표현이 있으면 올리기 전에 도움받을 곳을 먼저 알려 드려요
           </Txt>
