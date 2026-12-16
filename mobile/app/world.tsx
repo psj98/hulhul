@@ -1,0 +1,110 @@
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { BubbleMap } from '../src/components/BubbleMap';
+import { TabBar } from '../src/components/TabBar';
+import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
+import { CONTINENTS, COUNTRIES, TOP_COUNTRIES, TOTAL } from '../src/data/mock';
+import { colors } from '../src/theme';
+
+// 세계 지도: 대륙별 버블. 버블이나 + 버튼을 누르면 대륙이 확대돼요.
+export default function World() {
+  const { width } = useWindowDimensions();
+  const w = Math.min(width, 480);
+
+  return (
+    <View style={styles.root}>
+      <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+          <View style={styles.header}>
+            <View style={styles.row}>
+              <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }}>
+                HULHUL
+              </Txt>
+              <IconButton label="메뉴" style={{ marginRight: -10 }}>
+                <Icon name="menu" />
+              </IconButton>
+            </View>
+            <Txt weight="title" size={25} accessibilityRole="header">
+              오늘, 세계가 털어놓은 걱정
+            </Txt>
+            <Txt size={14} color={colors.muted}>
+              <Txt weight="bold" size={14} color={colors.accent}>
+                {TOTAL.worries.toLocaleString('ko-KR')}
+              </Txt>
+              개 ·{' '}
+              <Txt weight="bold" size={14}>
+                {TOTAL.countries}
+              </Txt>
+              개 나라에서
+            </Txt>
+          </View>
+
+          <View style={{ marginTop: 56, alignSelf: 'center' }}>
+            <BubbleMap
+              map="world"
+              width={w}
+              baseScale={0.75}
+              insideLabelMin={29}
+              bubbles={CONTINENTS}
+              labelSide={{ SA: 'left', AF: 'left', OC: 'left' }}
+              onPressBubble={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
+            />
+          </View>
+
+          <View style={styles.hint}>
+            <Icon name="search" size={14} color={colors.label} />
+            <Txt size={12} color={colors.label}>
+              대륙을 누르면 나라별로 보여요
+            </Txt>
+          </View>
+
+          <Sheet style={{ marginTop: 24, paddingBottom: 16 }}>
+            <Txt weight="title" size={19} color={colors.sheetText}>
+              오늘 걱정이 많은 나라
+            </Txt>
+            {TOP_COUNTRIES.map((c, i) => (
+              <Pressable
+                key={c.code}
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/country/[code]', params: { code: c.code } })}
+                style={[styles.rank, i < 2 && { borderBottomWidth: 1, borderBottomColor: colors.sheetLine }]}
+              >
+                <Txt weight="bold" color={i === 0 ? '#B5632A' : colors.sheetMuted} style={{ width: 24 }}>
+                  {i + 1}
+                </Txt>
+                <Txt weight="medium" color={colors.sheetText} style={{ flex: 1 }}>
+                  {COUNTRIES[c.code].ko}
+                </Txt>
+                <Txt weight="bold" color={colors.sheetText}>
+                  {c.count.toLocaleString('ko-KR')}
+                </Txt>
+              </Pressable>
+            ))}
+          </Sheet>
+        </ScrollView>
+      </SafeAreaView>
+      <TabBar current="world" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  header: { paddingHorizontal: 20, paddingTop: 8, gap: 10 },
+  row: { height: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  hint: {
+    marginTop: 40,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+    borderRadius: 999,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  rank: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 46 },
+});

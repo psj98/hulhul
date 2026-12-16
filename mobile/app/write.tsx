@@ -1,0 +1,115 @@
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button, Chip, Icon, IconButton, Txt } from '../src/components/ui';
+import { COUNTRIES, TOPICS } from '../src/data/mock';
+import { looksLikeCrisis } from '../src/safety';
+import { useApp } from '../src/state';
+import { colors, fonts } from '../src/theme';
+
+const MAX = 500;
+
+// 털어놓기 (익명)
+export default function Write() {
+  const app = useApp();
+  const { text, topic } = app.draft;
+  const countryName = COUNTRIES[app.country]?.ko ?? app.country;
+
+  const submit = () => {
+    if (!text.trim()) return;
+    // 힘든 표현이 보이면 올리기 전에 도움받을 곳부터 보여 줘요
+    if (looksLikeCrisis(text)) router.push('/crisis');
+    else {
+      app.publishDraft();
+      router.replace('/posted');
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.root}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <View style={styles.top}>
+          <IconButton label="닫기" onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={{ marginLeft: -12 }}>
+            <Icon name="close" />
+          </IconButton>
+          <Txt weight="bold" size={16}>
+            털어놓기
+          </Txt>
+          <View style={{ width: 44 }} />
+        </View>
+
+        <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          <View style={styles.notice}>
+            <Icon name="lock" size={20} color={colors.accent} />
+            <Txt size={13} color={colors.textSoft} style={{ flex: 1, lineHeight: 20 }}>
+              <Txt weight="bold" size={13} color={colors.textSoft}>
+                {countryName}
+              </Txt>
+              에서 올리는 걸로 표시돼요.{'\n'}이름·아이디·프로필은 아무에게도 보이지 않아요.
+            </Txt>
+          </View>
+
+          <View style={{ gap: 8 }}>
+            <Txt weight="title" size={23} nativeID="worryLabel">
+              요즘 무엇이 마음을 무겁게 하나요?
+            </Txt>
+            <TextInput
+              accessibilityLabelledBy="worryLabel"
+              accessibilityLabel="걱정 입력"
+              multiline
+              maxLength={MAX}
+              value={text}
+              onChangeText={(v) => app.setDraft({ text: v, topic })}
+              placeholder="편하게 적어 보세요"
+              placeholderTextColor="#8B8FB3"
+              style={styles.input}
+              textAlignVertical="top"
+            />
+            <Txt size={12} color={colors.muted} style={{ alignSelf: 'flex-end' }}>
+              {text.length} / {MAX}
+            </Txt>
+          </View>
+
+          <View style={{ gap: 10 }}>
+            <Txt weight="bold" size={14}>
+              어떤 걱정인가요?{' '}
+              <Txt size={14} color={colors.muted}>
+                (같은 걱정끼리 모아 보여 줘요)
+              </Txt>
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {TOPICS.map((tp) => (
+                <Chip key={tp.id} label={tp.ko} on={topic === tp.id} onPress={() => app.setDraft({ text, topic: tp.id })} style={{ height: 40 }} />
+              ))}
+            </View>
+          </View>
+        </ScrollView>
+
+        <View style={{ gap: 10, paddingBottom: 8 }}>
+          <Button label="훌훌 털어놓기" onPress={submit} style={{ height: 56 }} />
+          <Txt size={12} color={colors.muted} style={{ textAlign: 'center' }}>
+            힘든 표현이 있으면 올리기 전에 도움받을 곳을 먼저 알려 드려요
+          </Txt>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
+  top: { height: 52, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  notice: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 14, padding: 14 },
+  input: {
+    height: 220,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    backgroundColor: colors.card,
+    padding: 16,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 24,
+    color: colors.text,
+  },
+});

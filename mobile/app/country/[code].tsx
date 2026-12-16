@@ -1,0 +1,181 @@
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { Button, Chip, CodeBadge, Icon, IconButton, Txt } from '../../src/components/ui';
+import { COUNTRIES, POSTS, REGIONS, TOPICS } from '../../src/data/mock';
+import { MAPS } from '../../src/data/maps';
+import { useApp } from '../../src/state';
+import { colors } from '../../src/theme';
+
+const T = {
+  ko: {
+    today: (n: string) => `오늘 ${n}개의 걱정`,
+    most: '가장 많은 건',
+    anon: '익명',
+    metoo: '나도 그래요',
+    share: '나도 털어놓기',
+    tabs: ['공감 많은 순', '최신'],
+    ago: (m: number) => (m < 60 ? `${m}분 전` : `${Math.round(m / 60)}시간 전`),
+    translated: '자동 번역됨 · 원문 보기',
+    report: '신고·숨기기',
+  },
+  en: {
+    today: (n: string) => `${n} worries today`,
+    most: 'Most about',
+    anon: 'Anonymous',
+    metoo: 'Me too',
+    share: "Share what's on my mind",
+    tabs: ['Most felt', 'Latest'],
+    ago: (m: number) => (m < 60 ? `${m} min ago` : `${Math.round(m / 60)} hr ago`),
+    translated: 'Translated from Korean · See original',
+    report: 'Report or hide',
+  },
+};
+
+function HeaderMap({ code }: { code: string }) {
+  const region = Object.values(REGIONS).find((r) => r.bubbles.some((b) => b.id === code));
+  const b = region?.bubbles.find((x) => x.id === code);
+  if (!region || !b) return <View style={{ height: 120 }} />;
+  const m = MAPS[region.map];
+  // 그 나라를 가운데보다 조금 오른쪽에 두고 2배로 확대해 보여 줘요
+  const vb = `${b.x - 120} ${b.y - 65} 195 100`;
+  return (
+    <View style={{ height: 200 }}>
+      <Svg width="100%" height={200} viewBox={vb} preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
+        <Path d={m.d} fill="#8A5F3F" stroke={colors.bg} strokeWidth={0.6} />
+        <Circle cx={b.x} cy={b.y} r={6} fill={colors.accent} fillOpacity={0.4} />
+        <Circle cx={b.x} cy={b.y} r={3.2} fill={colors.text} stroke={colors.bg} strokeWidth={1.4} />
+      </Svg>
+      <Svg width="100%" height={200} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0.35" stopColor={colors.bg} stopOpacity={0} />
+            <Stop offset="1" stopColor={colors.bg} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#fade)" />
+      </Svg>
+    </View>
+  );
+}
+
+// 나라별 걱정 + 공감. ?lang=en 이면 영어 화면(해외 사용자)으로 보여요.
+export default function Country() {
+  const { code = 'KR', lang: langParam } = useLocalSearchParams<{ code: string; lang?: string }>();
+  const app = useApp();
+  const lang = (langParam === 'en' || langParam === 'ko' ? langParam : app.lang) as 'ko' | 'en';
+  const t = T[lang];
+  const [tab, setTab] = useState(0);
+  const [topic, setTopic] = useState<string | null>(null);
+
+  const name = COUNTRIES[code]?.[lang] ?? code;
+  const all = POSTS[code] ?? [];
+  const total = REGIONS.asia.bubbles.concat(REGIONS.europe.bubbles).find((b) => b.id === code)?.count ?? all.length;
+  let posts = topic ? all.filter((p) => p.topic === topic) : all;
+  posts = tab === 1 ? [...posts].sort((a, b) => a.minutesAgo - b.minutesAgo) : [...posts].sort((a, b) => b.count - a.count);
+  const fmt = (n: number) => n.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
+  const topicName = (id: string) => TOPICS.find((x) => x.id === id)![lang];
+
+  return (
+    <View style={styles.root}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} stickyHeaderIndices={[]}>
+        <HeaderMap code={code} />
+        <View style={styles.head}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <CodeBadge code={code} strong />
+            <Txt weight="title" size={28} accessibilityRole="header">
+              {name}
+            </Txt>
+          </View>
+          <Txt size={14} color={colors.muted}>
+            <Txt weight="bold" size={14} color={colors.accent}>
+              {t.today(fmt(total))}
+            </Txt>
+            {' · '}
+            {t.most}{' '}
+            <Txt weight="bold" size={14}>
+              {topicName('work')}
+            </Txt>
+          </Txt>
+          <View style={styles.chips}>
+            {t.tabs.map((label, i) => (
+              <Chip key={label} label={label} on={tab === i && !topic} onPress={() => { setTab(i); setTopic(null); }} />
+            ))}
+            {TOPICS.slice(0, 3).map((tp) => (
+              <Chip key={tp.id} label={tp[lang]} on={topic === tp.id} onPress={() => setTopic(topic === tp.id ? null : tp.id)} />
+            ))}
+          </View>
+        </View>
+
+        <View style={{ paddingHorizontal: 20, gap: 12 }}>
+          {posts.map((p) => {
+            const on = !!app.liked[p.id];
+            const translated = lang === 'en' && !p.translatedFrom;
+            return (
+              <View key={p.id} style={styles.card}>
+                <View style={styles.cardTop}>
+                  <View style={styles.topicTag}>
+                    <Txt weight="medium" size={12} color={colors.textSoft}>
+                      {topicName(p.topic)}
+                    </Txt>
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Txt size={12} color={colors.muted}>
+                      {t.anon} · {t.ago(p.minutesAgo)}
+                    </Txt>
+                    <IconButton
+                      label={t.report}
+                      onPress={() => router.push({ pathname: '/report', params: { id: p.id } })}
+                      style={{ width: 36, height: 32, marginRight: -10 }}
+                    >
+                      <Icon name="more" size={18} color={colors.muted} />
+                    </IconButton>
+                  </View>
+                </View>
+                <Txt size={15} style={{ lineHeight: 25 }}>
+                  {lang === 'en' ? p.en : p.ko}
+                </Txt>
+                {translated && (
+                  <Txt size={12} color={colors.muted}>
+                    {t.translated}
+                  </Txt>
+                )}
+                <Button
+                  label={`${t.metoo} · ${fmt(p.count + (on ? 1 : 0))}`}
+                  variant={on ? 'accent' : 'outline'}
+                  onPress={() => app.toggleLike(p.id)}
+                  icon={<Icon name={on ? 'heartFill' : 'heart'} size={18} color={on ? colors.bg : colors.textSoft} />}
+                  style={{ alignSelf: 'flex-start', height: 40, borderRadius: 999 }}
+                />
+              </View>
+            );
+          })}
+        </View>
+      </ScrollView>
+
+      <SafeAreaView edges={['top']} style={styles.back} pointerEvents="box-none">
+        <IconButton label={lang === 'en' ? 'Back to map' : '지도로 돌아가기'} onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={styles.backBtn}>
+          <Icon name="back" />
+        </IconButton>
+      </SafeAreaView>
+
+      <SafeAreaView edges={['bottom']} style={styles.bottom}>
+        <Button label={t.share} onPress={() => router.push('/write')} icon={<Icon name="plus" size={20} color={colors.bg} />} style={{ height: 56 }} />
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  head: { paddingHorizontal: 20, marginTop: -40, paddingBottom: 14, gap: 12 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 12 },
+  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  topicTag: { backgroundColor: colors.land, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  back: { position: 'absolute', left: 12, top: 12 },
+  backBtn: { borderRadius: 14, backgroundColor: 'rgba(14,16,36,0.85)', borderWidth: 1, borderColor: colors.border },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: '#23264A' },
+});

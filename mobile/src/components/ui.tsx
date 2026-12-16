@@ -1,0 +1,144 @@
+import { ReactNode } from 'react';
+import { Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { colors, fonts } from '../theme';
+
+type TxtProps = TextProps & { weight?: 'body' | 'medium' | 'bold' | 'title' | 'logo'; size?: number; color?: string };
+
+// 한글이 단어 중간에서 줄바꿈되지 않게 해요 (iOS: hangul-word, 웹: keep-all)
+const keepWords = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as unknown as TextStyle) : null;
+
+export function Txt({ weight = 'body', size = 15, color = colors.text, style, ...rest }: TxtProps) {
+  return <Text lineBreakStrategyIOS="hangul-word" {...rest} style={[{ fontFamily: fonts[weight], fontSize: size, color }, keepWords, style]} />;
+}
+
+type BtnProps = {
+  label: string;
+  onPress?: () => void;
+  variant?: 'accent' | 'dark' | 'outline' | 'ghost' | 'outlineDark';
+  style?: StyleProp<ViewStyle>;
+  icon?: ReactNode;
+  accessibilityLabel?: string;
+};
+
+export function Button({ label, onPress, variant = 'accent', style, icon, accessibilityLabel }: BtnProps) {
+  const v = buttonVariants[variant];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      onPress={onPress}
+      style={({ pressed }) => [styles.btn, v.box, pressed && { opacity: 0.85 }, style]}
+    >
+      {icon}
+      <Txt weight="bold" size={16} color={v.text}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+const buttonVariants: Record<NonNullable<BtnProps['variant']>, { box: ViewStyle; text: string }> = {
+  accent: { box: { backgroundColor: colors.accent }, text: colors.bg },
+  dark: { box: { backgroundColor: colors.bg }, text: colors.text },
+  outline: { box: { borderWidth: 1, borderColor: colors.border }, text: colors.text },
+  outlineDark: { box: { borderWidth: 1.5, borderColor: colors.sheetText }, text: colors.sheetText },
+  ghost: { box: {}, text: colors.text },
+};
+
+export function IconButton({ onPress, label, children, style }: { onPress?: () => void; label: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={[styles.iconBtn, style]}>
+      {children}
+    </Pressable>
+  );
+}
+
+export function Chip({ label, on, onPress, style }: { label: string; on: boolean; onPress: () => void; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      onPress={onPress}
+      style={[styles.chip, on ? { backgroundColor: colors.text, borderColor: colors.text } : null, style]}
+    >
+      <Txt weight="medium" size={13} color={on ? colors.bg : colors.textSoft}>
+        {label}
+      </Txt>
+    </Pressable>
+  );
+}
+
+export function CodeBadge({ code, strong }: { code: string; strong?: boolean }) {
+  return (
+    <View style={[styles.badge, { backgroundColor: strong ? colors.accent : colors.land }]}>
+      <Txt weight="bold" size={11} color={strong ? colors.bg : colors.textSoft}>
+        {code}
+      </Txt>
+    </View>
+  );
+}
+
+export function Sheet({ children, style, ...rest }: ViewProps) {
+  return (
+    <View {...rest} style={[styles.sheet, style]}>
+      <View style={styles.handle} />
+      {children}
+    </View>
+  );
+}
+
+type IconName = 'back' | 'close' | 'menu' | 'plus' | 'heart' | 'heartFill' | 'globe' | 'lock' | 'phone' | 'search' | 'more';
+
+export function Icon({ name, size = 22, color = colors.text }: { name: IconName; size?: number; color?: string }) {
+  const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name === 'back' && <Path d="M15 5l-7 7 7 7" {...p} />}
+      {name === 'close' && <Path d="M6 6l12 12M18 6L6 18" {...p} />}
+      {name === 'menu' && <Path d="M4 7h16M4 12h16M4 17h16" {...p} />}
+      {name === 'plus' && <Path d="M12 5v14M5 12h14" {...p} />}
+      {name === 'heart' && <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" {...p} />}
+      {name === 'heartFill' && <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill={color} />}
+      {name === 'globe' && (
+        <>
+          <Circle cx={12} cy={12} r={9} {...p} />
+          <Path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" {...p} />
+        </>
+      )}
+      {name === 'lock' && (
+        <>
+          <Rect x={5} y={11} width={14} height={9} rx={2} {...p} />
+          <Path d="M8 11V8a4 4 0 0 1 8 0v3" {...p} />
+        </>
+      )}
+      {name === 'phone' && <Path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" {...p} />}
+      {name === 'search' && (
+        <>
+          <Circle cx={11} cy={11} r={7} {...p} />
+          <Path d="M21 21l-4.5-4.5M11 8v6M8 11h6" {...p} />
+        </>
+      )}
+      {name === 'more' && (
+        <>
+          <Circle cx={5} cy={12} r={1.8} fill={color} />
+          <Circle cx={12} cy={12} r={1.8} fill={color} />
+          <Circle cx={19} cy={12} r={1.8} fill={color} />
+        </>
+      )}
+    </Svg>
+  );
+}
+
+export const textStyles = StyleSheet.create({
+  h1: { fontFamily: fonts.title, fontSize: 26, lineHeight: 34, color: colors.text } as TextStyle,
+});
+
+const styles = StyleSheet.create({
+  btn: { height: 54, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  chip: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
+  badge: { width: 34, height: 24, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
+  sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 12 },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: '#D6CFC0' },
+});
