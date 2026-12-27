@@ -5,28 +5,32 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BubbleMap } from '../../src/components/BubbleMap';
 import { Button, Icon, IconButton, Sheet, Txt } from '../../src/components/ui';
 import { api, FeedPost } from '../../src/api';
-import { REGIONS, sumByContinent, withCounts } from '../../src/data/mock';
+import { RegionId, REGIONS, regionBubbles, sumByContinent } from '../../src/data/mock';
 import { useApp } from '../../src/state';
 import { colors } from '../../src/theme';
 
 // 대륙 확대: 나라별 버블. 버블을 누르면 아래 카드가 그 나라로 바뀌어요.
 export default function Region() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const region = REGIONS[id === 'europe' ? 'europe' : 'asia'];
+  const rid: RegionId = id && id in REGIONS ? (id as RegionId) : 'asia';
+  const region = REGIONS[rid];
   const { width } = useWindowDimensions();
   const w = Math.min(width, 480);
-  const [selected, setSelected] = useState(region.focus);
-
   const app = useApp();
-  const counted = withCounts(region.bubbles, app.counts);
+  const counted = regionBubbles(rid, app.counts);
+  // 처음엔 정해 둔 나라, 없으면 걱정이 가장 많은 나라를 골라 둬요
+  const first = region.focus ?? [...counted].sort((a, b) => b.count - a.count)[0]?.id;
+  const [picked, setSelected] = useState<string | undefined>();
+  const selected = picked ?? first;
+
   const bubbles = counted.map((b) => ({ ...b, hot: b.id === selected }));
-  const cur = counted.find((b) => b.id === selected)!;
-  const total = sumByContinent(app.counts)[id === 'europe' ? 'EU' : 'AS'] ?? 0;
+  const cur = counted.find((b) => b.id === selected);
+  const total = sumByContinent(app.counts)[region.continent] ?? 0;
 
   // 고른 나라에서 공감이 가장 많은 글 하나를 미리 보여 줘요
   const [sample, setSample] = useState<FeedPost | null>(null);
   useEffect(() => {
-    if (!app.ready) return;
+    if (!app.ready || !selected) return;
     let live = true;
     setSample(null);
     api
@@ -41,7 +45,7 @@ export default function Region() {
   return (
     <View style={styles.root}>
       <View style={{ position: 'absolute', top: 0, alignSelf: 'center' }}>
-        <BubbleMap map={region.map} width={w} bubbles={bubbles} onPressBubble={(b) => setSelected(b.id)} />
+        <BubbleMap map={rid} width={w} bubbles={bubbles} onPressBubble={(b) => setSelected(b.id)} />
       </View>
 
       <SafeAreaView edges={['top']} style={styles.topBar} pointerEvents="box-none">
@@ -68,11 +72,20 @@ export default function Region() {
 
       <View style={{ flex: 1 }} pointerEvents="none" />
       <Sheet>
+        {!cur ? (
+          <>
+            <Txt size={14} color={colors.sheetText} style={{ lineHeight: 22 }}>
+              아직 {region.title}에서 올라온 걱정이 없어요.
+            </Txt>
+            <Button label="나도 털어놓기" variant="dark" onPress={() => router.push('/write')} />
+          </>
+        ) : (
+          <>
         <View style={styles.row}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <View style={styles.darkBadge}>
               <Txt weight="bold" size={11} color={colors.accent}>
-                {selected}
+                {cur.id}
               </Txt>
             </View>
             <Txt weight="title" size={22} color={colors.sheetText}>
@@ -102,10 +115,12 @@ export default function Region() {
             label="걱정 보기"
             variant="outlineDark"
             style={{ flex: 1 }}
-            onPress={() => router.push({ pathname: '/country/[code]', params: { code: selected } })}
+            onPress={() => router.push({ pathname: '/country/[code]', params: { code: cur.id } })}
           />
           <Button label="나도 털어놓기" variant="dark" style={{ flex: 1.3 }} onPress={() => router.push('/write')} />
         </View>
+          </>
+        )}
       </Sheet>
     </View>
   );

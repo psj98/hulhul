@@ -3,16 +3,16 @@ import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-n
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
-import { COUNTRIES, HELPLINES, OTHER_HELPLINES } from '../src/data/mock';
+import { countryName, HELPLINE_FINDER, HELPLINES } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors } from '../src/theme';
 
 // 위기 글 대응: 내 나라 상담 연락처를 맨 위에 보여 줘요.
 export default function Crisis() {
   const app = useApp();
-  const lines = HELPLINES[app.country] ?? HELPLINES.KR;
+  const lines = HELPLINES[app.country] ?? [];
+  const others = Object.entries(HELPLINES).filter(([code]) => code !== app.country);
   const [sending, setSending] = useState(false);
-  const countryName = HELPLINES[app.country] ? COUNTRIES[app.country]?.ko ?? app.country : COUNTRIES.KR.ko;
 
   return (
     <SafeAreaView style={styles.root}>
@@ -35,8 +35,18 @@ export default function Crisis() {
 
         <View style={{ gap: 10 }}>
           <Txt weight="bold" size={13} color={colors.muted}>
-            {countryName}
+            {countryName(app.country)}
           </Txt>
+          {lines.length === 0 && (
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(HELPLINE_FINDER)} style={styles.line}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt weight="bold">내 나라 상담 전화 찾기</Txt>
+                <Txt size={13} color={colors.muted}>
+                  findahelpline.com · 지금 위험하다면 그 나라 응급 번호로 전화해요
+                </Txt>
+              </View>
+            </Pressable>
+          )}
           {lines.map((l, i) => (
             <View key={l.number} style={styles.line}>
               <View style={{ flex: 1, gap: 2 }}>
@@ -64,11 +74,11 @@ export default function Crisis() {
             다른 나라에 있다면
           </Txt>
           <View style={styles.grid}>
-            {OTHER_HELPLINES.map((o) => (
-              <View key={o.code} style={styles.mini}>
+            {others.map(([code, [o]]) => (
+              <View key={code} style={styles.mini}>
                 <Txt size={13}>
                   <Txt weight="bold" size={13}>
-                    {o.code}
+                    {code}
                   </Txt>{' '}
                   · {o.number}
                 </Txt>

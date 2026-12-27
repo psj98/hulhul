@@ -24,7 +24,8 @@
     "plugins": [
       "expo-router",
       "expo-localization",
-      "expo-font"
+      "expo-font",
+      "expo-notifications"
     ],
     "scheme": "hulhul",
     "backgroundColor": "#0E1024",

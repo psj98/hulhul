@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Button, Chip, CodeBadge, Icon, IconButton, Txt } from '../../src/components/ui';
 import { api, FeedPost, minutesAgo } from '../../src/api';
-import { countryName, REGIONS, TOPICS } from '../../src/data/mock';
-import { MAPS } from '../../src/data/maps';
+import { MapShape } from '../../src/components/BubbleMap';
+import { countryName, placeCountry, TOPICS } from '../../src/data/mock';
 import { useApp } from '../../src/state';
 import { colors } from '../../src/theme';
 
@@ -22,6 +22,7 @@ const T = {
     tabs: ['공감 많은 순', '최신'],
     ago: (m: number) => (m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`),
     report: '신고·숨기기',
+    translate: '번역 보기',
   },
   en: {
     today: (n: string) => `${n} worries`,
@@ -34,20 +35,23 @@ const T = {
     tabs: ['Most felt', 'Latest'],
     ago: (m: number) => (m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} d ago`),
     report: 'Report or hide',
+    translate: 'See translation',
   },
 };
 
+// shortcut: 앱 안 번역이 아니라 Google 번역 페이지를 열어요 (글이 Google로 가요). 번역 API 키를 받으면 서버 함수로 바꿔요.
+const translateUrl = (text: string, to: string) =>
+  `https://translate.google.com/?sl=auto&tl=${to}&text=${encodeURIComponent(text)}&op=translate`;
+
 function HeaderMap({ code }: { code: string }) {
-  const region = Object.values(REGIONS).find((r) => r.bubbles.some((b) => b.id === code));
-  const b = region?.bubbles.find((x) => x.id === code);
-  if (!region || !b) return <View style={{ height: 120 }} />;
-  const m = MAPS[region.map];
+  const b = placeCountry(code);
+  if (!b) return <View style={{ height: 120 }} />;
   // 그 나라를 가운데보다 조금 오른쪽에 두고 2배로 확대해 보여 줘요
   const vb = `${b.x - 120} ${b.y - 65} 195 100`;
   return (
     <View style={{ height: 200 }}>
       <Svg width="100%" height={200} viewBox={vb} preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-        <Path d={m.d} fill="#8A5F3F" stroke={colors.bg} strokeWidth={0.6} />
+        <MapShape map={b.region} fill="#8A5F3F" stroke={0.6} />
         <Circle cx={b.x} cy={b.y} r={6} fill={colors.accent} fillOpacity={0.4} />
         <Circle cx={b.x} cy={b.y} r={3.2} fill={colors.text} stroke={colors.bg} strokeWidth={1.4} />
       </Svg>
@@ -180,6 +184,17 @@ export default function Country() {
                 <Txt size={15} style={{ lineHeight: 25 }}>
                   {p.body}
                 </Txt>
+                {p.lang !== lang && (
+                  <Txt
+                    size={13}
+                    color={colors.muted}
+                    accessibilityRole="link"
+                    onPress={() => Linking.openURL(translateUrl(p.body, lang))}
+                    style={{ textDecorationLine: 'underline', marginTop: -4 }}
+                  >
+                    {t.translate}
+                  </Txt>
+                )}
                 <Button
                   label={`${t.metoo} · ${fmt(p.likes)}`}
                   variant={on ? 'accent' : 'outline'}

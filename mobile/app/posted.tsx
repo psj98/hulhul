@@ -1,10 +1,10 @@
-import { StyleSheet, Switch, View } from 'react-native';
+import { Alert, StyleSheet, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
+import { MapShape } from '../src/components/BubbleMap';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
-import { countryName, REGIONS, TOPICS } from '../src/data/mock';
-import { MAPS } from '../src/data/maps';
+import { countryName, placeCountry, TOPICS } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors } from '../src/theme';
 
@@ -13,8 +13,8 @@ export default function Posted() {
   const app = useApp();
   const mine = app.myPosts[0];
   const name = countryName(app.country);
-  // 내 나라 위치 (예시 데이터에 없는 나라면 대한민국 위치로 보여 줘요)
-  const kr = REGIONS.asia.bubbles.find((b) => b.id === app.country) ?? REGIONS.asia.bubbles[0];
+  // 내 나라 위치 (지도에 없는 아주 작은 나라면 대한민국 위치로 보여 줘요)
+  const kr = placeCountry(app.country) ?? placeCountry('KR')!;
   const topic = TOPICS.find((t) => t.id === mine?.topic)?.ko ?? '';
 
   return (
@@ -27,7 +27,7 @@ export default function Posted() {
 
       <View style={styles.mapBox}>
         <Svg width="100%" height="100%" viewBox={`${kr.x - 171} ${kr.y - 90} 342 180`}>
-          <Path d={MAPS.asia.d} fill={colors.land} stroke={colors.bg} strokeWidth={1} />
+          <MapShape map={kr.region} />
           <Circle cx={kr.x} cy={kr.y} r={30} fill={colors.accent} fillOpacity={0.16} />
           <Circle cx={kr.x} cy={kr.y} r={18} fill={colors.accent} fillOpacity={0.32} />
           <Circle cx={kr.x} cy={kr.y} r={8} fill={colors.accent} stroke={colors.bg} strokeWidth={2} />
@@ -73,7 +73,7 @@ export default function Posted() {
         <Switch
           accessibilityLabel="공감 알림"
           value={app.notify}
-          onValueChange={app.setNotify}
+          onValueChange={(v) => app.setNotify(v).catch((e: Error) => Alert.alert('알림을 바꾸지 못했어요', e.message))}
           trackColor={{ true: colors.accent, false: colors.border }}
           thumbColor={app.notify ? colors.bg : colors.text}
         />

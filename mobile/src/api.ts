@@ -40,7 +40,14 @@ export const api = {
   toggleLike: (id: string) => rpc<boolean>('toggle_like', { p_post: id }),
   setResolved: (id: string, value: boolean) => rpc<void>('set_resolved', { p_post: id, p_value: value }),
   report: (id: string, reason: ReportReason) => rpc<void>('report_post', { p_post: id, p_reason: reason }),
+  /** token 이 null 이면 켜기/끄기만 바꿔요 */
+  setPush: (token: string | null, enabled: boolean) => rpc<void>('set_push', { p_token: token, p_enabled: enabled }),
+  isAdmin: () => rpc<boolean>('is_admin'),
+  adminReports: () => rpc<AdminReport[]>('admin_reports'),
+  adminSetHidden: (id: string, hidden: boolean) => rpc<void>('admin_set_hidden', { p_post: id, p_hidden: hidden }),
 };
+
+export type AdminReport = { id: string; body: string; country: string; topic: Topic; hidden: boolean; created_at: string; reports: number; reasons: ReportReason[]; last_report: string };
 
 export function minutesAgo(iso: string) {
   return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));

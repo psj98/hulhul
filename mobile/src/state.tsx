@@ -1,5 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getLocales } from 'expo-localization';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getPushToken } from './push';
 import { api, ensureSignedIn, MyPost } from './api';
 import { Topic } from './data/mock';
 
@@ -25,7 +27,8 @@ type AppState = {
   publishDraft: () => Promise<void>;
   toggleResolved: (id: string) => Promise<void>;
   notify: boolean;
-  setNotify: (v: boolean) => void;
+  /** 켜면 알림 권한을 받고 서버에 이 기기를 등록해요. 안 되면 원래대로 돌리고 오류를 던져요. */
+  setNotify: (v: boolean) => Promise<void>;
 };
 
 const Ctx = createContext<AppState | null>(null);
@@ -37,7 +40,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [draft, setDraft] = useState<{ text: string; topic: Topic }>({ text: '', topic: 'work' });
   const [myPosts, setMyPosts] = useState<MyPost[]>([]);
-  const [notify, setNotify] = useState(true);
+  const [notify, setNotifyState] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem('notify').then((v) => setNotifyState(v === '1'));
+  }, []);
 
   const refreshCounts = useCallback(async () => setCounts(await api.counts()), []);
   const refreshMine = useCallback(async () => setMyPosts(await api.myPosts()), []);
@@ -74,7 +80,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       });
     },
     notify,
-    setNotify,
+    setNotify: async (v) => {
+      setNotifyState(v);
+      try {
+        await api.setPush(v ? await getPushToken() : null, v);
+        await AsyncStorage.setItem('notify', v ? '1' : '0');
+      } catch (e) {
+        setNotifyState(!v);
+        throw e;
+      }
+    },
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

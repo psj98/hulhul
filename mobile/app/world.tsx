@@ -28,7 +28,7 @@ export default function World() {
         <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
           <View style={styles.header}>
             <View style={styles.row}>
-              <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }}>
+              <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }} onLongPress={() => router.push('/admin')}>
                 HULHUL
               </Txt>
               <IconButton label="메뉴" style={{ marginRight: -10 }}>

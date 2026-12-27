@@ -1,0 +1,45 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { Platform } from 'react-native';
+import { router } from 'expo-router';
+
+// Expo Go(안드로이드)에는 원격 푸시가 없어서, 알림 모듈은 필요할 때만 불러와요.
+const pushUnsupported = () =>
+  Platform.OS === 'web'
+    ? '웹에서는 알림을 받을 수 없어요.'
+    : Constants.executionEnvironment === ExecutionEnvironment.StoreClient
+      ? 'Expo Go에서는 알림을 받을 수 없어요. 개발용 빌드(EAS)에서 켤 수 있어요.'
+      : !Constants.expoConfig?.extra?.eas?.projectId
+        ? '앱이 아직 EAS 프로젝트에 연결되지 않았어요 (README의 "알림 켜기" 참고).'
+        : null;
+
+/** 알림 권한을 받고 이 기기의 Expo 푸시 토큰을 돌려줘요. 안 되면 이유를 담은 오류를 던져요. */
+export async function getPushToken(): Promise<string> {
+  const why = pushUnsupported();
+  if (why) throw new Error(why);
+  const N = await import('expo-notifications');
+  const { granted } = await N.requestPermissionsAsync();
+  if (!granted) throw new Error('알림 권한이 꺼져 있어요. 휴대폰 설정에서 HULHUL 알림을 켜 주세요.');
+  if (Platform.OS === 'android') {
+    await N.setNotificationChannelAsync('default', { name: '공감 알림', importance: N.AndroidImportance.DEFAULT });
+  }
+  const projectId = Constants.expoConfig!.extra!.eas!.projectId as string;
+  return (await N.getExpoPushTokenAsync({ projectId })).data;
+}
+
+/** 알림을 누르면 알림에 담긴 화면(예: /me)으로 가요. 정리 함수를 돌려줘요. */
+export function openScreenFromNotifications(): () => void {
+  if (pushUnsupported()) return () => {};
+  let sub: { remove: () => void } | undefined;
+  let live = true;
+  import('expo-notifications').then((N) => {
+    if (!live) return;
+    sub = N.addNotificationResponseReceivedListener((r) => {
+      const url = r.notification.request.content.data?.url;
+      if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
+    });
+  });
+  return () => {
+    live = false;
+    sub?.remove();
+  };
+}

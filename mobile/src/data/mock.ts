@@ -1,5 +1,7 @@
 // 지도 위치·나라 이름 같은 고정 데이터예요. 걱정 글과 개수는 서버(src/api.ts)에서 받아요.
-import type { MapId } from './maps';
+import { CONTINENT_OF, COUNTRY_POS, VIEWS } from './geo';
+
+export { CONTINENT_OF };
 
 export type Topic = 'work' | 'relation' | 'money' | 'health' | 'family' | 'etc';
 
@@ -25,19 +27,22 @@ export type Bubble = { id: string; name: string; count: number; x: number; y: nu
 
 // 세계 지도(520×229 기준 좌표를 화면 폭 390에 맞춰 0.75배) 위 대륙 버블
 export const CONTINENTS: Bubble[] = [
-  { id: 'NA', name: '북아메리카', count: 2790, x: 94, y: 46, r: 32 },
-  { id: 'SA', name: '남아메리카', count: 1040, x: 130, y: 117, r: 22 },
+  { id: 'NA', name: '북아메리카', count: 2790, x: 94, y: 46, r: 32, target: 'northAmerica' },
+  { id: 'SA', name: '남아메리카', count: 1040, x: 130, y: 117, r: 22, target: 'southAmerica' },
   { id: 'EU', name: '유럽', count: 2280, x: 206, y: 32, r: 29, target: 'europe' },
-  { id: 'AF', name: '아프리카', count: 740, x: 217, y: 100, r: 19 },
+  { id: 'AF', name: '아프리카', count: 740, x: 217, y: 100, r: 19, target: 'africa' },
   { id: 'AS', name: '아시아', count: 6600, x: 294, y: 56, r: 44, hot: true, target: 'asia' },
-  { id: 'OC', name: '오세아니아', count: 380, x: 340, y: 138, r: 16 },
+  { id: 'OC', name: '오세아니아', count: 380, x: 340, y: 138, r: 16, target: 'oceania' },
 ];
 
-export const REGIONS: Record<'asia' | 'europe', { title: string; total: number; map: MapId; focus: string; bubbles: Bubble[] }> = {
+export type RegionId = keyof typeof VIEWS;
+type Region = { title: string; continent: string; focus?: string; bubbles: Bubble[] };
+
+// 대륙 확대 화면. 아시아·유럽은 손으로 배치한 버블이 있고, 다른 나라는 글이 올라오면 지도 위치에 자동으로 생겨요.
+export const REGIONS: Record<RegionId, Region> = {
   asia: {
     title: '아시아',
-    total: 6600,
-    map: 'asia',
+    continent: 'AS',
     focus: 'KR',
     bubbles: [
       { id: 'KR', name: '대한민국', count: 2341, x: 292, y: 223, r: 31, hot: true },
@@ -54,8 +59,7 @@ export const REGIONS: Record<'asia' | 'europe', { title: string; total: number; 
   },
   europe: {
     title: '유럽',
-    total: 2280,
-    map: 'europe',
+    continent: 'EU',
     focus: 'GB',
     bubbles: [
       { id: 'GB', name: '영국', count: 742, x: 76, y: 268, r: 24, hot: true },
@@ -71,34 +75,58 @@ export const REGIONS: Record<'asia' | 'europe', { title: string; total: number; 
       { id: 'TR', name: '튀르키예', count: 240, x: 352, y: 431, r: 13 },
     ],
   },
+  northAmerica: { title: '북아메리카', continent: 'NA', bubbles: [] },
+  southAmerica: { title: '남아메리카', continent: 'SA', bubbles: [] },
+  africa: { title: '아프리카', continent: 'AF', bubbles: [] },
+  oceania: { title: '오세아니아', continent: 'OC', bubbles: [] },
 };
 
-// 나라별 상담 연락처. 출시 전에 반드시 각 나라 공식 기관 번호를 다시 확인해야 해요.
-export const HELPLINES: Record<string, { name: string; number: string; note: string; tel: string }[]> = {
+export const regionOf = (code: string) =>
+  (Object.keys(REGIONS) as RegionId[]).find((id) => REGIONS[id].continent === CONTINENT_OF[code]);
+
+/** 확대 지도 위 나라 위치. 손으로 배치한 버블이 있으면 그 자리, 없으면 지도 데이터로 계산해요. */
+export function placeCountry(code: string): { region: RegionId; x: number; y: number } | null {
+  const region = regionOf(code);
+  if (!region) return null;
+  const hand = REGIONS[region].bubbles.find((b) => b.id === code);
+  if (hand) return { region, x: hand.x, y: hand.y };
+  const p = COUNTRY_POS[code];
+  if (!p) return null; // 110m 지도에 없는 아주 작은 나라 (싱가포르 등)
+  const v = VIEWS[region];
+  return { region, x: p[0] * v.kx + v.tx, y: p[1] * v.ky + v.ty };
+}
+
+/** 대륙 화면 버블: 손으로 배치한 나라 + 글이 있는 그 대륙의 다른 나라 */
+export function regionBubbles(id: RegionId, counts: Record<string, number>, lang: 'ko' | 'en' = 'ko'): Bubble[] {
+  const r = REGIONS[id];
+  const extra = Object.keys(counts)
+    .filter((code) => counts[code] > 0 && CONTINENT_OF[code] === r.continent && !r.bubbles.some((b) => b.id === code))
+    .flatMap((code) => {
+      const p = placeCountry(code);
+      return p ? [{ id: code, name: countryName(code, lang), count: 0, x: p.x, y: p.y, r: 14 }] : [];
+    });
+  return withCounts([...r.bubbles, ...extra], counts);
+}
+
+// 나라별 상담 연락처. 2026-12 웹 검색으로 확인했어요 (README '상담 전화번호' 참고). 출시 전에 각 기관 공식 누리집에서 한 번 더 확인해요.
+// 여기에 없는 나라는 위기 화면에서 findahelpline.com 으로 안내해요.
+export type Helpline = { name: string; number: string; note: string; tel: string };
+export const HELPLINES: Record<string, Helpline[]> = {
   KR: [
     { name: '자살예방 상담전화', number: '109', note: '24시간', tel: '109' },
     { name: '정신건강 위기상담', number: '1577-0199', note: '24시간', tel: '15770199' },
     { name: '청소년 상담', number: '1388', note: '문자·카톡도 가능', tel: '1388' },
+    { name: '지금 위험하다면', number: '119', note: '응급', tel: '119' },
   ],
+  US: [{ name: '988 Suicide & Crisis Lifeline', number: '988', note: '24시간 · 문자 가능', tel: '988' }],
+  CA: [{ name: '9-8-8 Suicide Crisis Helpline', number: '988', note: '24시간 · 문자 가능', tel: '988' }],
+  GB: [{ name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' }],
+  IE: [{ name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' }],
+  JP: [{ name: 'よりそいホットライン', number: '0120-279-338', note: '24시간 · 무료', tel: '0120279338' }],
+  AU: [{ name: 'Lifeline', number: '13 11 14', note: '24시간', tel: '131114' }],
+  DE: [{ name: 'TelefonSeelsorge', number: '0800 111 0 111', note: '24시간 · 무료', tel: '08001110111' }],
 };
-export const OTHER_HELPLINES = [
-  { code: 'US', number: '988' },
-  { code: 'UK', number: '116 123' },
-  { code: 'JP', number: '0570-783-556' },
-];
-
-// 나라 → 대륙. 여기에 없는 나라도 나라 화면에는 나오고, 대륙 숫자에만 빠져요.
-const CONTINENT_LIST: Record<string, string> = {
-  NA: 'US CA MX GT CU HT DO HN NI SV CR PA JM PR BS',
-  SA: 'BR AR CO PE VE CL EC BO PY UY GY SR',
-  EU: 'GB IE FR DE NL BE LU ES PT IT CH AT PL CZ SK HU SE NO DK FI IS EE LV LT UA BY RO BG GR HR SI RS BA ME MK AL MD TR RU',
-  AF: 'NG EG ZA KE ET GH MA DZ TN TZ UG SN CI CM AO SD ZW ZM RW',
-  AS: 'KR JP CN TW HK MN IN PK BD LK NP VN TH MY SG ID PH KH LA MM SA AE IL IR IQ KZ UZ QA KW JO LB',
-  OC: 'AU NZ FJ PG',
-};
-export const CONTINENT_OF: Record<string, string> = Object.fromEntries(
-  Object.entries(CONTINENT_LIST).flatMap(([c, list]) => list.split(' ').map((code) => [code, c])),
-);
+export const HELPLINE_FINDER = 'https://findahelpline.com';
 
 export function sumByContinent(counts: Record<string, number>) {
   const out: Record<string, number> = {};
