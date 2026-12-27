@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AdminReport, api, minutesAgo, supabase } from '../src/api';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName } from '../src/data/mock';
+import { useApp } from '../src/state';
 import { colors } from '../src/theme';
 
 const REASON: Record<string, string> = { danger: '위험해 보임', hate: '혐오·괴롭힘', privacy: '개인정보', spam: '광고·스팸' };
@@ -17,7 +18,9 @@ const ago = (iso: string) => {
 export default function Admin() {
   const [state, setState] = useState<{ kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[] }>({ kind: 'loading' });
 
+  const { ready } = useApp();
   const load = useCallback(async () => {
+    if (!ready) return; // 익명 로그인이 끝나야 운영자인지 물어볼 수 있어요
     try {
       if (!(await api.isAdmin())) {
         const { data } = await supabase.auth.getUser();
@@ -27,7 +30,7 @@ export default function Admin() {
     } catch (e) {
       setState({ kind: 'error', msg: (e as Error).message });
     }
-  }, []);
+  }, [ready]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const toggle = async (r: AdminReport) => {
