@@ -94,7 +94,7 @@ export default function Onboarding() {
         <Txt size={12} weight="bold" color={colors.textSoft} accessibilityRole="link" onPress={() => router.push('/legal/privacy')} style={{ textDecorationLine: 'underline' }}>
           개인정보처리방침
         </Txt>
-        에 동의하게 돼요.{'\n'}욕설·괴롭힘 글은 걸러지고, 어기면 글을 못 올리게 돼요.
+        에 동의하게 돼요.{'\n'}남을 공격·비하하는 글은 걸러지고, 어기면 글을 못 올리게 돼요.
       </Txt>
       <Button label="동의하고 시작하기" onPress={agree} style={{ height: 56, marginBottom: 8 }} />
     </SafeAreaView>
