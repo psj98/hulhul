@@ -1,12 +1,11 @@
 -- 일본어 화면: 글 언어에 'ja'를 더하고, 공감 알림을 받는 사람 언어로 보내요
 
-alter table public.posts drop constraint posts_lang_check;
-alter table public.posts add constraint posts_lang_check check (lang in ('ko', 'en', 'ja'));
+alter table public.posts drop constraint posts_lang_check, add constraint posts_lang_check check (lang in ('ko', 'en', 'ja'));
 
 alter table public.push_tokens add column lang text not null default 'ko' check (lang in ('ko', 'en', 'ja'));
 
-drop function public.set_push(text, boolean);
-create function public.set_push(p_token text, p_enabled boolean, p_lang text default 'ko')
+-- 예전 앱은 2개 인자 set_push를 그대로 써요. 새 앱은 언어까지 보내요.
+create function public.set_push(p_token text, p_enabled boolean, p_lang text)
 returns void
 language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid();
