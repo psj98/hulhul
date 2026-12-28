@@ -1,11 +1,11 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlobMap } from '../src/components/BlobMap';
-import { Offline } from '../src/components/Mongle';
+import { Mongle, Offline } from '../src/components/Mongle';
 import { TabBar } from '../src/components/TabBar';
-import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
+import { Button, Icon, IconButton, Sheet, Txt } from '../src/components/ui';
 import { CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
@@ -17,7 +17,8 @@ export default function World() {
   const app = useApp();
   const { ready, refreshCounts } = app;
   // 화면에 돌아올 때마다 새 숫자를 받아요
-  useFocusEffect(useCallback(() => { if (ready) refreshCounts().catch(() => {}); }, [ready, refreshCounts]));
+  const [loaded, setLoaded] = useState(false); // 숫자를 받기 전엔 "아직 조용해요"를 띄우지 않아요
+  useFocusEffect(useCallback(() => { if (ready) refreshCounts().then(() => setLoaded(true), () => {}); }, [ready, refreshCounts]));
 
   const entries = Object.entries(app.counts);
   const total = entries.reduce((s, [, n]) => s + n, 0);
@@ -66,6 +67,18 @@ export default function World() {
                   <Icon name="back" size={18} color={colors.muted} />
                 </View>
               </Pressable>
+            )}
+            {loaded && total === 0 && !app.error && (
+              <View style={styles.quiet}>
+                <Mongle mood="calm" size={52} />
+                <Txt weight="bold" style={{ textAlign: 'center' }}>
+                  아직 세계가 조용해요
+                </Txt>
+                <Txt size={14} color={colors.muted} style={{ textAlign: 'center', lineHeight: 21 }}>
+                  마음에 걸리는 게 있다면{'\n'}첫 번째로 털어놓아 보세요
+                </Txt>
+                <Button label="털어놓기" onPress={() => router.push('/write')} style={{ height: 44, alignSelf: 'stretch' }} />
+              </View>
             )}
             {app.error && <Offline text={'서버에 연결하지 못했어요.\n인터넷 연결을 확인해 주세요.'} onRetry={app.retry} />}
           </View>
@@ -148,6 +161,7 @@ export default function World() {
 }
 
 const styles = themed(() => ({
+  quiet: { alignItems: 'center', gap: 8, marginTop: 12, paddingVertical: 20, paddingHorizontal: 20, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder },
   root: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 8, gap: 10 },
   row: { height: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
