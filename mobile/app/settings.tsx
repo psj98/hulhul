@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
+import * as Updates from 'expo-updates';
 import { Icon, IconButton, Txt } from '../src/components/ui';
 import { useApp } from '../src/state';
 import { colors, DEFAULT_PALETTE, PALETTE_KEY, PALETTES, paletteId } from '../src/theme';
@@ -17,9 +18,13 @@ async function applyPalette(id: string) {
     return location.reload();
   }
   await SecureStore.setItemAsync(PALETTE_KEY, id);
-  // shortcut: 개발(Expo Go)에서만 바로 다시 불러와요. 스토어 빌드에서는 expo-updates 의 reloadAsync 로 바꿔요.
-  if (__DEV__) DevSettings.reload();
-  else Alert.alert('색을 바꿨어요', '앱을 껐다 켜면 새 색으로 보여요.');
+  try {
+    await Updates.reloadAsync();
+  } catch {
+    // 컴퓨터에서 개발 서버로 열었을 때는 reloadAsync 를 못 써요
+    if (__DEV__) DevSettings.reload();
+    else Alert.alert('색을 바꿨어요', '앱을 껐다 켜면 새 색으로 보여요.');
+  }
 }
 
 export default function Settings() {

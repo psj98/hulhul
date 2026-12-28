@@ -94,6 +94,7 @@ npx expo start --go
   npx eas-cli@latest build --profile development --platform android
   ```
 - 개발용 빌드 패키지가 들어 있어서, Expo Go로 열려면 `npx expo start --go`로 실행해요.
+- **컴퓨터 없이 보기 (아이폰)**: `mockups/expo-go-qr.png` QR을 아이폰 카메라로 찍으면 Expo Go에서 최신 버전이 열려요. 새 버전은 `eas update --branch preview --platform ios`로 올려요.
 
 **아직 없는 것**
 - **위기 글 감지 검토**: 여전히 단어 목록이에요. 출시 전에 전문가 검토를 거친 방식으로 바꿔야 해요.
