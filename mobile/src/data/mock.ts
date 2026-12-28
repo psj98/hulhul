@@ -108,23 +108,46 @@ export function regionBubbles(id: RegionId, counts: Record<string, number>, lang
   return withCounts([...r.bubbles, ...extra], counts);
 }
 
-// 나라별 상담 연락처. 2026-12 웹 검색으로 확인했어요 (README '상담 전화번호' 참고). 출시 전에 각 기관 공식 누리집에서 한 번 더 확인해요.
+// 나라별 상담 연락처. 2026-12-28 각 기관 공식 누리집에서 확인했어요:
+// mohw.go.kr(109, 1577-0199), kyci.or.kr·mogef.go.kr(1388), 988lifeline.org, 988.ca, samaritans.org,
+// mhlw.go.jp·since2011.net(よりそい), lifeline.org.au, telefonseelsorge.de. 바뀔 수 있으니 출시 전과 해마다 다시 확인해요.
 // 여기에 없는 나라는 위기 화면에서 findahelpline.com 으로 안내해요.
 export type Helpline = { name: string; number: string; note: string; tel: string };
 export const HELPLINES: Record<string, Helpline[]> = {
   KR: [
     { name: '자살예방 상담전화', number: '109', note: '24시간', tel: '109' },
     { name: '정신건강 위기상담', number: '1577-0199', note: '24시간', tel: '15770199' },
-    { name: '청소년 상담', number: '1388', note: '문자·카톡도 가능', tel: '1388' },
+    { name: '청소년 상담 (9~24세)', number: '1388', note: '24시간 · 문자·카톡도 가능', tel: '1388' },
     { name: '지금 위험하다면', number: '119', note: '응급', tel: '119' },
   ],
-  US: [{ name: '988 Suicide & Crisis Lifeline', number: '988', note: '24시간 · 문자 가능', tel: '988' }],
-  CA: [{ name: '9-8-8 Suicide Crisis Helpline', number: '988', note: '24시간 · 문자 가능', tel: '988' }],
-  GB: [{ name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' }],
-  IE: [{ name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' }],
-  JP: [{ name: 'よりそいホットライン', number: '0120-279-338', note: '24시간 · 무료', tel: '0120279338' }],
-  AU: [{ name: 'Lifeline', number: '13 11 14', note: '24시간', tel: '131114' }],
-  DE: [{ name: 'TelefonSeelsorge', number: '0800 111 0 111', note: '24시간 · 무료', tel: '08001110111' }],
+  US: [
+    { name: '988 Suicide & Crisis Lifeline', number: '988', note: '24시간 · 문자 가능', tel: '988' },
+    { name: '지금 위험하다면', number: '911', note: '응급', tel: '911' },
+  ],
+  CA: [
+    { name: '9-8-8 Suicide Crisis Helpline', number: '988', note: '24시간 · 문자 가능', tel: '988' },
+    { name: '지금 위험하다면', number: '911', note: '응급', tel: '911' },
+  ],
+  GB: [
+    { name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' },
+    { name: '지금 위험하다면', number: '999', note: '응급', tel: '999' },
+  ],
+  IE: [
+    { name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' },
+    { name: '지금 위험하다면', number: '112', note: '응급', tel: '112' },
+  ],
+  JP: [
+    { name: 'よりそいホットライン', number: '0120-279-338', note: '24시간 · 무료 · 외국어는 2번 (10~22시)', tel: '0120279338' },
+    { name: '지금 위험하다면', number: '119', note: '응급', tel: '119' },
+  ],
+  AU: [
+    { name: 'Lifeline', number: '13 11 14', note: '24시간 · 문자 0477 13 11 14', tel: '131114' },
+    { name: '지금 위험하다면', number: '000', note: '응급', tel: '000' },
+  ],
+  DE: [
+    { name: 'TelefonSeelsorge', number: '0800 111 0 111', note: '24시간 · 무료 · 독일어', tel: '08001110111' },
+    { name: '지금 위험하다면', number: '112', note: '응급', tel: '112' },
+  ],
 };
 export const HELPLINE_FINDER = 'https://findahelpline.com';
 
