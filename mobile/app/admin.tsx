@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, ScrollView, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AdminReport, api, minutesAgo, supabase } from '../src/api';
@@ -16,7 +16,9 @@ const ago = (iso: string) => {
 
 // 운영자 화면: 신고된 글을 보고 숨기거나 되살려요. 세계 지도 화면의 HULHUL 글자를 길게 누르면 열려요.
 export default function Admin() {
-  const [state, setState] = useState<{ kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[] }>({ kind: 'loading' });
+  const [state, setState] = useState<
+    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: { id: string; body: string; created_at: string }[] }
+  >({ kind: 'loading' });
 
   const { ready } = useApp();
   const load = useCallback(async () => {
@@ -26,7 +28,8 @@ export default function Admin() {
         const { data } = await supabase.auth.getUser();
         return setState({ kind: 'denied', myId: data.user?.id ?? '' });
       }
-      setState({ kind: 'ok', rows: await api.adminReports() });
+      const [rows, feedback] = await Promise.all([api.adminReports(), api.adminFeedback()]);
+      setState({ kind: 'ok', rows, feedback });
     } catch (e) {
       setState({ kind: 'error', msg: (e as Error).message });
     }
@@ -40,6 +43,21 @@ export default function Admin() {
     } catch (e) {
       Alert.alert('바꾸지 못했어요', (e as Error).message);
     }
+  };
+
+  const ban = (r: AdminReport) => {
+    const go = async () => {
+      try {
+        const n = await api.adminBanAuthor(r.id);
+        Alert.alert('정지했어요', `이 사람은 더 글을 못 올리고, 글 ${n}개를 숨겼어요.`);
+        await load();
+      } catch (e) {
+        Alert.alert('정지하지 못했어요', (e as Error).message);
+      }
+    };
+    const msg = '이 글을 쓴 사람이 더는 글을 못 올리고, 그 사람 글이 모두 숨겨져요.';
+    if (Platform.OS === 'web') return window.confirm(msg) && go();
+    Alert.alert('작성자를 정지할까요?', msg, [{ text: '취소', style: 'cancel' }, { text: '정지', style: 'destructive', onPress: go }]);
   };
 
   return (
@@ -80,6 +98,24 @@ export default function Admin() {
                 onPress={() => toggle(r)}
                 style={{ alignSelf: 'flex-start', height: 38, borderRadius: 999, paddingHorizontal: 14 }}
               />
+              <Button label="작성자 정지" variant="outline" onPress={() => ban(r)} style={{ alignSelf: 'flex-start', height: 38, borderRadius: 999, paddingHorizontal: 14 }} />
+            </View>
+          ))}
+        {state.kind === 'ok' && (
+          <Txt weight="title" size={18} style={{ marginTop: 12 }} accessibilityRole="header">
+            받은 문의
+          </Txt>
+        )}
+        {state.kind === 'ok' && state.feedback.length === 0 && <Txt color={colors.muted}>받은 문의가 없어요.</Txt>}
+        {state.kind === 'ok' &&
+          state.feedback.map((f) => (
+            <View key={f.id} style={styles.card}>
+              <Txt size={12} color={colors.muted}>
+                {ago(f.created_at)}
+              </Txt>
+              <Txt selectable style={{ lineHeight: 23 }}>
+                {f.body}
+              </Txt>
             </View>
           ))}
       </ScrollView>

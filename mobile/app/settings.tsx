@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { Icon, IconButton, Txt } from '../src/components/ui';
+import { api } from '../src/api';
 import { useApp } from '../src/state';
 import { colors, DEFAULT_PALETTE, PALETTES, themed } from '../src/theme';
 
@@ -28,6 +29,19 @@ export default function Settings() {
   const pick = (id: string) => {
     setOpen(false);
     if (id !== app.palette) app.setPalette(id);
+  };
+  const [blocked, setBlocked] = useState(0);
+  useEffect(() => {
+    if (app.ready) api.myBlockCount().then(setBlocked).catch(() => {});
+  }, [app.ready]);
+  const unblock = () => {
+    const go = () =>
+      api.clearBlocks().then(() => {
+        setBlocked(0);
+        app.say('차단을 모두 풀었어요');
+      }, (e: Error) => Alert.alert('풀지 못했어요', e.message));
+    if (Platform.OS === 'web') return window.confirm(`차단한 ${blocked}명을 모두 풀까요?`) && go();
+    Alert.alert('차단을 모두 풀까요?', `${blocked}명의 글이 다시 보여요.`, [{ text: '취소', style: 'cancel' }, { text: '풀기', onPress: go }]);
   };
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -136,6 +150,38 @@ export default function Settings() {
               />
             </View>
           )}
+        </View>
+
+        <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
+          차단·문의
+        </Txt>
+        <View style={styles.card}>
+          <View style={styles.setting}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt weight="medium">차단한 사람</Txt>
+              <Txt size={13} color={colors.muted}>
+                {blocked ? `${blocked}명 · 이 사람들 글은 안 보여요` : '없어요. 글의 ⋯ 신고 창에서 차단할 수 있어요'}
+              </Txt>
+            </View>
+            {blocked > 0 && (
+              <Pressable accessibilityRole="button" onPress={unblock} hitSlop={10}>
+                <Txt weight="bold" color={colors.accent}>
+                  모두 풀기
+                </Txt>
+              </Pressable>
+            )}
+          </View>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/contact')} style={styles.setting}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt weight="medium">문의하기</Txt>
+              <Txt size={13} color={colors.muted}>
+                불편한 점, 정지 해제 요청 등을 운영자에게 보내요
+              </Txt>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="back" size={18} color={colors.muted} />
+            </View>
+          </Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>

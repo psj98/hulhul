@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import type { Lang, Topic } from './data/mock';
 
 // 공개해도 되는 키예요. 데이터는 서버의 RLS와 함수 권한(supabase/migrations)이 지켜요.
@@ -23,16 +25,46 @@ const reactQueue = new Map<string, Promise<unknown>>();
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(FRIENDLY[error.message] ?? error.message);
   return data as T;
+}
+
+// 서버가 막은 이유를 사람 말로
+const FRIENDLY: Record<string, string> = {
+  'bad words': '욕설이나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.',
+  banned: '신고가 많아 이 기기에서는 글을 올릴 수 없어요. 문의는 설정 → 문의하기로 보내 주세요.',
+  'too many posts, try again later': '잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)',
+  'too many messages': '문의는 1시간에 5번까지 보낼 수 있어요.',
+};
+
+// 기기 번호: 앱을 지웠다 깔아도 남는 키체인에 둬요. 운영자가 정지한 사람이 새 익명 계정으로 다시 올리는 걸 막는 데 써요.
+async function deviceId() {
+  const KEY = 'device_id';
+  const make = () => Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
+  if (Platform.OS === 'web') {
+    const v = localStorage.getItem(KEY) ?? make();
+    localStorage.setItem(KEY, v);
+    return v;
+  }
+  let v = await SecureStore.getItemAsync(KEY);
+  if (!v) {
+    v = make();
+    await SecureStore.setItemAsync(KEY, v, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK });
+  }
+  return v;
 }
 
 // 가입 없이 기기마다 익명 계정을 하나 만들어요. 세션은 폰에 저장돼서 다시 켜도 같은 계정이에요.
 export async function ensureSignedIn() {
   const { data } = await supabase.auth.getSession();
-  if (data.session) return;
+  if (data.session) {
+    // 예전에 가입한 기기도 기기 번호를 한 번 남겨요 (이미 있으면 서버가 무시해요)
+    deviceId().then((d) => supabase.rpc('set_device', { p_device: d })).catch(() => {});
+    return;
+  }
   const { error } = await supabase.auth.signInAnonymously();
   if (error) throw new Error(error.message);
+  await deviceId().then((d) => supabase.rpc('set_device', { p_device: d })).catch(() => {});
 }
 
 export const api = {
@@ -62,6 +94,14 @@ export const api = {
   isAdmin: () => rpc<boolean>('is_admin'),
   adminReports: () => rpc<AdminReport[]>('admin_reports'),
   adminSetHidden: (id: string, hidden: boolean) => rpc<void>('admin_set_hidden', { p_post: id, p_hidden: hidden }),
+  /** 이 글을 쓴 사람의 글을 나에게서 모두 안 보이게 해요 */
+  blockAuthor: (postId: string) => rpc<void>('block_author', { p_post: postId }),
+  clearBlocks: () => rpc<number>('clear_blocks'),
+  myBlockCount: () => rpc<number>('my_block_count'),
+  sendFeedback: (body: string) => rpc<void>('send_feedback', { p_body: body }),
+  /** 운영자: 작성자를 정지하고 그 사람 글을 모두 숨겨요. 숨긴 글 수를 돌려줘요. */
+  adminBanAuthor: (postId: string) => rpc<number>('admin_ban_author', { p_post: postId }),
+  adminFeedback: () => rpc<{ id: string; body: string; created_at: string }[]>('admin_feedback'),
 };
 
 export type AdminReport = { id: string; body: string; country: string; topic: Topic; hidden: boolean; created_at: string; reports: number; reasons: ReportReason[]; last_report: string };
