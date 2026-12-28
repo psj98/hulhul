@@ -1,5 +1,5 @@
 // 지도 위치·나라 이름 같은 고정 데이터예요. 걱정 글과 개수는 서버(src/api.ts)에서 받아요.
-import { CONTINENT_OF, COUNTRY_POS, VIEWS } from './geo';
+import { CONTINENT_OF, COUNTRY_POS, SUBREGION_OF, VIEWS } from './geo';
 
 export { CONTINENT_OF };
 
@@ -38,27 +38,19 @@ export const CONTINENTS: Bubble[] = [
 ];
 
 export type RegionId = keyof typeof VIEWS;
-type Region = { title: string; continent: string; focus?: string; bubbles: Bubble[] };
+type Region = { title: string; continent: string; focus?: string; bubbles: Bubble[]; children?: RegionId[]; parent?: RegionId };
 
-// 대륙 확대 화면. 아시아·유럽은 손으로 배치한 버블이 있고, 다른 나라는 글이 올라오면 지도 위치에 자동으로 생겨요.
+const ASIA_SUBS = ['northeastAsia', 'southeastAsia', 'southAsia', 'centralAsia', 'westAsia'] as const;
+
+// 대륙 확대 화면. 유럽은 손으로 배치한 버블이 있고, 다른 나라는 글이 올라오면 지도 위치에 자동으로 생겨요.
+// 아시아는 나라가 많아서 세부 지역(동북아 등)을 먼저 고르고, 그 안에서 나라를 봐요.
 export const REGIONS: Record<RegionId, Region> = {
-  asia: {
-    title: '아시아',
-    continent: 'AS',
-    focus: 'KR',
-    bubbles: [
-      { id: 'KR', name: '대한민국', count: 2341, x: 292, y: 223, r: 31, hot: true },
-      { id: 'JP', name: '일본', count: 1204, x: 356, y: 206, r: 23 },
-      { id: 'IN', name: '인도', count: 1120, x: 56, y: 304, r: 24 },
-      { id: 'CN', name: '중국', count: 320, x: 176, y: 238, r: 15 },
-      { id: 'MN', name: '몽골', count: 90, x: 171, y: 154, r: 11 },
-      { id: 'BD', name: '방글라데시', count: 210, x: 112, y: 290, r: 13 },
-      { id: 'VN', name: '베트남', count: 260, x: 185, y: 338, r: 13 },
-      { id: 'MY', name: '말레이시아', count: 180, x: 166, y: 395, r: 12 },
-      { id: 'PH', name: '필리핀', count: 540, x: 263, y: 353, r: 18 },
-      { id: 'ID', name: '인도네시아', count: 610, x: 219, y: 421, r: 19 },
-    ],
-  },
+  asia: { title: '아시아', continent: 'AS', bubbles: [], children: [...ASIA_SUBS] },
+  northeastAsia: { title: '동북아시아', continent: 'AS', focus: 'KR', bubbles: [], parent: 'asia' },
+  southeastAsia: { title: '동남아시아', continent: 'AS', bubbles: [], parent: 'asia' },
+  southAsia: { title: '남아시아', continent: 'AS', bubbles: [], parent: 'asia' },
+  centralAsia: { title: '중앙아시아', continent: 'AS', bubbles: [], parent: 'asia' },
+  westAsia: { title: '서아시아', continent: 'AS', bubbles: [], parent: 'asia' },
   europe: {
     title: '유럽',
     continent: 'EU',
@@ -83,8 +75,12 @@ export const REGIONS: Record<RegionId, Region> = {
   oceania: { title: '오세아니아', continent: 'OC', bubbles: [] },
 };
 
-export const regionOf = (code: string) =>
-  (Object.keys(REGIONS) as RegionId[]).find((id) => REGIONS[id].continent === CONTINENT_OF[code]);
+/** 나라를 보여 줄 확대 지도 (아시아는 세부 지역) */
+export function regionOf(code: string): RegionId | undefined {
+  const c = CONTINENT_OF[code];
+  if (c === 'AS') return SUBREGION_OF[code] as RegionId | undefined;
+  return (Object.keys(REGIONS) as RegionId[]).find((id) => REGIONS[id].continent === c && !REGIONS[id].children && !REGIONS[id].parent);
+}
 
 /** 확대 지도 위 나라 위치. 손으로 배치한 버블이 있으면 그 자리, 없으면 지도 데이터로 계산해요. */
 export function placeCountry(code: string): { region: RegionId; x: number; y: number } | null {
@@ -98,11 +94,26 @@ export function placeCountry(code: string): { region: RegionId; x: number; y: nu
   return { region, x: p[0] * v.kx + v.tx, y: p[1] * v.ky + v.ty };
 }
 
-/** 대륙 화면 버블: 손으로 배치한 나라 + 글이 있는 그 대륙의 다른 나라 */
+const inRegion = (id: RegionId, code: string) => (REGIONS[id].parent ? SUBREGION_OF[code] === id : CONTINENT_OF[code] === REGIONS[id].continent);
+
+/** 그 지역의 걱정 수 */
+export const regionCount = (id: RegionId, counts: Record<string, number>) =>
+  Object.entries(counts).reduce((s, [code, n]) => s + (inRegion(id, code) ? n : 0), 0);
+
+/** 대륙 화면 버블: 세부 지역이 있으면 지역들, 없으면 손으로 배치한 나라 + 글이 있는 다른 나라 */
 export function regionBubbles(id: RegionId, counts: Record<string, number>, lang: 'ko' | 'en' = 'ko'): Bubble[] {
   const r = REGIONS[id];
+  if (r.children) {
+    // 아시아 지도(390×600) 위 지역 버블 자리. 서아시아는 지도 왼쪽 끝 바깥이라 가장자리에 둬요.
+    const POS: Record<string, [number, number]> = {
+      northeastAsia: [262, 205], southeastAsia: [212, 378], southAsia: [84, 300], centralAsia: [100, 168], westAsia: [34, 236],
+    };
+    const subs = r.children.map((sub) => ({ id: sub, name: REGIONS[sub].title, count: 0, x: POS[sub]?.[0] ?? 195, y: POS[sub]?.[1] ?? 300, r: 34, target: sub }));
+    const n = Object.fromEntries(r.children.map((sub) => [sub, regionCount(sub, counts)]));
+    return withCounts(subs, n);
+  }
   const extra = Object.keys(counts)
-    .filter((code) => counts[code] > 0 && CONTINENT_OF[code] === r.continent && !r.bubbles.some((b) => b.id === code))
+    .filter((code) => counts[code] > 0 && inRegion(id, code) && !r.bubbles.some((b) => b.id === code))
     .flatMap((code) => {
       const p = placeCountry(code);
       return p ? [{ id: code, name: countryName(code, lang), count: 0, x: p.x, y: p.y, r: 14 }] : [];

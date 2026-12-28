@@ -1,35 +1,34 @@
 import { useEffect, useState } from 'react';
-import { Alert, DevSettings, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
-import * as SecureStore from 'expo-secure-store';
-import * as Updates from 'expo-updates';
 import { Icon, IconButton, Txt } from '../src/components/ui';
 import { useApp } from '../src/state';
-import { colors, DEFAULT_PALETTE, PALETTE_KEY, PALETTES, paletteId } from '../src/theme';
+import { colors, DEFAULT_PALETTE, PALETTES, themed } from '../src/theme';
 
 const ORDER = ['moon', 'night', 'candle', 'sea', 'plum'] as const;
 
-// 색은 화면이 그려질 때 정해져서, 바꾸면 앱을 다시 불러와요
-async function applyPalette(id: string) {
-  if (Platform.OS === 'web') {
-    localStorage.setItem(PALETTE_KEY, id);
-    return location.reload();
-  }
-  await SecureStore.setItemAsync(PALETTE_KEY, id);
-  try {
-    await Updates.reloadAsync();
-  } catch {
-    // 컴퓨터에서 개발 서버로 열었을 때는 reloadAsync 를 못 써요
-    if (__DEV__) DevSettings.reload();
-    else Alert.alert('색을 바꿨어요', '앱을 껐다 켜면 새 색으로 보여요.');
-  }
+/** 그 색의 바탕·카드·강조·시트 색을 작게 보여 줘요 */
+function Swatches({ id }: { id: string }) {
+  const p = PALETTES[id];
+  return (
+    <View style={styles.swatches}>
+      {[p.bg, p.card, p.accent, p.sheet].map((c, i) => (
+        <View key={i} style={[styles.swatch, { backgroundColor: c, borderColor: p.border }]} />
+      ))}
+    </View>
+  );
 }
 
 export default function Settings() {
   const app = useApp();
   const [canLock, setCanLock] = useState(false);
+  const [open, setOpen] = useState(false);
+  const pick = (id: string) => {
+    setOpen(false);
+    if (id !== app.palette) app.setPalette(id);
+  };
   useEffect(() => {
     if (Platform.OS === 'web') return;
     Promise.all([LocalAuthentication.hasHardwareAsync(), LocalAuthentication.isEnrolledAsync()]).then(([h, e]) => setCanLock(h && e));
@@ -59,40 +58,47 @@ export default function Settings() {
         <Txt weight="bold" size={13} color={colors.muted}>
           화면 색
         </Txt>
-        <View style={{ gap: 10 }} accessibilityRole="radiogroup">
-          {ORDER.map((id) => {
-            const p = PALETTES[id];
-            const on = id === paletteId;
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                accessibilityLabel={`${p.name}${id === DEFAULT_PALETTE ? ', 기본' : ''}`}
-                onPress={() => !on && applyPalette(id)}
-                style={[styles.palette, { backgroundColor: p.bg, borderColor: on ? p.accent : p.cardBorder }]}
-              >
-                <View style={styles.swatches}>
-                  {[p.bg, p.card, p.accent, p.sheet].map((c, i) => (
-                    <View key={i} style={[styles.swatch, { backgroundColor: c, borderColor: p.border }]} />
-                  ))}
-                </View>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt weight="bold" color={p.text}>
-                    {p.name}
-                    {id === DEFAULT_PALETTE ? '  · 기본' : ''}
-                  </Txt>
-                  <View style={[styles.btnPreview, { backgroundColor: p.accent }]}>
-                    <Txt weight="bold" size={11} color={p.bg}>
-                      털어놓기
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={`화면 색: ${PALETTES[app.palette].name}. 바꾸려면 누르세요`}
+          onPress={() => setOpen(!open)}
+          style={[styles.select, open && { borderColor: colors.accent }]}
+        >
+          <Swatches id={app.palette} />
+          <Txt weight="bold" style={{ flex: 1 }}>
+            {PALETTES[app.palette].name}
+          </Txt>
+          <View style={{ transform: [{ rotate: open ? '90deg' : '-90deg' }] }}>
+            <Icon name="back" size={18} color={colors.muted} />
+          </View>
+        </Pressable>
+        {open && (
+          <View style={styles.menu} accessibilityRole="radiogroup">
+            {ORDER.map((id, i) => {
+              const on = id === app.palette;
+              return (
+                <Pressable
+                  key={id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={`${PALETTES[id].name}${id === DEFAULT_PALETTE ? ', 기본' : ''}`}
+                  onPress={() => pick(id)}
+                  style={({ pressed }) => [styles.option, i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }, pressed && { opacity: 0.7 }]}
+                >
+                  <Swatches id={id} />
+                  <Txt weight={on ? 'bold' : 'medium'} style={{ flex: 1 }}>
+                    {PALETTES[id].name}
+                    <Txt size={12} color={colors.muted}>
+                      {id === DEFAULT_PALETTE ? '  기본' : ''}
                     </Txt>
-                  </View>
-                </View>
-                <View style={[styles.radio, { borderColor: on ? p.accent : p.border }, on && { borderWidth: 7 }]} />
-              </Pressable>
-            );
-          })}
-        </View>
+                  </Txt>
+                  {on && <Txt weight="bold" color={colors.accent}>✓</Txt>}
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
 
         <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
           알림·잠금
@@ -136,14 +142,14 @@ export default function Settings() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   top: { height: 52, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  palette: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 18, borderWidth: 2, paddingVertical: 14, paddingHorizontal: 14 },
-  swatches: { flexDirection: 'row', gap: 4 },
-  swatch: { width: 18, height: 36, borderRadius: 6, borderWidth: 1 },
-  btnPreview: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginTop: 4 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2 },
+  select: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1.5, borderColor: colors.cardBorder, backgroundColor: colors.card },
+  menu: { borderRadius: 16, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card, overflow: 'hidden' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 14 },
+  swatches: { flexDirection: 'row', gap: 3 },
+  swatch: { width: 12, height: 26, borderRadius: 4, borderWidth: 1 },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 10 },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
-});
+}));

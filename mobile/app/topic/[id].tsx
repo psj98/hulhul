@@ -8,7 +8,7 @@ import { Button, Chip, Icon, IconButton, Txt } from '../../src/components/ui';
 import { Topic, TOPICS } from '../../src/data/mock';
 import { FEED_T } from '../../src/feedText';
 import { useApp } from '../../src/state';
-import { colors } from '../../src/theme';
+import { colors, themed } from '../../src/theme';
 
 // 같은 주제의 걱정을 나라 상관없이 모아 봐요: "세계 어딘가 나와 같은 사람"
 export default function TopicFeed() {
@@ -90,8 +90,8 @@ export default function TopicFeed() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line },
-});
+}));

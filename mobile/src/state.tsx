@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPushToken } from './push';
 import { api, ensureSignedIn, MyPost } from './api';
 import { Lang, Topic } from './data/mock';
+import { currentPalette, setPalette as applyPalette } from './theme';
 
 // 나라는 따로 고르지 않고 휴대폰의 지역 설정에서 정해요. GPS 위치는 쓰지 않아요.
 function detectCountry(): { country: string; lang: Lang } {
@@ -39,6 +40,9 @@ type AppState = {
   /** 앱 잠금(Face ID·지문·기기 암호) */
   lock: boolean;
   setLock: (v: boolean) => void;
+  /** 화면 색. 바꾸면 useApp 을 쓰는 모든 화면이 새 색으로 다시 그려져요. */
+  palette: string;
+  setPalette: (id: string) => void;
   /** 화면 아래에 잠깐 뜨는 안내 */
   notice: string | null;
   say: (msg: string) => void;
@@ -56,6 +60,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [notify, setNotifyState] = useState(false);
   const [lock, setLockState] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [palette, setPaletteState] = useState(currentPalette);
   useEffect(() => {
     AsyncStorage.multiGet(['notify', 'lock']).then(([[, n], [, l]]) => {
       setNotifyState(n === '1');
@@ -124,6 +129,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLock: (v) => {
       setLockState(v);
       AsyncStorage.setItem('lock', v ? '1' : '0');
+    },
+    palette,
+    setPalette: (id) => {
+      applyPalette(id);
+      setPaletteState(id);
     },
     notice,
     say: setNotice,

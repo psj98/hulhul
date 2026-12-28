@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { ImageStyle, Platform, StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 // HULHUL 색. 화면 코드에는 색을 직접 쓰지 않고 여기 이름만 써요 (색 후보를 바꿔 끼울 수 있게).
@@ -80,8 +80,38 @@ function savedPalette(): string | null {
   }
 }
 const picked = savedPalette();
-export const paletteId = picked && picked in PALETTES ? picked : DEFAULT_PALETTE;
-export const colors = PALETTES[paletteId];
+let current = picked && picked in PALETTES ? picked : DEFAULT_PALETTE;
+/** 지금 색. 색을 바꾸면 이 객체의 값이 바뀌어요 (화면은 _layout 이 다시 그려요). */
+export const colors: Palette = { ...PALETTES[current] };
+let version = 0;
+export const currentPalette = () => current;
+
+/** 색을 바로 바꾸고 저장해요. 화면을 다시 그리는 건 부르는 쪽(ThemeContext)이 해요. */
+export function setPalette(id: string) {
+  if (!(id in PALETTES)) return;
+  current = id;
+  Object.assign(colors, PALETTES[id]);
+  version++;
+  try {
+    if (Platform.OS === 'web') localStorage.setItem(PALETTE_KEY, id);
+    else SecureStore.setItemAsync(PALETTE_KEY, id).catch(() => {});
+  } catch {}
+}
+
+/** StyleSheet.create 대신 써요: 색이 바뀌면 다음에 읽을 때 새 색으로 다시 만들어요. */
+export function themed<const T extends Record<string, ViewStyle | TextStyle | ImageStyle>>(make: () => T): T {
+  let cache: T | null = null;
+  let at = -1;
+  return new Proxy({} as T, {
+    get: (_, key) => {
+      if (at !== version || !cache) {
+        cache = StyleSheet.create(make());
+        at = version;
+      }
+      return cache[key as keyof T];
+    },
+  });
+}
 
 export const fonts = {
   title: 'GowunDodum_400Regular',

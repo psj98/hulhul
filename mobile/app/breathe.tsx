@@ -3,13 +3,15 @@ import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
-import { colors } from '../src/theme';
+import { useApp } from '../src/state';
+import { colors, themed } from '../src/theme';
 
 const HALF = 4000; // 4초 들이쉬고 4초 내쉬어요
 const TOTAL = 60;
 
 // 밤에 잠이 안 올 때: 1분 같이 숨 쉬기
 export default function Breathe() {
+  useApp(); // 색을 바꾸면 다시 그려져요
   const v = useRef(new Animated.Value(0)).current;
   const [left, setLeft] = useState(TOTAL);
   const [inhale, setInhale] = useState(true);
@@ -77,8 +79,8 @@ export default function Breathe() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
   circle: { width: 220, height: 220, borderRadius: 110, backgroundColor: colors.accentSoft, borderWidth: 2, borderColor: colors.accentLine },
-});
+}));

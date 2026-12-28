@@ -10,7 +10,7 @@ import { applyReaction, PostCard } from '../../src/components/PostCard';
 import { countryName, Lang, placeCountry, TOPICS } from '../../src/data/mock';
 import { FEED_T, LOCALE } from '../../src/feedText';
 import { useApp } from '../../src/state';
-import { colors } from '../../src/theme';
+import { colors, themed } from '../../src/theme';
 
 function HeaderMap({ code }: { code: string }) {
   const b = placeCountry(code);
@@ -83,7 +83,7 @@ export default function Country() {
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
-        <Enter from="zoom">
+        <Enter from="land">
           <HeaderMap code={code} />
         </Enter>
         <View style={styles.head}>
@@ -150,7 +150,7 @@ export default function Country() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   head: { paddingHorizontal: 20, marginTop: -40, paddingBottom: 14, gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -158,4 +158,4 @@ const styles = StyleSheet.create({
   back: { position: 'absolute', left: 12, top: 12 },
   backBtn: { borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line },
-});
+}));

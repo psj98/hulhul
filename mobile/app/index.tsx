@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { Button, Icon, Txt } from '../src/components/ui';
-import { colors } from '../src/theme';
+import { useApp } from '../src/state';
+import { colors, themed } from '../src/theme';
 
 const PROMISES = [
   { icon: 'lock' as const, title: '이름 없이, 나라만', desc: '누가 썼는지 아무도 몰라요' },
@@ -13,6 +14,7 @@ const PROMISES = [
 
 // 처음 시작 화면
 export default function Onboarding() {
+  useApp(); // 색을 바꾸면 다시 그려져요
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.top}>
@@ -69,10 +71,10 @@ export default function Onboarding() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24, paddingTop: 8 },
   top: { height: 44, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   lang: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   promise: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   promiseIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, alignItems: 'center', justifyContent: 'center' },
-});
+}));

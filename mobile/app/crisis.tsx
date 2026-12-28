@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, HELPLINE_FINDER, HELPLINES } from '../src/data/mock';
 import { useApp } from '../src/state';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 // 위기 글 대응: 내 나라 상담 연락처를 맨 위에 보여 줘요.
 export default function Crisis() {
@@ -113,7 +113,7 @@ export default function Crisis() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
   actions: { flexDirection: 'row', gap: 10, paddingTop: 12, paddingBottom: 8, borderTopWidth: 1, borderTopColor: colors.line },
   heart: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
@@ -121,4 +121,4 @@ const styles = StyleSheet.create({
   call: { height: 44, paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   mini: { width: '48%', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
-});
+}));

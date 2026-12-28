@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, View } fr
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../state';
-import { colors } from '../theme';
+import { colors, themed } from '../theme';
 import { Icon, Txt } from './ui';
 
 const TABS = [
@@ -77,7 +77,7 @@ export function TabBar({ current }: { current: 'world' | 'me' }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   wrap: { paddingHorizontal: 16, paddingTop: 8, backgroundColor: colors.bg },
   bar: {
     flexDirection: 'row',
@@ -94,4 +94,4 @@ const styles = StyleSheet.create({
   },
   blob: { position: 'absolute', left: 6, top: 6, bottom: 6, borderRadius: 999, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 50 },
-});
+}));

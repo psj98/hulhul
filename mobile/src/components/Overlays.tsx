@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../state';
-import { colors } from '../theme';
+import { colors, themed } from '../theme';
 import { Button, Icon, Txt } from './ui';
 
 /** 화면 아래에 잠깐 뜨는 안내 ("신고했어요" 등) */
@@ -80,8 +80,8 @@ export function LockGate() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   toastWrap: { position: 'absolute', left: 0, right: 0, bottom: 96, alignItems: 'center' },
   toast: { backgroundColor: colors.sheet, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 11, maxWidth: '88%' },
   lock: { backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: 8 },
-});
+}));

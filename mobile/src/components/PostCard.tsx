@@ -5,7 +5,7 @@ export { applyReaction } from '../reaction';
 import { CodeBadge, Icon, IconButton, Txt } from './ui';
 import { Lang, TOPICS } from '../data/mock';
 import { FEED_T, LOCALE } from '../feedText';
-import { colors } from '../theme';
+import { colors, themed } from '../theme';
 
 // shortcut: 앱 안 번역이 아니라 Google 번역 페이지를 열어요 (글이 Google로 가요). 번역 API 키를 받으면 서버 함수로 바꿔요.
 const translateUrl = (text: string, to: string) =>
@@ -81,11 +81,11 @@ export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 12 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tag: { backgroundColor: colors.land, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   reacts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   react: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: colors.border },
   reactOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-});
+}));

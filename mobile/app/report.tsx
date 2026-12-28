@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { api, ReportReason } from '../src/api';
 import { useApp } from '../src/state';
 import { Button, Sheet, Txt } from '../src/components/ui';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 const REASONS: { id: ReportReason; title: string; desc: string }[] = [
   { id: 'danger', title: '작성자가 위험해 보여요', desc: '자해나 극단적인 생각이 걱정돼요' },
@@ -86,9 +86,9 @@ export default function Report() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.overlay },
   reason: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.sheetLine },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.radio },
   warn: { backgroundColor: colors.warnBg, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
-});
+}));

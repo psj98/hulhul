@@ -6,7 +6,7 @@ import { MapShape } from '../src/components/BubbleMap';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, placeCountry, TOPICS } from '../src/data/mock';
 import { useApp } from '../src/state';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 // 털어놓은 직후: 내 나라에 불빛이 하나 더 켜져요.
 export default function Posted() {
@@ -88,10 +88,10 @@ export default function Posted() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
   mapBox: { height: 180, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   pill: { position: 'absolute', right: 20, top: 40, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   card: { marginTop: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, gap: 8 },
   notify: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
-});
+}));

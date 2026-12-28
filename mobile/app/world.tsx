@@ -2,12 +2,12 @@ import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BubbleMap } from '../src/components/BubbleMap';
+import { CONTINENT_LONLAT, Globe } from '../src/components/Globe';
 import { TabBar } from '../src/components/TabBar';
 import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
-import { CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
+import { CONTINENT_OF, CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 // 세계 지도: 대륙별 버블. 버블이나 + 버튼을 누르면 대륙이 확대돼요.
 export default function World() {
@@ -73,22 +73,19 @@ export default function World() {
             )}
           </View>
 
-          <View style={{ marginTop: 56, alignSelf: 'center' }}>
-            <BubbleMap
-              map="world"
-              width={w}
-              baseScale={0.75}
-              insideLabelMin={29}
+          <View style={{ marginTop: 20, alignSelf: 'center', zIndex: 10 }}>
+            <Globe
+              size={Math.min(w - 24, 380)}
+              start={CONTINENT_LONLAT[CONTINENT_OF[app.country]] ?? [127, 30]}
               bubbles={withCounts(CONTINENTS, sumByContinent(app.counts))}
-              labelSide={{ SA: 'left', AF: 'left', OC: 'left' }}
-              onPressBubble={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
+              onArrive={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
             />
           </View>
 
           <View style={styles.hint}>
             <Icon name="search" size={14} color={colors.label} />
             <Txt size={12} color={colors.label}>
-              대륙을 누르면 나라별로 보여요
+              돌려 보고, 대륙을 누르면 찾아가요
             </Txt>
           </View>
 
@@ -144,12 +141,12 @@ export default function World() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 8, gap: 10 },
   row: { height: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   hint: {
-    marginTop: 40,
+    marginTop: 16,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
@@ -164,4 +161,4 @@ const styles = StyleSheet.create({
   night: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.accentLine, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
   topic: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.sheetLine, backgroundColor: colors.sheetPick, justifyContent: 'center' },
   rank: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 46 },
-});
+}));

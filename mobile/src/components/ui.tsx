@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import { colors, fonts } from '../theme';
+import { colors, fonts, themed } from '../theme';
 
 type TxtProps = TextProps & { weight?: 'body' | 'medium' | 'bold' | 'title' | 'logo'; size?: number; color?: string };
 
@@ -22,7 +22,7 @@ type BtnProps = {
 };
 
 export function Button({ label, onPress, variant = 'accent', style, icon, accessibilityLabel }: BtnProps) {
-  const v = buttonVariants[variant];
+  const v = buttonVariants()[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,13 +38,14 @@ export function Button({ label, onPress, variant = 'accent', style, icon, access
   );
 }
 
-const buttonVariants: Record<NonNullable<BtnProps['variant']>, { box: ViewStyle; text: string }> = {
+// 함수라서 색을 바꾸면 바로 새 색이 들어가요
+const buttonVariants = (): Record<NonNullable<BtnProps['variant']>, { box: ViewStyle; text: string }> => ({
   accent: { box: { backgroundColor: colors.accent }, text: colors.bg },
   dark: { box: { backgroundColor: colors.bg }, text: colors.text },
   outline: { box: { borderWidth: 1, borderColor: colors.border }, text: colors.text },
   outlineDark: { box: { borderWidth: 1.5, borderColor: colors.sheetText }, text: colors.sheetText },
   ghost: { box: {}, text: colors.text },
-};
+});
 
 export function IconButton({ onPress, label, children, style }: { onPress?: () => void; label: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
@@ -79,8 +80,8 @@ export function CodeBadge({ code, strong }: { code: string; strong?: boolean }) 
   );
 }
 
-/** 화면에 들어올 때 한 번: 'zoom'은 살짝 확대되며, 'up'은 아래에서 올라오며 나타나요. '동작 줄이기' 설정이면 바로 보여요. */
-export function Enter({ from, children, style }: { from: 'zoom' | 'up'; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+/** 화면에 들어올 때 한 번: 'zoom'은 살짝 확대되며, 'land'는 크게 시작해 내려앉으며, 'up'은 아래에서 올라오며 나타나요. '동작 줄이기' 설정이면 바로 보여요. */
+export function Enter({ from, children, style }: { from: 'zoom' | 'land' | 'up'; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then((reduce) =>
@@ -89,7 +90,11 @@ export function Enter({ from, children, style }: { from: 'zoom' | 'up'; children
         : Animated.timing(v, { toValue: 1, duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start(),
     );
   }, [v]);
-  const move = from === 'zoom' ? { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) } : { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [48, 0] }) };
+  // land: 위에서 내려앉듯 크게 시작해서 제자리로 (지도를 확대해 들어온 다음 화면)
+  const move =
+    from === 'up'
+      ? { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [48, 0] }) }
+      : { scale: v.interpolate({ inputRange: [0, 1], outputRange: from === 'land' ? [1.35, 1] : [0.86, 1] }) };
   return <Animated.View style={[style, { opacity: v, transform: [move] }]}>{children}</Animated.View>;
 }
 
@@ -157,15 +162,15 @@ export function Icon({ name, size = 22, color = colors.text }: { name: IconName;
   );
 }
 
-export const textStyles = StyleSheet.create({
+export const textStyles = themed(() => ({
   h1: { fontFamily: fonts.title, fontSize: 26, lineHeight: 34, color: colors.text } as TextStyle,
-});
+}));
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   btn: { height: 54, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chip: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   badge: { width: 34, height: 24, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 12 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: colors.handle },
-});
+}));

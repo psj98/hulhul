@@ -6,7 +6,7 @@ import { Button, Chip, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, TOPICS } from '../src/data/mock';
 import { looksLikeCrisis } from '../src/safety';
 import { useApp } from '../src/state';
-import { colors, fonts } from '../src/theme';
+import { colors, fonts, themed } from '../src/theme';
 
 const MAX = 500;
 const EXPIRE = [
@@ -135,7 +135,7 @@ export default function Write() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
   top: { height: 52, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   notice: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 14, padding: 14 },
@@ -151,4 +151,4 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: colors.text,
   },
-});
+}));

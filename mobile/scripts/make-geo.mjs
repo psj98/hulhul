@@ -1,5 +1,5 @@
-// src/data/geo.ts 를 만들어요: 나라별 지도 위 위치, 나라→대륙, 대륙 확대 지도 배율.
-// 실행: npm i --no-save world-atlas@2 d3-geo topojson-client countries-list i18n-iso-countries && node scripts/make-geo.mjs
+// src/data/geo.ts 를 만들어요: 나라별 지도 위 위치, 나라→대륙·아시아 세부 지역, 확대 지도 배율, 지구본용 땅 모양.
+// 실행: npm i --no-save world-atlas@2 topojson-client countries-list i18n-iso-countries && node scripts/make-geo.mjs
 // 세계 지도(maps.ts world)와 같은 투영(geoNaturalEarth1, 폭 520, 남극 제외)을 써요.
 import fs from 'node:fs';
 import * as d3 from 'd3-geo';
@@ -73,6 +73,23 @@ function fitContinent(c, only) {
   return { kx: r3(k), ky: r3(k), tx: r1(195 - k * (x0 + x1) / 2), ty: r1(290 - k * (y0 + y1) / 2) };
 }
 
+// 아시아는 5개 지역으로 한 번 더 나눠요. 목록에 없는 아시아 나라는 경도로 가까운 쪽에 넣어요.
+const SUB = {
+  northeastAsia: 'KR KP JP CN TW HK MO MN',
+  southeastAsia: 'VN TH MY SG ID PH KH LA MM BN TL',
+  southAsia: 'IN PK BD LK NP BT MV AF',
+  centralAsia: 'KZ UZ TM KG TJ',
+  westAsia: 'SA AE IL PS IR IQ QA KW JO LB SY OM YE BH GE AM AZ CY',
+};
+const subOf = {};
+for (const [id, list] of Object.entries(SUB)) for (const code of list.split(' ')) subOf[code] = id;
+for (const code of Object.keys(continentOf)) {
+  if (continentOf[code] !== 'AS' || subOf[code]) continue;
+  const p = geo[code];
+  subOf[code] = !p ? 'westAsia' : p.x > 400 ? 'northeastAsia' : p.x > 360 ? 'southeastAsia' : p.x > 330 ? 'southAsia' : 'westAsia';
+  console.log('auto sub', code, subOf[code]);
+}
+
 const VIEWS = {
   asia: fitHand('asia'),
   europe: fitHand('europe'),
@@ -81,7 +98,14 @@ const VIEWS = {
   africa: fitContinent('AF'),
   // 태평양 작은 섬나라는 날짜변경선 양쪽에 걸쳐 있어서 큰 나라만으로 범위를 정해요
   oceania: fitContinent('OC', ['AU', 'NZ', 'PG']),
+  ...Object.fromEntries(Object.keys(SUB).map((id) => [id, fitContinent(null, Object.keys(subOf).filter((c) => subOf[c] === id && !['RU'].includes(c)))])),
 };
+
+// 지구본용 땅 모양 (경도·위도, 소수 첫째 자리)
+const landTopo = require('world-atlas/land-110m.json');
+const land = feature(landTopo, landTopo.objects.land);
+const rnd = (c) => (typeof c[0] === 'number' ? [r1(c[0]), r1(c[1])] : c.map(rnd));
+const LAND = { type: 'MultiPolygon', coordinates: land.features.flatMap((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)).map(rnd) };
 
 const pos = Object.fromEntries(Object.entries(geo).sort().map(([code, g]) => [code, [g.x, g.y]]));
 const out = `// 자동 생성 (scripts/make-geo.mjs): Natural Earth 110m. 손으로 고치지 마세요.
@@ -89,6 +113,10 @@ const out = `// 자동 생성 (scripts/make-geo.mjs): Natural Earth 110m. 손으
 export const COUNTRY_POS: Record<string, [number, number]> = ${JSON.stringify(pos)};
 /** 나라 → 대륙 (AF AS EU NA OC SA) */
 export const CONTINENT_OF: Record<string, string> = ${JSON.stringify(Object.fromEntries(Object.entries(continentOf).sort()))};
+/** 아시아 나라 → 세부 지역 */
+export const SUBREGION_OF: Record<string, string> = ${JSON.stringify(Object.fromEntries(Object.entries(subOf).sort()))};
+/** 지구본용 땅 (GeoJSON MultiPolygon) */
+export const LAND = ${JSON.stringify(LAND)} as const;
 /** 대륙 확대 지도 좌표 = 세계 지도 좌표 × k + t */
 export const VIEWS = ${JSON.stringify(VIEWS)} as const;
 `;

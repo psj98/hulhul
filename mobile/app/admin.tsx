@@ -6,7 +6,7 @@ import { AdminReport, api, minutesAgo, supabase } from '../src/api';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName } from '../src/data/mock';
 import { useApp } from '../src/state';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 const REASON: Record<string, string> = { danger: '위험해 보임', hate: '혐오·괴롭힘', privacy: '개인정보', spam: '광고·스팸' };
 const ago = (iso: string) => {
@@ -87,9 +87,9 @@ export default function Admin() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
   top: { height: 52, flexDirection: 'row', alignItems: 'center', gap: 4 },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 16, padding: 16, gap: 10 },
   code: { fontFamily: 'monospace', backgroundColor: colors.bg, padding: 10, borderRadius: 8, color: colors.text },
-});
+}));

@@ -8,7 +8,7 @@ import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { TOPICS } from '../src/data/mock';
 import { FEED_T } from '../src/feedText';
 import { useApp } from '../src/state';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 /** 웹에서는 Alert 버튼이 안 떠서 브라우저 확인 창을 써요 */
 function confirm(title: string, msg: string, ok: string): Promise<boolean> {
@@ -199,7 +199,7 @@ export default function Me() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   stat: { flex: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 10 },
@@ -209,4 +209,4 @@ const styles = StyleSheet.create({
   setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   release: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   spark: { position: 'absolute', borderRadius: 999, backgroundColor: colors.accent },
-});
+}));

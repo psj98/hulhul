@@ -3,7 +3,7 @@ import Svg, { G, Path } from 'react-native-svg';
 import { Bubble, RegionId } from '../data/mock';
 import { VIEWS } from '../data/geo';
 import { MAPS } from '../data/maps';
-import { colors } from '../theme';
+import { colors, themed } from '../theme';
 import { Txt } from './ui';
 
 export type MapName = RegionId | 'world';
@@ -94,7 +94,7 @@ export function BubbleMap({ map, bubbles, width, baseScale = 1, insideLabelMin =
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   bubble: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   hot: {
     backgroundColor: colors.accent,
@@ -105,4 +105,4 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   normal: { backgroundColor: colors.accentSoft, borderWidth: 1.5, borderColor: colors.accent },
-});
+}));
