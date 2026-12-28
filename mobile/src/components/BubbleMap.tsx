@@ -65,11 +65,11 @@ export function BubbleMap({ map, bubbles, width, baseScale = 1, insideLabelMin =
               ]}
             >
               {big && (
-                <Txt weight="medium" size={11} color={b.hot ? colors.bg : colors.text}>
+                <Txt maxFontSizeMultiplier={1.2} weight="medium" size={11} color={b.hot ? colors.bg : colors.text}>
                   {b.name}
                 </Txt>
               )}
-              <Txt weight="bold" size={numSize} color={b.hot ? colors.bg : colors.text}>
+              <Txt maxFontSizeMultiplier={1.2} weight="bold" size={numSize} color={b.hot ? colors.bg : colors.text}>
                 {b.count.toLocaleString('ko-KR')}
               </Txt>
             </Pressable>
@@ -82,7 +82,7 @@ export function BubbleMap({ map, bubbles, width, baseScale = 1, insideLabelMin =
                     : { position: 'absolute', left: b.x * k - 50, width: 100, top: b.y * k + r + 3, alignItems: 'center' }
                 }
               >
-                <Txt size={11} color={colors.label} style={b.count === 0 ? { opacity: 0.55 } : null}>
+                <Txt maxFontSizeMultiplier={1.2} size={11} color={colors.label} style={b.count === 0 ? { opacity: 0.55 } : null}>
                   {b.name}
                 </Txt>
               </View>

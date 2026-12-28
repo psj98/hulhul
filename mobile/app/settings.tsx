@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Alert, DevSettings, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
 import * as Updates from 'expo-updates';
+import * as SecureStore from 'expo-secure-store';
+import { AGREED_KEY } from '../src/legal';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -51,8 +53,12 @@ export default function Settings() {
       } catch (e) {
         return Alert.alert('지우지 못했어요', (e as Error).message);
       }
-      // 새 익명 계정으로 처음부터 다시 시작해요
-      if (Platform.OS === 'web') return window.location.replace('/');
+      // 새 익명 계정으로 처음부터 다시 시작해요 (시작 안내와 약관 동의부터)
+      if (Platform.OS === 'web') {
+        localStorage.removeItem(AGREED_KEY);
+        return window.location.replace('/');
+      }
+      await SecureStore.deleteItemAsync(AGREED_KEY).catch(() => {});
       await Updates.reloadAsync().catch(() => DevSettings.reload());
     };
     const msg = '내 글, 공감, 신고, 차단, 알림, 문의와 익명 계정이 모두 지워져요. 되돌릴 수 없어요.';

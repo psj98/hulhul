@@ -24,6 +24,8 @@ type AppState = {
   lang: Lang;
   ready: boolean; // 익명 로그인이 끝났는지
   error: string | null;
+  /** 연결이 안 됐을 때 다시 시도 */
+  retry: () => void;
   counts: Record<string, number>;
   refreshCounts: () => Promise<void>;
   draft: Draft;
@@ -76,17 +78,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshCounts = useCallback(async () => setCounts(await api.counts()), []);
   const refreshMine = useCallback(async () => setMyPosts(await api.myPosts()), []);
 
-  useEffect(() => {
+  const start = useCallback(() => {
+    setError(null);
     ensureSignedIn()
       .then(() => setReady(true))
       .then(() => Promise.all([refreshCounts(), refreshMine()]))
       .catch((e: Error) => setError(e.message));
   }, [refreshCounts, refreshMine]);
+  useEffect(start, [start]);
 
   const value: AppState = {
     ...detected,
     ready,
     error,
+    retry: start,
     counts,
     refreshCounts,
     draft,

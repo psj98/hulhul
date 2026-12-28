@@ -29,7 +29,7 @@ export function BlobMap({ width, bubbles, onOpen }: { width: number; bubbles: Bu
         const s = SPOT[b.id];
         if (!s) return null;
         // 걱정이 많을수록 커져요 (넓이가 개수에 비례하게)
-        const r = (34 + 40 * Math.sqrt(b.count / max)) * k;
+        const r = (30 + 28 * Math.sqrt(b.count / max)) * k;
         const empty = b.count === 0;
         return (
           <Pressable
@@ -42,10 +42,10 @@ export function BlobMap({ width, bubbles, onOpen }: { width: number; bubbles: Bu
             <Svg width={r * 2} height={r * 1.8} viewBox="0 0 60 50" style={{ position: 'absolute', transform: [{ rotate: `${s.turn}deg` }] }}>
               <Path d={BLOB} fill={colors.blobs[s.color]} />
             </Svg>
-            <Txt size={r > 50 ? 12 : 11} color={colors.label}>
+            <Txt maxFontSizeMultiplier={1.2} size={r > 50 ? 12 : 11} color={colors.label}>
               {b.name}
             </Txt>
-            <Txt weight="title" size={r > 60 ? 24 : r > 45 ? 19 : 15} color={colors.text}>
+            <Txt maxFontSizeMultiplier={1.2} weight="title" size={r > 60 ? 24 : r > 45 ? 19 : 15} color={colors.text}>
               {b.count.toLocaleString('ko-KR')}
             </Txt>
           </Pressable>

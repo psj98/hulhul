@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.psj98.hulhul",
@@ -13,7 +13,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0E1024",
+        "backgroundColor": "#F6F0EA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -21,8 +21,6 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.psj98.hulhul",
       "permissions": [
-        "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT",
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ]
@@ -41,10 +39,23 @@
           "faceIDPermission": "내 걱정을 다른 사람이 보지 못하게 Face ID로 앱을 잠가요."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6F0EA",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#1C1A24"
+          }
+        }
+      ]
     ],
     "scheme": "hulhul",
-    "backgroundColor": "#0E1024",
+    "backgroundColor": "#F6F0EA",
     "experiments": {
       "typedRoutes": false
     },

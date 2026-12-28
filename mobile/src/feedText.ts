@@ -8,6 +8,7 @@ export const FEED_T: Record<
     count: (n: string) => string;
     empty: string;
     fail: string;
+    retry: string;
     loading: string;
     most: string;
     anon: string;
@@ -29,7 +30,8 @@ export const FEED_T: Record<
   ko: {
     count: (n) => `${n}개의 걱정`,
     empty: '아직 여기엔 털어놓은 걱정이 없어요.\n처음으로 마음을 내려놓아 볼래요?',
-    fail: '글을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+    fail: '글을 불러오지 못했어요.\n인터넷 연결을 확인해 주세요.',
+    retry: '다시 시도',
     loading: '걱정을 불러오는 중…',
     most: '가장 많은 건',
     anon: '익명',
@@ -49,7 +51,8 @@ export const FEED_T: Record<
   en: {
     count: (n) => `${n} worries`,
     empty: 'No worries shared here yet.\nWant to be the first to let one go?',
-    fail: 'Could not load posts. Please try again soon.',
+    fail: 'Could not load posts.\nPlease check your connection.',
+    retry: 'Try again',
     loading: 'Loading worries…',
     most: 'Most about',
     anon: 'Anonymous',
@@ -69,7 +72,8 @@ export const FEED_T: Record<
   ja: {
     count: (n) => `${n}件の心配`,
     empty: 'まだここには心配が投稿されていません。\n最初に気持ちを手放してみませんか？',
-    fail: '読み込めませんでした。しばらくしてからもう一度お試しください。',
+    fail: '読み込めませんでした。\n接続を確認してください。',
+    retry: 'もう一度',
     loading: '読み込み中…',
     most: 'いちばん多いのは',
     anon: '匿名',
