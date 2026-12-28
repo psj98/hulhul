@@ -82,5 +82,5 @@ export default function Breathe() {
 const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  circle: { width: 220, height: 220, borderRadius: 110, backgroundColor: colors.accentSoft, borderWidth: 2, borderColor: colors.accentLine },
+  circle: { width: 220, height: 220, borderRadius: 110, backgroundColor: colors.calm + '33', borderWidth: 2, borderColor: colors.calm + '88' },
 }));

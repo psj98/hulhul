@@ -14,6 +14,8 @@ type Palette = {
   light?: boolean;
   /** 진한 버튼 색과 그 위 글씨 (없으면 bg/text) */
   ink?: string; onInk?: string;
+  /** 위기·숨쉬기 화면의 차분한 색과 그 위 글씨 (없으면 accent) */
+  calm?: string; onCalm?: string;
   /** 대륙 덩어리 색 (북미, 남미, 유럽, 아프리카, 아시아, 오세아니아) */
   blobs?: string[];
 };
@@ -28,7 +30,7 @@ export const PALETTES: Record<string, Palette> = {
     glass: 'rgba(255,252,249,0.94)', overlay: 'rgba(58,53,50,0.35)',
     sheet: '#FFFCF9', sheetText: '#3A3532', sheetMuted: '#7A716B', sheetQuote: '#F3EAE3', sheetLine: '#EEE5DC', sheetPick: '#F6F0EA', handle: '#E2D7CC', radio: '#C2B8AF',
     warnBg: '#F6E3D6', warnText: '#8A4A30',
-    light: true, ink: '#3A3532', onInk: '#FFFCF9',
+    light: true, ink: '#3A3532', onInk: '#FFFCF9', calm: '#5E7A8C', onCalm: '#FFFFFF',
     blobs: ['#C3D0DD', '#E7DCB8', '#CBD6C3', '#D7CFE0', '#E9C4B0', '#D9E3D9'],
   },
   mongNight: {
@@ -39,7 +41,7 @@ export const PALETTES: Record<string, Palette> = {
     glass: 'rgba(28,26,36,0.92)', overlay: 'rgba(8,7,12,0.6)',
     sheet: '#24212E', sheetText: '#F1EAF2', sheetMuted: '#A39CB0', sheetQuote: '#2F2C3A', sheetLine: '#363244', sheetPick: '#2F2C3A', handle: '#474257', radio: '#7E7790',
     warnBg: '#3A2E36', warnText: '#F0C2AE',
-    ink: '#E8A588', onInk: '#1C1A24',
+    ink: '#E8A588', onInk: '#1C1A24', calm: '#8FA9BA', onCalm: '#1C1A24',
     blobs: ['#46506A', '#5E5640', '#46553F', '#544A66', '#6E5560', '#405548'],
   },
   night: {
@@ -116,7 +118,7 @@ export const isNight = (d = new Date()) => d.getHours() >= 23 || d.getHours() < 
 /** 고른 색의 실제 값: 몽글은 밤이면 어두운 버전, 빠진 값은 기본값으로 채워요 */
 function resolve(id: string): Palette {
   const p = PALETTES[id === 'mong' && isNight() ? 'mongNight' : id];
-  return { ...p, light: p.light ?? false, ink: p.ink ?? p.bg, onInk: p.onInk ?? p.text, blobs: p.blobs ?? Array(6).fill(p.accentSoft) };
+  return { ...p, light: p.light ?? false, ink: p.ink ?? p.bg, onInk: p.onInk ?? p.text, calm: p.calm ?? p.accent, onCalm: p.onCalm ?? p.bg, blobs: p.blobs ?? Array(6).fill(p.accentSoft) };
 }
 /** 지금 색. 색을 바꾸면 이 객체의 값이 바뀌어요 (화면은 _layout 이 다시 그려요). */
 export const colors = resolve(current) as Required<Palette>;
