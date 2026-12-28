@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BubbleMap } from '../../src/components/BubbleMap';
-import { Button, Icon, IconButton, Sheet, Txt } from '../../src/components/ui';
+import { Button, Enter, Icon, IconButton, Sheet, Txt } from '../../src/components/ui';
 import { api, FeedPost } from '../../src/api';
 import { RegionId, REGIONS, regionBubbles, sumByContinent } from '../../src/data/mock';
 import { useApp } from '../../src/state';
@@ -45,7 +45,9 @@ export default function Region() {
   return (
     <View style={styles.root}>
       <View style={{ position: 'absolute', top: 0, alignSelf: 'center' }}>
-        <BubbleMap map={rid} width={w} bubbles={bubbles} onPressBubble={(b) => setSelected(b.id)} />
+        <Enter from="zoom">
+          <BubbleMap map={rid} width={w} bubbles={bubbles} onPressBubble={(b) => setSelected(b.id)} />
+        </Enter>
       </View>
 
       <SafeAreaView edges={['top']} style={styles.topBar} pointerEvents="box-none">
@@ -71,6 +73,7 @@ export default function Region() {
       </SafeAreaView>
 
       <View style={{ flex: 1 }} pointerEvents="none" />
+      <Enter from="up">
       <Sheet>
         {!cur ? (
           <>
@@ -122,6 +125,7 @@ export default function Region() {
           </>
         )}
       </Sheet>
+      </Enter>
     </View>
   );
 }

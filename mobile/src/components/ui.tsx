@@ -1,5 +1,5 @@
-import { ReactNode } from 'react';
-import { Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
+import { ReactNode, useEffect, useRef } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { colors, fonts } from '../theme';
 
@@ -77,6 +77,20 @@ export function CodeBadge({ code, strong }: { code: string; strong?: boolean }) 
       </Txt>
     </View>
   );
+}
+
+/** 화면에 들어올 때 한 번: 'zoom'은 살짝 확대되며, 'up'은 아래에서 올라오며 나타나요. '동작 줄이기' 설정이면 바로 보여요. */
+export function Enter({ from, children, style }: { from: 'zoom' | 'up'; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) =>
+      reduce
+        ? v.setValue(1)
+        : Animated.timing(v, { toValue: 1, duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start(),
+    );
+  }, [v]);
+  const move = from === 'zoom' ? { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) } : { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [48, 0] }) };
+  return <Animated.View style={[style, { opacity: v, transform: [move] }]}>{children}</Animated.View>;
 }
 
 export function Sheet({ children, style, ...rest }: ViewProps) {

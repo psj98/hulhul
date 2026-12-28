@@ -3,7 +3,7 @@ import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Button, Chip, CodeBadge, Icon, IconButton, Txt } from '../../src/components/ui';
+import { Button, Chip, CodeBadge, Enter, Icon, IconButton, Txt } from '../../src/components/ui';
 import { api, FeedPost, minutesAgo } from '../../src/api';
 import { MapShape } from '../../src/components/BubbleMap';
 import { countryName, placeCountry, TOPICS } from '../../src/data/mock';
@@ -115,7 +115,9 @@ export default function Country() {
   return (
     <View style={styles.root}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }} stickyHeaderIndices={[]}>
-        <HeaderMap code={code} />
+        <Enter from="zoom">
+          <HeaderMap code={code} />
+        </Enter>
         <View style={styles.head}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <CodeBadge code={code} strong />
