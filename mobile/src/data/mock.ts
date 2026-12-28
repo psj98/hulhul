@@ -40,46 +40,30 @@ export const CONTINENTS: Bubble[] = [
 export type RegionId = keyof typeof VIEWS;
 type Region = { title: string; continent: string; focus?: string; bubbles: Bubble[]; children?: RegionId[]; parent?: RegionId };
 
-const ASIA_SUBS = ['northeastAsia', 'southeastAsia', 'southAsia', 'centralAsia', 'westAsia'] as const;
-
-// 대륙 확대 화면. 유럽은 손으로 배치한 버블이 있고, 다른 나라는 글이 올라오면 지도 위치에 자동으로 생겨요.
-// 아시아는 나라가 많아서 세부 지역(동북아 등)을 먼저 고르고, 그 안에서 나라를 봐요.
-export const REGIONS: Record<RegionId, Region> = {
-  asia: { title: '아시아', continent: 'AS', bubbles: [], children: [...ASIA_SUBS] },
-  northeastAsia: { title: '동북아시아', continent: 'AS', focus: 'KR', bubbles: [], parent: 'asia' },
-  southeastAsia: { title: '동남아시아', continent: 'AS', bubbles: [], parent: 'asia' },
-  southAsia: { title: '남아시아', continent: 'AS', bubbles: [], parent: 'asia' },
-  centralAsia: { title: '중앙아시아', continent: 'AS', bubbles: [], parent: 'asia' },
-  westAsia: { title: '서아시아', continent: 'AS', bubbles: [], parent: 'asia' },
-  europe: {
-    title: '유럽',
-    continent: 'EU',
-    focus: 'GB',
-    bubbles: [
-      { id: 'GB', name: '영국', count: 742, x: 76, y: 268, r: 24, hot: true },
-      { id: 'DE', name: '독일', count: 690, x: 180, y: 292, r: 23 },
-      { id: 'IE', name: '아일랜드', count: 60, x: 25, y: 262, r: 9 },
-      { id: 'NL', name: '네덜란드', count: 120, x: 134, y: 268, r: 11 },
-      { id: 'FR', name: '프랑스', count: 350, x: 111, y: 347, r: 15 },
-      { id: 'ES', name: '스페인', count: 210, x: 61, y: 420, r: 13 },
-      { id: 'IT', name: '이탈리아', count: 280, x: 197, y: 392, r: 14 },
-      { id: 'PL', name: '폴란드', count: 150, x: 252, y: 277, r: 12 },
-      { id: 'SE', name: '스웨덴', count: 90, x: 220, y: 159, r: 10 },
-      { id: 'UA', name: '우크라이나', count: 130, x: 340, y: 315, r: 12 },
-      { id: 'TR', name: '튀르키예', count: 240, x: 352, y: 431, r: 13 },
-    ],
-  },
-  northAmerica: { title: '북아메리카', continent: 'NA', bubbles: [] },
-  southAmerica: { title: '남아메리카', continent: 'SA', bubbles: [] },
-  africa: { title: '아프리카', continent: 'AF', bubbles: [] },
-  oceania: { title: '오세아니아', continent: 'OC', bubbles: [] },
+// 대륙 → 그 안의 지역 (나라 목록은 scripts/make-geo.mjs 의 SUB)
+const SUBS: Record<string, { id: RegionId; title: string; continent: string; subs: [RegionId, string][] }> = {
+  AS: { id: 'asia', title: '아시아', continent: 'AS', subs: [['northeastAsia', '동북아시아'], ['southeastAsia', '동남아시아'], ['southAsia', '남아시아'], ['centralAsia', '중앙아시아'], ['westAsia', '서아시아']] },
+  EU: { id: 'europe', title: '유럽', continent: 'EU', subs: [['westernEurope', '서유럽'], ['northernEurope', '북유럽'], ['southernEurope', '남유럽'], ['easternEurope', '동유럽']] },
+  AF: { id: 'africa', title: '아프리카', continent: 'AF', subs: [['northAfrica', '북아프리카'], ['westAfrica', '서아프리카'], ['centralAfrica', '중앙아프리카'], ['eastAfrica', '동아프리카'], ['southernAfrica', '남아프리카']] },
+  NA: { id: 'northAmerica', title: '북아메리카', continent: 'NA', subs: [['northernAmerica', '미국·캐나다'], ['centralAmerica', '중앙아메리카'], ['caribbean', '카리브해']] },
+  SA: { id: 'southAmerica', title: '남아메리카', continent: 'SA', subs: [['andes', '안데스'], ['brazilGuianas', '브라질·기아나'], ['southernCone', '남부 (아르헨티나·칠레)']] },
+  OC: { id: 'oceania', title: '오세아니아', continent: 'OC', subs: [['australiaNZ', '호주·뉴질랜드'], ['pacificIslands', '태평양 섬나라']] },
 };
+const FOCUS: Partial<Record<RegionId, string>> = { northeastAsia: 'KR', westernEurope: 'GB', northernAmerica: 'US' };
+
+// 대륙 확대 화면은 지역(동북아·서유럽 등)을 먼저 고르고, 그 안에서 나라를 봐요.
+// 나라는 글이 올라오면 지도 위치에 자동으로 생겨요.
+export const REGIONS = Object.fromEntries(
+  Object.values(SUBS).flatMap((c) => [
+    [c.id, { title: c.title, continent: c.continent, bubbles: [], children: c.subs.map(([id]) => id) }],
+    ...c.subs.map(([id, title]) => [id, { title, continent: c.continent, focus: FOCUS[id], bubbles: [], parent: c.id }]),
+  ]),
+) as Record<RegionId, Region>;
 
 /** 나라를 보여 줄 확대 지도 (아시아는 세부 지역) */
 export function regionOf(code: string): RegionId | undefined {
-  const c = CONTINENT_OF[code];
-  if (c === 'AS') return SUBREGION_OF[code] as RegionId | undefined;
-  return (Object.keys(REGIONS) as RegionId[]).find((id) => REGIONS[id].continent === c && !REGIONS[id].children && !REGIONS[id].parent);
+  const sub = SUBREGION_OF[code] as RegionId | undefined;
+  return sub && sub in REGIONS ? sub : undefined;
 }
 
 /** 확대 지도 위 나라 위치. 손으로 배치한 버블이 있으면 그 자리, 없으면 지도 데이터로 계산해요. */
@@ -104,11 +88,20 @@ export const regionCount = (id: RegionId, counts: Record<string, number>) =>
 export function regionBubbles(id: RegionId, counts: Record<string, number>, lang: 'ko' | 'en' = 'ko'): Bubble[] {
   const r = REGIONS[id];
   if (r.children) {
-    // 아시아 지도(390×600) 위 지역 버블 자리. 서아시아는 지도 왼쪽 끝 바깥이라 가장자리에 둬요.
-    const POS: Record<string, [number, number]> = {
+    // 아시아 지도 위 자리는 손으로 정했어요 (서아시아는 지도 왼쪽 끝 바깥이라 가장자리에).
+    // 다른 대륙은 그 지역 나라들의 가운데에 놓아요.
+    const HAND: Record<string, [number, number]> = {
       northeastAsia: [262, 205], southeastAsia: [212, 378], southAsia: [84, 300], centralAsia: [100, 168], westAsia: [34, 236],
     };
-    const subs = r.children.map((sub) => ({ id: sub, name: REGIONS[sub].title, count: 0, x: POS[sub]?.[0] ?? 195, y: POS[sub]?.[1] ?? 300, r: 34, target: sub }));
+    const v = VIEWS[id];
+    const center = (sub: RegionId): [number, number] => {
+      if (HAND[sub]) return HAND[sub];
+      const pts = Object.keys(SUBREGION_OF).filter((c) => SUBREGION_OF[c] === sub && COUNTRY_POS[c] && !['RU', 'GL', 'FK'].includes(c)).map((c) => COUNTRY_POS[c]);
+      if (!pts.length) return [195, 300];
+      const x = pts.reduce((a, p) => a + p[0], 0) / pts.length, y = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      return [Math.max(36, Math.min(354, x * v.kx + v.tx)), Math.max(60, Math.min(520, y * v.ky + v.ty))];
+    };
+    const subs = r.children.map((sub) => { const [x, y] = center(sub); return { id: sub, name: REGIONS[sub].title, count: 0, x, y, r: 34, target: sub }; });
     const n = Object.fromEntries(r.children.map((sub) => [sub, regionCount(sub, counts)]));
     return withCounts(subs, n);
   }

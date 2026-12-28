@@ -42,28 +42,7 @@ const continentOf = {};
 for (const [code, c] of Object.entries(countries)) if (c.continent !== 'AN') continentOf[code] = c.continent;
 for (const [c, list] of Object.entries(KEEP)) for (const code of list.split(' ')) continentOf[code] = c;
 
-// 손으로 배치한 아시아·유럽 버블에 맞춰, 세계 지도 좌표 → 그 확대 지도 좌표 변환을 구해요 (최소제곱)
-const mock = fs.readFileSync(new URL('../src/data/mock.ts', import.meta.url), 'utf8');
-function fitHand(region) {
-  const block = mock.split(`${region}: {`)[1].split('],')[0];
-  const pts = [...block.matchAll(/id: '([A-Z]{2})'.*?x: (\d+), y: (\d+)/g)]
-    .filter(([, code]) => geo[code])
-    .map(([, code, x, y]) => [geo[code], +x, +y]);
-  const fit = (i) => {
-    const n = pts.length;
-    let sx = 0, sy = 0, sxx = 0, sxy = 0;
-    for (const p of pts) {
-      const X = p[0][i ? 'y' : 'x'], Y = p[1 + i];
-      sx += X; sy += Y; sxx += X * X; sxy += X * Y;
-    }
-    const k = (n * sxy - sx * sy) / (n * sxx - sx * sx);
-    return [k, (sy - k * sx) / n];
-  };
-  const [kx, tx] = fit(0), [ky, ty] = fit(1);
-  return { kx: r3(kx), ky: r3(ky), tx: r1(tx), ty: r1(ty) };
-}
-
-// 나머지 대륙: 세계 지도를 확대해서 390×600 화면 위쪽(110~470)에 꽉 차게 둬요
+// 다른 대륙과 지역: 세계 지도를 확대해서 390×600 화면 위쪽(110~470)에 꽉 차게 둬요
 function fitContinent(c, only) {
   const codes = Object.keys(geo).filter((code) => (only ? only.includes(code) : continentOf[code] === c));
   const xs = codes.flatMap((code) => [geo[code].b[0][0], geo[code].b[1][0]]);
@@ -73,32 +52,67 @@ function fitContinent(c, only) {
   return { kx: r3(k), ky: r3(k), tx: r1(195 - k * (x0 + x1) / 2), ty: r1(290 - k * (y0 + y1) / 2) };
 }
 
-// 아시아는 5개 지역으로 한 번 더 나눠요. 목록에 없는 아시아 나라는 경도로 가까운 쪽에 넣어요.
+// 대륙마다 지역으로 한 번 더 나눠요 (UN 지역 구분을 바탕으로, 앱 분류에 맞게 조금 바꿨어요).
+// 목록에 없는 나라는 그 대륙의 마지막 지역(기타 섬 등)에 넣어요.
 const SUB = {
-  northeastAsia: 'KR KP JP CN TW HK MO MN',
-  southeastAsia: 'VN TH MY SG ID PH KH LA MM BN TL',
-  southAsia: 'IN PK BD LK NP BT MV AF',
-  centralAsia: 'KZ UZ TM KG TJ',
-  westAsia: 'SA AE IL PS IR IQ QA KW JO LB SY OM YE BH GE AM AZ CY',
+  AS: {
+    northeastAsia: 'KR KP JP CN TW HK MO MN',
+    southeastAsia: 'VN TH MY SG ID PH KH LA MM BN CC CX',
+    southAsia: 'IN PK BD LK NP BT MV AF IO',
+    centralAsia: 'KZ UZ TM KG TJ',
+    westAsia: 'SA AE IL PS IR IQ QA KW JO LB SY OM YE BH GE AM AZ',
+  },
+  EU: {
+    westernEurope: 'GB IE FR DE NL BE LU CH AT MC LI',
+    northernEurope: 'SE NO DK FI IS EE LV LT FO AX SJ',
+    southernEurope: 'ES PT IT GR HR SI RS BA ME MK AL MT SM VA AD XK TR GI CY',
+    easternEurope: 'RU UA BY PL CZ SK HU RO BG MD',
+  },
+  AF: {
+    northAfrica: 'EG LY TN DZ MA EH SD',
+    westAfrica: 'NG GH CI SN ML BF NE GN SL LR TG BJ MR GM GW CV SH',
+    centralAfrica: 'CD CG CM CF TD GA GQ AO ST',
+    eastAfrica: 'ET KE TZ UG RW BI SO SS ER DJ MG MW MZ ZM ZW MU SC KM RE YT',
+    southernAfrica: 'ZA NA BW LS SZ',
+  },
+  NA: {
+    northernAmerica: 'US CA GL BM PM',
+    centralAmerica: 'MX GT BZ HN SV NI CR PA',
+    caribbean: 'CU JM HT DO PR BS TT BB',
+  },
+  SA: {
+    andes: 'CO EC PE BO VE',
+    brazilGuianas: 'BR GY SR GF',
+    southernCone: 'AR CL UY PY FK',
+  },
+  OC: {
+    australiaNZ: 'AU NZ NF',
+    pacificIslands: 'PG FJ SB VU NC',
+  },
 };
 const subOf = {};
-for (const [id, list] of Object.entries(SUB)) for (const code of list.split(' ')) subOf[code] = id;
-for (const code of Object.keys(continentOf)) {
-  if (continentOf[code] !== 'AS' || subOf[code]) continue;
-  const p = geo[code];
-  subOf[code] = !p ? 'westAsia' : p.x > 400 ? 'northeastAsia' : p.x > 360 ? 'southeastAsia' : p.x > 330 ? 'southAsia' : 'westAsia';
-  console.log('auto sub', code, subOf[code]);
+for (const subs of Object.values(SUB)) for (const [id, list] of Object.entries(subs)) for (const code of list.split(' ')) subOf[code] = id;
+for (const [code, c] of Object.entries(continentOf)) {
+  if (subOf[code] || !SUB[c]) continue;
+  const ids = Object.keys(SUB[c]);
+  subOf[code] = ids[ids.length - 1];
 }
+for (const code of Object.keys(subOf)) if (!SUB[continentOf[code]]?.[subOf[code]]) console.log('check', code, continentOf[code], subOf[code]);
+// 확대 범위를 정할 때 빼는 나라 (너무 넓거나 멀리 떨어진 땅)
+const SKIP_FIT = ['RU', 'GL', 'FK', 'NF'];
 
 const VIEWS = {
-  asia: fitHand('asia'),
-  europe: fitHand('europe'),
+  // 아시아·유럽은 전용 지도(maps.ts)라서, 예전에 손으로 놓은 버블 위치로 맞춰 둔 변환을 그대로 써요
+  asia: { kx: 3.309, ky: 3.311, tx: -1171.3, ty: -13.4 },
+  europe: { kx: 5.876, ky: 7.248, tx: -1432.3, ty: -44.7 },
   northAmerica: fitContinent('NA'),
   southAmerica: fitContinent('SA'),
   africa: fitContinent('AF'),
   // 태평양 작은 섬나라는 날짜변경선 양쪽에 걸쳐 있어서 큰 나라만으로 범위를 정해요
   oceania: fitContinent('OC', ['AU', 'NZ', 'PG']),
-  ...Object.fromEntries(Object.keys(SUB).map((id) => [id, fitContinent(null, Object.keys(subOf).filter((c) => subOf[c] === id && !['RU'].includes(c)))])),
+  ...Object.fromEntries(
+    Object.values(SUB).flatMap((subs) => Object.keys(subs)).map((id) => [id, fitContinent(null, Object.keys(subOf).filter((c) => subOf[c] === id && !SKIP_FIT.includes(c)))]),
+  ),
 };
 
 // 지구본용 땅 모양 (경도·위도, 소수 첫째 자리)
@@ -113,7 +127,7 @@ const out = `// 자동 생성 (scripts/make-geo.mjs): Natural Earth 110m. 손으
 export const COUNTRY_POS: Record<string, [number, number]> = ${JSON.stringify(pos)};
 /** 나라 → 대륙 (AF AS EU NA OC SA) */
 export const CONTINENT_OF: Record<string, string> = ${JSON.stringify(Object.fromEntries(Object.entries(continentOf).sort()))};
-/** 아시아 나라 → 세부 지역 */
+/** 나라 → 대륙 안의 지역 (동북아시아, 서유럽 등) */
 export const SUBREGION_OF: Record<string, string> = ${JSON.stringify(Object.fromEntries(Object.entries(subOf).sort()))};
 /** 지구본용 땅 (GeoJSON MultiPolygon) */
 export const LAND = ${JSON.stringify(LAND)} as const;

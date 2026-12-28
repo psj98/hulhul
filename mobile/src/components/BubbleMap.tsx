@@ -13,7 +13,7 @@ export function MapShape({ map, fill = colors.land, stroke = 1 }: { map: MapName
   if (map === 'world' || map === 'asia' || map === 'europe') {
     return <Path d={MAPS[map].d} fill={fill} stroke={colors.bg} strokeWidth={map === 'world' ? 0.4 * stroke : stroke} />;
   }
-  const v = VIEWS[map];
+  const v: { kx: number; ky: number; tx: number; ty: number } = VIEWS[map];
   return (
     <G transform={`translate(${v.tx} ${v.ty}) scale(${v.kx} ${v.ky})`}>
       <Path d={MAPS.world.d} fill={fill} stroke={colors.bg} strokeWidth={stroke / v.kx} />
