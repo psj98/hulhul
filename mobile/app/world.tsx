@@ -2,12 +2,12 @@ import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BubbleMap } from '../src/components/BubbleMap';
+import { CONTINENT_LONLAT, Globe } from '../src/components/Globe';
 import { TabBar } from '../src/components/TabBar';
 import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
-import { CONTINENTS, countryName, sumByContinent, withCounts } from '../src/data/mock';
+import { CONTINENT_OF, CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
-import { colors } from '../src/theme';
+import { colors, themed } from '../src/theme';
 
 // 세계 지도: 대륙별 버블. 버블이나 + 버튼을 누르면 대륙이 확대돼요.
 export default function World() {
@@ -21,17 +21,19 @@ export default function World() {
   const entries = Object.entries(app.counts);
   const total = entries.reduce((s, [, n]) => s + n, 0);
   const top = entries.sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const hour = new Date().getHours();
+  const night = hour >= 23 || hour < 5; // 밤 11시~새벽 5시
 
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <View style={styles.header}>
             <View style={styles.row}>
-              <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }}>
+              <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }} onLongPress={() => router.push('/admin')}>
                 HULHUL
               </Txt>
-              <IconButton label="메뉴" style={{ marginRight: -10 }}>
+              <IconButton label="설정" onPress={() => router.push('/settings')} style={{ marginRight: -10 }}>
                 <Icon name="menu" />
               </IconButton>
             </View>
@@ -48,6 +50,22 @@ export default function World() {
               </Txt>
               개 나라에서
             </Txt>
+            {night && (
+              <Pressable accessibilityRole="button" onPress={() => router.push('/breathe')} style={styles.night}>
+                <Icon name="moon" size={22} color={colors.accent} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt weight="bold" size={14}>
+                    잠이 안 오나요?
+                  </Txt>
+                  <Txt size={13} color={colors.muted}>
+                    1분만 같이 천천히 숨 쉬어요
+                  </Txt>
+                </View>
+                <View style={{ transform: [{ rotate: '180deg' }] }}>
+                  <Icon name="back" size={18} color={colors.muted} />
+                </View>
+              </Pressable>
+            )}
             {app.error && (
               <Txt size={13} color={colors.accent}>
                 서버에 연결하지 못했어요: {app.error}
@@ -55,26 +73,23 @@ export default function World() {
             )}
           </View>
 
-          <View style={{ marginTop: 56, alignSelf: 'center' }}>
-            <BubbleMap
-              map="world"
-              width={w}
-              baseScale={0.75}
-              insideLabelMin={29}
+          <View style={{ marginTop: 20, alignSelf: 'center', zIndex: 10 }}>
+            <Globe
+              size={Math.min(w - 24, 380)}
+              start={CONTINENT_LONLAT[CONTINENT_OF[app.country]] ?? [127, 30]}
               bubbles={withCounts(CONTINENTS, sumByContinent(app.counts))}
-              labelSide={{ SA: 'left', AF: 'left', OC: 'left' }}
-              onPressBubble={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
+              onArrive={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
             />
           </View>
 
           <View style={styles.hint}>
             <Icon name="search" size={14} color={colors.label} />
             <Txt size={12} color={colors.label}>
-              대륙을 누르면 나라별로 보여요
+              돌려 보고, 대륙을 누르면 찾아가요
             </Txt>
           </View>
 
-          <Sheet style={{ marginTop: 24, paddingBottom: 16 }}>
+          <Sheet style={{ marginTop: 24, paddingBottom: 120, flexGrow: 1 }}>
             <Txt weight="title" size={19} color={colors.sheetText}>
               걱정이 많은 나라
             </Txt>
@@ -90,7 +105,7 @@ export default function World() {
                 onPress={() => router.push({ pathname: '/country/[code]', params: { code } })}
                 style={[styles.rank, i < top.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.sheetLine }]}
               >
-                <Txt weight="bold" color={i === 0 ? '#B5632A' : colors.sheetMuted} style={{ width: 24 }}>
+                <Txt weight="bold" color={i === 0 ? colors.rankTop : colors.sheetMuted} style={{ width: 24 }}>
                   {i + 1}
                 </Txt>
                 <Txt weight="medium" color={colors.sheetText} style={{ flex: 1 }}>
@@ -101,6 +116,23 @@ export default function World() {
                 </Txt>
               </Pressable>
             ))}
+            <Txt weight="title" size={19} color={colors.sheetText} style={{ marginTop: 12 }}>
+              같은 걱정 모아 보기
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {TOPICS.map((tp) => (
+                <Pressable
+                  key={tp.id}
+                  accessibilityRole="link"
+                  onPress={() => router.push({ pathname: '/topic/[id]', params: { id: tp.id } })}
+                  style={styles.topic}
+                >
+                  <Txt weight="medium" size={13} color={colors.sheetText}>
+                    {tp.ko}
+                  </Txt>
+                </Pressable>
+              ))}
+            </View>
           </Sheet>
         </ScrollView>
       </SafeAreaView>
@@ -109,12 +141,12 @@ export default function World() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 8, gap: 10 },
   row: { height: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   hint: {
-    marginTop: 40,
+    marginTop: 16,
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
@@ -126,5 +158,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
+  night: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.accentLine, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
+  topic: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.sheetLine, backgroundColor: colors.sheetPick, justifyContent: 'center' },
   rank: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 46 },
-});
+}));

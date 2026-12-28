@@ -6,14 +6,22 @@ import { Button, Chip, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, TOPICS } from '../src/data/mock';
 import { looksLikeCrisis } from '../src/safety';
 import { useApp } from '../src/state';
-import { colors, fonts } from '../src/theme';
+import { colors, fonts, themed } from '../src/theme';
 
 const MAX = 500;
+const EXPIRE = [
+  { days: null, label: '계속 두기' },
+  { days: 1, label: '하루 뒤' },
+  { days: 7, label: '7일 뒤' },
+  { days: 30, label: '30일 뒤' },
+];
 
 // 털어놓기 (익명)
 export default function Write() {
   const app = useApp();
-  const { text, topic } = app.draft;
+  const { draft } = app;
+  const { text, topic } = draft;
+  const editing = !!draft.editId;
   const country = countryName(app.country);
   const [sending, setSending] = useState(false);
 
@@ -24,9 +32,14 @@ export default function Write() {
     setSending(true);
     try {
       await app.publishDraft();
-      router.replace('/posted');
+      if (editing) {
+        app.say('고쳤어요');
+        router.back();
+      } else router.replace('/posted');
     } catch (e) {
-      Alert.alert('올리지 못했어요', (e as Error).message);
+      // 웹에서는 Alert 가 안 떠서 브라우저 알림으로
+      if (Platform.OS === 'web') window.alert((e as Error).message);
+      else Alert.alert('올리지 못했어요', (e as Error).message);
     } finally {
       setSending(false);
     }
@@ -36,11 +49,16 @@ export default function Write() {
     <SafeAreaView style={styles.root}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
-          <IconButton label="닫기" onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={{ marginLeft: -12 }}>
+          <IconButton
+            label="닫기"
+            onPress={() => {
+              if (editing) app.setDraft({ text: '', topic, expireDays: null }); // 고치다 닫으면 새 글 칸을 비워 둬요
+              router.canGoBack() ? router.back() : router.replace('/world');
+            }} style={{ marginLeft: -12 }}>
             <Icon name="close" />
           </IconButton>
           <Txt weight="bold" size={16}>
-            털어놓기
+            {editing ? '걱정 고치기' : '털어놓기'}
           </Txt>
           <View style={{ width: 44 }} />
         </View>
@@ -66,9 +84,10 @@ export default function Write() {
               multiline
               maxLength={MAX}
               value={text}
-              onChangeText={(v) => app.setDraft({ text: v, topic })}
+              onChangeText={(v) => app.setDraft({ ...draft, text: v })}
               placeholder="편하게 적어 보세요"
-              placeholderTextColor="#8B8FB3"
+              placeholderTextColor={colors.placeholder}
+              maxFontSizeMultiplier={1.6}
               style={styles.input}
               textAlignVertical="top"
             />
@@ -86,14 +105,29 @@ export default function Write() {
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {TOPICS.map((tp) => (
-                <Chip key={tp.id} label={tp.ko} on={topic === tp.id} onPress={() => app.setDraft({ text, topic: tp.id })} style={{ height: 40 }} />
+                <Chip key={tp.id} label={tp.ko} on={topic === tp.id} onPress={() => app.setDraft({ ...draft, topic: tp.id })} style={{ height: 40 }} />
               ))}
             </View>
           </View>
+          {!editing && (
+            <View style={{ gap: 10 }}>
+              <Txt weight="bold" size={14}>
+                털어놓고 잊고 싶다면{' '}
+                <Txt size={14} color={colors.muted}>
+                  (정한 날이 지나면 지워져요)
+                </Txt>
+              </Txt>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {EXPIRE.map((e) => (
+                  <Chip key={e.label} label={e.days ? `${e.label} 사라지기` : e.label} on={draft.expireDays === e.days} onPress={() => app.setDraft({ ...draft, expireDays: e.days })} style={{ height: 40 }} />
+                ))}
+              </View>
+            </View>
+          )}
         </ScrollView>
 
         <View style={{ gap: 10, paddingBottom: 8 }}>
-          <Button label={sending ? '올리는 중…' : '훌훌 털어놓기'} onPress={submit} style={{ height: 56, opacity: sending || !text.trim() ? 0.6 : 1 }} />
+          <Button label={sending ? '보내는 중…' : editing ? '고치기' : '훌훌 털어놓기'} onPress={submit} style={{ height: 56, opacity: sending || !text.trim() ? 0.6 : 1 }} />
           <Txt size={12} color={colors.muted} style={{ textAlign: 'center' }}>
             힘든 표현이 있으면 올리기 전에 도움받을 곳을 먼저 알려 드려요
           </Txt>
@@ -103,7 +137,7 @@ export default function Write() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
   top: { height: 52, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   notice: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 14, padding: 14 },
@@ -119,4 +153,4 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: colors.text,
   },
-});
+}));

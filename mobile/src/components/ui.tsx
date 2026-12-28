@@ -1,7 +1,7 @@
-import { ReactNode } from 'react';
-import { Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
+import { ReactNode, useEffect, useRef } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import { colors, fonts } from '../theme';
+import { colors, fonts, themed } from '../theme';
 
 type TxtProps = TextProps & { weight?: 'body' | 'medium' | 'bold' | 'title' | 'logo'; size?: number; color?: string };
 
@@ -9,7 +9,7 @@ type TxtProps = TextProps & { weight?: 'body' | 'medium' | 'bold' | 'title' | 'l
 const keepWords = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as unknown as TextStyle) : null;
 
 export function Txt({ weight = 'body', size = 15, color = colors.text, style, ...rest }: TxtProps) {
-  return <Text lineBreakStrategyIOS="hangul-word" {...rest} style={[{ fontFamily: fonts[weight], fontSize: size, color }, keepWords, style]} />;
+  return <Text lineBreakStrategyIOS="hangul-word" maxFontSizeMultiplier={1.6} {...rest} style={[{ fontFamily: fonts[weight], fontSize: size, color }, keepWords, style]} />;
 }
 
 type BtnProps = {
@@ -22,7 +22,7 @@ type BtnProps = {
 };
 
 export function Button({ label, onPress, variant = 'accent', style, icon, accessibilityLabel }: BtnProps) {
-  const v = buttonVariants[variant];
+  const v = buttonVariants()[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,13 +38,14 @@ export function Button({ label, onPress, variant = 'accent', style, icon, access
   );
 }
 
-const buttonVariants: Record<NonNullable<BtnProps['variant']>, { box: ViewStyle; text: string }> = {
+// 함수라서 색을 바꾸면 바로 새 색이 들어가요
+const buttonVariants = (): Record<NonNullable<BtnProps['variant']>, { box: ViewStyle; text: string }> => ({
   accent: { box: { backgroundColor: colors.accent }, text: colors.bg },
   dark: { box: { backgroundColor: colors.bg }, text: colors.text },
   outline: { box: { borderWidth: 1, borderColor: colors.border }, text: colors.text },
   outlineDark: { box: { borderWidth: 1.5, borderColor: colors.sheetText }, text: colors.sheetText },
   ghost: { box: {}, text: colors.text },
-};
+});
 
 export function IconButton({ onPress, label, children, style }: { onPress?: () => void; label: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
@@ -79,6 +80,24 @@ export function CodeBadge({ code, strong }: { code: string; strong?: boolean }) 
   );
 }
 
+/** 화면에 들어올 때 한 번: 'zoom'은 살짝 확대되며, 'land'는 크게 시작해 내려앉으며, 'up'은 아래에서 올라오며 나타나요. '동작 줄이기' 설정이면 바로 보여요. */
+export function Enter({ from, children, style }: { from: 'zoom' | 'land' | 'up'; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) =>
+      reduce
+        ? v.setValue(1)
+        : Animated.timing(v, { toValue: 1, duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start(),
+    );
+  }, [v]);
+  // land: 위에서 내려앉듯 크게 시작해서 제자리로 (지도를 확대해 들어온 다음 화면)
+  const move =
+    from === 'up'
+      ? { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [48, 0] }) }
+      : { scale: v.interpolate({ inputRange: [0, 1], outputRange: from === 'land' ? [1.35, 1] : [0.86, 1] }) };
+  return <Animated.View style={[style, { opacity: v, transform: [move] }]}>{children}</Animated.View>;
+}
+
 export function Sheet({ children, style, ...rest }: ViewProps) {
   return (
     <View {...rest} style={[styles.sheet, style]}>
@@ -88,7 +107,7 @@ export function Sheet({ children, style, ...rest }: ViewProps) {
   );
 }
 
-type IconName = 'back' | 'close' | 'menu' | 'plus' | 'heart' | 'heartFill' | 'globe' | 'lock' | 'phone' | 'search' | 'more';
+type IconName = 'back' | 'close' | 'menu' | 'plus' | 'heart' | 'heartFill' | 'globe' | 'lock' | 'phone' | 'search' | 'more' | 'sun' | 'hug' | 'moon';
 
 export function Icon({ name, size = 22, color = colors.text }: { name: IconName; size?: number; color?: string }) {
   const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -119,6 +138,19 @@ export function Icon({ name, size = 22, color = colors.text }: { name: IconName;
           <Path d="M21 21l-4.5-4.5M11 8v6M8 11h6" {...p} />
         </>
       )}
+      {name === 'sun' && (
+        <>
+          <Circle cx={12} cy={12} r={4} {...p} />
+          <Path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" {...p} />
+        </>
+      )}
+      {name === 'hug' && (
+        <>
+          <Circle cx={12} cy={7} r={3} {...p} />
+          <Path d="M4 11c2 4 5 6 8 6s6-2 8-6M7 20c1.5-1.2 3.2-1.8 5-1.8s3.5.6 5 1.8" {...p} />
+        </>
+      )}
+      {name === 'moon' && <Path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" {...p} />}
       {name === 'more' && (
         <>
           <Circle cx={5} cy={12} r={1.8} fill={color} />
@@ -130,15 +162,15 @@ export function Icon({ name, size = 22, color = colors.text }: { name: IconName;
   );
 }
 
-export const textStyles = StyleSheet.create({
+export const textStyles = themed(() => ({
   h1: { fontFamily: fonts.title, fontSize: 26, lineHeight: 34, color: colors.text } as TextStyle,
-});
+}));
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   btn: { height: 54, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chip: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   badge: { width: 34, height: 24, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 12 },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: '#D6CFC0' },
-});
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: colors.handle },
+}));

@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { Button, Icon, Txt } from '../src/components/ui';
-import { colors } from '../src/theme';
+import { useApp } from '../src/state';
+import { colors, themed } from '../src/theme';
 
 const PROMISES = [
   { icon: 'lock' as const, title: '이름 없이, 나라만', desc: '누가 썼는지 아무도 몰라요' },
@@ -13,6 +14,7 @@ const PROMISES = [
 
 // 처음 시작 화면
 export default function Onboarding() {
+  useApp(); // 색을 바꾸면 다시 그려져요
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.top}>
@@ -64,15 +66,26 @@ export default function Onboarding() {
       </View>
 
       <View style={{ flex: 1 }} />
-      <Button label="시작하기" onPress={() => router.replace('/world')} style={{ height: 56, marginBottom: 8 }} />
+      <Txt size={12} color={colors.muted} style={{ textAlign: 'center', lineHeight: 19, marginBottom: 10 }}>
+        시작하면{' '}
+        <Txt size={12} weight="bold" color={colors.textSoft} accessibilityRole="link" onPress={() => router.push('/legal/terms')} style={{ textDecorationLine: 'underline' }}>
+          이용약관
+        </Txt>
+        과{' '}
+        <Txt size={12} weight="bold" color={colors.textSoft} accessibilityRole="link" onPress={() => router.push('/legal/privacy')} style={{ textDecorationLine: 'underline' }}>
+          개인정보처리방침
+        </Txt>
+        에 동의하게 돼요.{'\n'}욕설·괴롭힘 글은 걸러지고, 어기면 글을 못 올리게 돼요.
+      </Txt>
+      <Button label="동의하고 시작하기" onPress={() => router.replace('/world')} style={{ height: 56, marginBottom: 8 }} />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24, paddingTop: 8 },
   top: { height: 44, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center' },
   lang: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   promise: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   promiseIcon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, alignItems: 'center', justifyContent: 'center' },
-});
+}));

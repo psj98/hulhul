@@ -1,12 +1,25 @@
 // 위기 글 감지 (임시 버전)
-// 지금은 간단한 단어 목록으로만 확인해요. 실제 출시 전에는 전문가 검토를 거친
-// 분류 모델이나 서비스로 바꿔야 해요. 놓치는 글도, 잘못 잡는 글도 생길 수 있어요.
+// 단어 목록으로만 확인해요. 출시 전에는 전문가 검토를 거친 분류 모델이나 서비스로 바꿔야 해요.
+// 놓치는 것보다 잘못 잡는 쪽이 낫다고 보고 넓게 잡아요: 잡혀도 상담 연락처를 보여 줄 뿐, "그래도 올리기"로 올릴 수 있어요.
+// 띄어쓰기·문장부호를 지운 뒤 비교해요 ("죽 고 싶", "죽.고.싶" 도 잡혀요). 그래서 목록도 띄어쓰기 없이 써요.
 const CRISIS_WORDS = [
-  '죽고 싶', '죽고싶', '자살', '자해', '사라지고 싶', '살기 싫', '끝내고 싶', '목숨',
-  'kill myself', 'suicide', 'self-harm', 'self harm', 'end my life', 'want to die',
+  // 한국어
+  '죽고싶', '죽고만싶', '죽어버리고싶', '죽어버릴', '죽을래', '죽는게나을', '죽는게낫', '자살', '자해', '극단적선택',
+  '사라지고싶', '없어지고싶', '살기싫', '살고싶지않', '살아갈이유', '살이유가없', '끝내고싶', '끝내버리고싶', '목숨',
+  '손목을긋', '손목긋', '뛰어내리고싶', '뛰어내릴', '투신', '유서', '번개탄', '수면제모아', '세상을떠나고싶', '그만살고싶',
+  // English
+  'killmyself', 'suicid', 'selfharm', 'endmylife', 'endingmylife', 'endmyself', 'wanttodie', 'wannadie', 'wishiwasdead',
+  'wishiweredead', 'dontwanttolive', 'donotwanttolive', 'noreasontolive', 'betteroffdead', 'cutmyself', 'hurtmyself', 'takemyownlife',
+  // 日本語
+  '死にたい', '自殺', '消えたい', '自傷', 'リストカット', '生きたくない',
 ];
 
+/** 소문자로 바꾸고 띄어쓰기·문장부호·이모지를 지워요. 글자(한글·영문·일본어 등)와 숫자만 남겨요. */
+function squash(text: string) {
+  return text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
 export function looksLikeCrisis(text: string): boolean {
-  const t = text.toLowerCase();
+  const t = squash(text);
   return CRISIS_WORDS.some((w) => t.includes(w));
 }

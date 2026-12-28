@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
-import type { Topic } from './data/mock';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+import type { Lang, Topic } from './data/mock';
 
 // 공개해도 되는 키예요. 데이터는 서버의 RLS와 함수 권한(supabase/migrations)이 지켜요.
 const URL = 'https://qlapudmizxbvltpkktnp.supabase.co';
@@ -10,22 +12,59 @@ export const supabase = createClient(URL, KEY, {
   auth: { storage: AsyncStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
 });
 
-export type FeedPost = { id: string; topic: Topic; body: string; lang: 'ko' | 'en'; created_at: string; likes: number; liked: boolean; mine: boolean };
-export type MyPost = { id: string; topic: Topic; body: string; created_at: string; likes: number; resolved: boolean };
+export type Reaction = 'metoo' | 'cheer' | 'hug';
+export const REACTIONS: Reaction[] = ['metoo', 'cheer', 'hug'];
+export type FeedPost = {
+  id: string; country?: string; topic: Topic; body: string; lang: Lang; created_at: string;
+  likes: number; liked: boolean; mine: boolean; reactions: Partial<Record<Reaction, number>>; my_reaction: Reaction | null;
+};
+export type MyPost = { id: string; topic: Topic; body: string; created_at: string; likes: number; resolved: boolean; reactions: Partial<Record<Reaction, number>>; expires_at: string | null };
 export type ReportReason = 'danger' | 'hate' | 'privacy' | 'spam' | 'hide';
+
+const reactQueue = new Map<string, Promise<unknown>>();
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(FRIENDLY[error.message] ?? error.message);
   return data as T;
+}
+
+// 서버가 막은 이유를 사람 말로
+const FRIENDLY: Record<string, string> = {
+  'bad words': '욕설이나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.',
+  banned: '신고가 많아 이 기기에서는 글을 올릴 수 없어요. 문의는 설정 → 문의하기로 보내 주세요.',
+  'too many posts, try again later': '잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)',
+  'too many messages': '문의는 1시간에 5번까지 보낼 수 있어요.',
+};
+
+// 기기 번호: 앱을 지웠다 깔아도 남는 키체인에 둬요. 운영자가 정지한 사람이 새 익명 계정으로 다시 올리는 걸 막는 데 써요.
+async function deviceId() {
+  const KEY = 'device_id';
+  const make = () => Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
+  if (Platform.OS === 'web') {
+    const v = localStorage.getItem(KEY) ?? make();
+    localStorage.setItem(KEY, v);
+    return v;
+  }
+  let v = await SecureStore.getItemAsync(KEY);
+  if (!v) {
+    v = make();
+    await SecureStore.setItemAsync(KEY, v, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK });
+  }
+  return v;
 }
 
 // 가입 없이 기기마다 익명 계정을 하나 만들어요. 세션은 폰에 저장돼서 다시 켜도 같은 계정이에요.
 export async function ensureSignedIn() {
   const { data } = await supabase.auth.getSession();
-  if (data.session) return;
+  if (data.session) {
+    // 예전에 가입한 기기도 기기 번호를 한 번 남겨요 (이미 있으면 서버가 무시해요)
+    deviceId().then((d) => supabase.rpc('set_device', { p_device: d })).catch(() => {});
+    return;
+  }
   const { error } = await supabase.auth.signInAnonymously();
   if (error) throw new Error(error.message);
+  await deviceId().then((d) => supabase.rpc('set_device', { p_device: d })).catch(() => {});
 }
 
 export const api = {
@@ -35,12 +74,42 @@ export const api = {
   },
   countryPosts: (country: string) => rpc<FeedPost[]>('country_posts', { p_country: country }),
   myPosts: () => rpc<MyPost[]>('my_posts'),
-  createPost: (country: string, topic: Topic, body: string, lang: 'ko' | 'en') =>
-    rpc<string>('create_post', { p_country: country, p_topic: topic, p_body: body, p_lang: lang }),
-  toggleLike: (id: string) => rpc<boolean>('toggle_like', { p_post: id }),
+  topicPosts: (topic: Topic) => rpc<FeedPost[]>('topic_posts', { p_topic: topic }),
+  /** expireDays 가 null 이면 계속 남아요 */
+  createPost: (country: string, topic: Topic, body: string, lang: Lang, expireDays: number | null) =>
+    rpc<string>('create_post', { p_country: country, p_topic: topic, p_body: body, p_lang: lang, p_expire_days: expireDays }),
+  updatePost: (id: string, body: string, topic: Topic) => rpc<void>('update_post', { p_post: id, p_body: body, p_topic: topic }),
+  deletePost: (id: string) => rpc<void>('delete_post', { p_post: id }),
+  /** 같은 걸 다시 누르면 취소돼요. 지금 고른 공감(없으면 null)을 돌려줘요. */
+  react: (id: string, kind: Reaction) => {
+    // 빠르게 여러 번 눌러도 누른 순서대로 서버에 반영되게 글마다 한 줄로 보내요
+    const next = (reactQueue.get(id) ?? Promise.resolve()).catch(() => {}).then(() => rpc<Reaction | null>('react', { p_post: id, p_kind: kind }));
+    reactQueue.set(id, next);
+    return next;
+  },
   setResolved: (id: string, value: boolean) => rpc<void>('set_resolved', { p_post: id, p_value: value }),
   report: (id: string, reason: ReportReason) => rpc<void>('report_post', { p_post: id, p_reason: reason }),
+  /** token 이 null 이면 켜기/끄기만 바꿔요 */
+  setPush: (token: string | null, enabled: boolean, lang: Lang) => rpc<void>('set_push', { p_token: token, p_enabled: enabled, p_lang: lang }),
+  isAdmin: () => rpc<boolean>('is_admin'),
+  adminReports: () => rpc<AdminReport[]>('admin_reports'),
+  adminSetHidden: (id: string, hidden: boolean) => rpc<void>('admin_set_hidden', { p_post: id, p_hidden: hidden }),
+  /** 이 글을 쓴 사람의 글을 나에게서 모두 안 보이게 해요 */
+  blockAuthor: (postId: string) => rpc<void>('block_author', { p_post: postId }),
+  clearBlocks: () => rpc<number>('clear_blocks'),
+  myBlockCount: () => rpc<number>('my_block_count'),
+  sendFeedback: (body: string) => rpc<void>('send_feedback', { p_body: body }),
+  /** 익명 계정과 내 글·공감·신고·차단·알림·문의를 모두 지우고 로그아웃해요 */
+  deleteMyData: async () => {
+    await rpc<void>('delete_my_data');
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  },
+  /** 운영자: 작성자를 정지하고 그 사람 글을 모두 숨겨요. 숨긴 글 수를 돌려줘요. */
+  adminBanAuthor: (postId: string) => rpc<number>('admin_ban_author', { p_post: postId }),
+  adminFeedback: () => rpc<{ id: string; body: string; created_at: string }[]>('admin_feedback'),
 };
+
+export type AdminReport = { id: string; body: string; country: string; topic: Topic; hidden: boolean; created_at: string; reports: number; reasons: ReportReason[]; last_report: string };
 
 export function minutesAgo(iso: string) {
   return Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
