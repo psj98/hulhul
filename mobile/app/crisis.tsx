@@ -21,15 +21,13 @@ export default function Crisis() {
           <Icon name="back" />
         </IconButton>
 
+        {/* 캐릭터·귀여운 글씨 없이, 차분한 청회색과 보통 글씨만 */}
         <View style={{ gap: 10 }}>
-          <View style={styles.heart}>
-            <Icon name="heart" size={26} color={colors.bg} />
-          </View>
-          <Txt weight="title" size={27} style={{ lineHeight: 38 }} accessibilityRole="header">
-            혼자 견디지 않아도 돼요
+          <Txt weight="bold" size={23} style={{ lineHeight: 34 }} accessibilityRole="header">
+            지금 많이 힘드시군요.{'\n'}혼자 견디지 않아도 돼요.
           </Txt>
-          <Txt size={15} color={colors.muted} style={{ lineHeight: 24 }}>
-            많이 힘드신 것 같아요. 지금 바로 이야기를 들어 줄 사람이 있어요. 전화는 무료이고 24시간 열려 있어요.
+          <Txt size={14.5} color={colors.muted} style={{ lineHeight: 24 }}>
+            지금 바로 이야기를 들어 줄 사람이 있어요. 전화는 무료이고, 통화 내용은 비밀이 지켜져요.
           </Txt>
         </View>
 
@@ -59,10 +57,10 @@ export default function Crisis() {
                 accessibilityRole="button"
                 accessibilityLabel={`${l.name} ${l.number} 전화하기`}
                 onPress={() => Linking.openURL(`tel:${l.tel}`)}
-                style={[styles.call, { backgroundColor: i === 0 ? colors.accent : colors.land }]}
+                style={[styles.call, { backgroundColor: i === 0 ? colors.calm : colors.land }]}
               >
-                <Txt weight="bold" size={14} color={i === 0 ? colors.bg : colors.text}>
-                  전화하기
+                <Txt weight="bold" size={15} color={i === 0 ? colors.onCalm : colors.text}>
+                  {l.number}
                 </Txt>
               </Pressable>
             </View>
@@ -91,7 +89,8 @@ export default function Crisis() {
       <View style={styles.actions}>
         <Button label="글 고치기" variant="outline" style={{ flex: 1 }} onPress={() => router.back()} />
         <Button
-          label={sending ? '올리는 중…' : '그래도 올리기'}
+          label={sending ? '올리는 중…' : '그래도 털어놓을게요'}
+          variant="outline"
           style={{ flex: 1 }}
           onPress={async () => {
             if (sending) return;
@@ -103,8 +102,8 @@ export default function Crisis() {
               router.replace(editing ? '/me' : '/posted');
             } catch (e) {
               // 웹에서는 Alert 가 안 떠서 브라우저 알림으로
-      if (Platform.OS === 'web') window.alert((e as Error).message);
-      else Alert.alert('올리지 못했어요', (e as Error).message);
+              if (Platform.OS === 'web') window.alert((e as Error).message);
+              else Alert.alert('올리지 못했어요', (e as Error).message);
             } finally {
               setSending(false);
             }
@@ -118,7 +117,6 @@ export default function Crisis() {
 const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
   actions: { flexDirection: 'row', gap: 10, paddingTop: 12, paddingBottom: 8, borderTopWidth: 1, borderTopColor: colors.line },
-  heart: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16 },
   call: { height: 44, paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

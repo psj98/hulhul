@@ -6,6 +6,8 @@ const CRISIS_WORDS = [
   // 한국어
   '죽고싶', '죽고만싶', '죽어버리고싶', '죽어버릴', '죽을래', '죽는게나을', '죽는게낫', '자살', '자해', '극단적선택',
   '사라지고싶', '없어지고싶', '살기싫', '살고싶지않', '살아갈이유', '살이유가없', '끝내고싶', '끝내버리고싶', '목숨',
+  '죽고파', '죽어야겠', '죽어야하나', '죽을까', '죽어버리고', '다놓고싶', '다놔버리고싶', '사는게힘들', '사는게너무힘들', '사는게지쳐', '살기힘들',
+  '나없어도', '내가없어지면', '없어져야', '태어나지말', '그만하고싶다', '살아서뭐해', '살아서뭐하',
   '손목을긋', '손목긋', '뛰어내리고싶', '뛰어내릴', '투신', '유서', '번개탄', '수면제모아', '세상을떠나고싶', '그만살고싶',
   // English
   'killmyself', 'suicid', 'selfharm', 'endmylife', 'endingmylife', 'endmyself', 'wanttodie', 'wannadie', 'wishiwasdead',
@@ -21,6 +23,8 @@ function squash(text: string) {
 
 export function looksLikeCrisis(text: string): boolean {
   const t = squash(text);
+  // "죽어", "죽을래" 처럼 글 전체가 짧게 '죽'으로 시작하면 잡아요 ("죽겠다"가 들어간 긴 글은 안 잡아요)
+  if (t.length <= 5 && t.startsWith('죽')) return true;
   return CRISIS_WORDS.some((w) => t.includes(w));
 }
 
