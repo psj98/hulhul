@@ -33,7 +33,8 @@
         {
           "faceIDPermission": "내 걱정을 다른 사람이 보지 못하게 Face ID로 앱을 잠가요."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "scheme": "hulhul",
     "backgroundColor": "#0E1024",

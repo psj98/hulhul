@@ -33,7 +33,7 @@ export default function World() {
               <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }} onLongPress={() => router.push('/admin')}>
                 HULHUL
               </Txt>
-              <IconButton label="메뉴" style={{ marginRight: -10 }}>
+              <IconButton label="설정" onPress={() => router.push('/settings')} style={{ marginRight: -10 }}>
                 <Icon name="menu" />
               </IconButton>
             </View>

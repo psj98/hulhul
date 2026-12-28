@@ -78,7 +78,7 @@ npx expo start --go
 - **밤 시간**: 밤 11시~새벽 5시에는 지도에 "잠이 안 오나요?" 카드가 떠요. 누르면 1분 숨쉬기 화면이 열려요.
 - **앱 잠금**: 내 걱정 화면 → 설정에서 켜요. Face ID·지문·기기 암호를 물어요 (웹에서는 안 보여요).
 - **일본어**: 휴대폰 언어가 일본어면 글 목록(나라·주제 화면)과 공감 알림이 일본어로 나와요. 다른 화면은 아직 한국어예요 (영어도 같아요).
-- **색 후보**: 색은 모두 `mobile/src/theme.ts`에 있어요. 개발 중 웹에서 `?palette=candle|sea|plum|moon`을 붙이면 다른 색으로 볼 수 있어요. 비교 사진: `mockups/palette-candidates.png`.
+- **화면 색 고르기**: 지도 오른쪽 위 메뉴(또는 내 걱정 → 설정)에서 5가지 색 중 골라요. 기본은 달빛 금이에요. 색은 모두 `mobile/src/theme.ts`에 있어요. 비교 사진: `mockups/palette-candidates.png`.
 
 **서버에 적용해야 하는 것**
 `supabase/migrations/20261227090000_notify_admin.sql` (알림·운영자). Supabase 대시보드 → SQL Editor에 붙여 넣고 실행해요.

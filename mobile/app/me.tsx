@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as LocalAuthentication from 'expo-local-authentication';
 import { MyPost, REACTIONS } from '../src/api';
 import { TabBar } from '../src/components/TabBar';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
@@ -64,11 +63,6 @@ export default function Me() {
   useFocusEffect(useCallback(() => { if (ready) refreshMine().catch(() => {}); }, [ready, refreshMine]));
   const [menu, setMenu] = useState<string | null>(null);
   const [burst, setBurst] = useState<{ id: string; n: number } | null>(null);
-  const [canLock, setCanLock] = useState(false);
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    Promise.all([LocalAuthentication.hasHardwareAsync(), LocalAuthentication.isEnrolledAsync()]).then(([h, e]) => setCanLock(h && e));
-  }, []);
 
   const total = app.myPosts.reduce((s, p) => s + p.likes, 0);
   const day = (iso: string) => {
@@ -94,14 +88,6 @@ export default function Me() {
   const resolve = (p: MyPost) => {
     if (!p.resolved) setBurst({ id: p.id, n: (burst?.n ?? 0) + 1 });
     app.toggleResolved(p.id).catch(() => Alert.alert('저장하지 못했어요. 다시 시도해 주세요.'));
-  };
-  const toggleLock = async (v: boolean) => {
-    if (v) {
-      const r = await LocalAuthentication.authenticateAsync({ promptMessage: '앱 잠금을 켜요' });
-      if (!r.success) return;
-    }
-    app.setLock(v);
-    app.say(v ? '앱 잠금을 켰어요' : '앱 잠금을 껐어요');
   };
 
   return (
@@ -198,43 +184,14 @@ export default function Me() {
             );
           })}
 
-          <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
-            설정
-          </Txt>
-          <View style={styles.card}>
-            <View style={styles.setting}>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Txt weight="medium">공감 알림</Txt>
-                <Txt size={13} color={colors.muted}>
-                  하루에 한 번만 모아서 알려 드려요
-                </Txt>
-              </View>
-              <Switch
-                accessibilityLabel="공감 알림"
-                value={app.notify}
-                onValueChange={(v) => app.setNotify(v).catch((e: Error) => Alert.alert('알림을 바꾸지 못했어요', e.message))}
-                trackColor={{ true: colors.accent, false: colors.border }}
-                thumbColor={app.notify ? colors.bg : colors.text}
-              />
+          <Pressable accessibilityRole="button" onPress={() => router.push('/settings')} style={[styles.card, styles.setting, { marginTop: 8 }]}>
+            <Txt weight="medium" style={{ flex: 1 }}>
+              설정 (화면 색·알림·잠금)
+            </Txt>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="back" size={18} color={colors.muted} />
             </View>
-            {canLock && (
-              <View style={styles.setting}>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt weight="medium">앱 잠금</Txt>
-                  <Txt size={13} color={colors.muted}>
-                    열 때마다 Face ID·지문·기기 암호를 물어요
-                  </Txt>
-                </View>
-                <Switch
-                  accessibilityLabel="앱 잠금"
-                  value={app.lock}
-                  onValueChange={toggleLock}
-                  trackColor={{ true: colors.accent, false: colors.border }}
-                  thumbColor={app.lock ? colors.bg : colors.text}
-                />
-              </View>
-            )}
-          </View>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
       <TabBar current="me" />

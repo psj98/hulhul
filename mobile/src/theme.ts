@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 // HULHUL 색. 화면 코드에는 색을 직접 쓰지 않고 여기 이름만 써요 (색 후보를 바꿔 끼울 수 있게).
 type Palette = {
@@ -12,7 +13,6 @@ type Palette = {
 };
 
 export const PALETTES: Record<string, Palette> = {
-  // 지금 색 (2026-12-14 결정)
   night: {
     name: '밤하늘 주황',
     bg: '#0E1024', card: '#181B38', cardBorder: '#2B2F5A', border: '#3A3F70', line: '#23264A', land: '#262A52', mapWarm: '#8A5F3F',
@@ -52,7 +52,7 @@ export const PALETTES: Record<string, Palette> = {
     sheet: '#FBF1EC', sheetText: '#1A1126', sheetMuted: '#5E5266', sheetQuote: '#F1E2DA', sheetLine: '#E8D6CD', sheetPick: '#FFFFFF', handle: '#DCC8BE', radio: '#AE9B92',
     warnBg: '#FFDCCB', warnText: '#6F3420',
   },
-  // 달빛: 아주 짙은 남색 + 옅은 금빛. 주황보다 은은하고 고요한 느낌
+  // 달빛: 아주 짙은 남색 + 옅은 금빛. 기본 색 (2026-12-28 결정)
   moon: {
     name: '달빛 금',
     bg: '#0A1128', card: '#131C3A', cardBorder: '#26315A', border: '#354272', line: '#1A2546', land: '#1E2A52', mapWarm: '#6F6447',
@@ -64,10 +64,24 @@ export const PALETTES: Record<string, Palette> = {
   },
 };
 
-// 색 후보 비교용: 개발 중 웹에서만 ?palette=sea 처럼 바꿔 볼 수 있어요
-const picked =
-  __DEV__ && Platform.OS === 'web' && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('palette') : null;
-export const colors = PALETTES[picked && picked in PALETTES ? picked : 'night'];
+export const PALETTE_KEY = 'palette';
+export const DEFAULT_PALETTE = 'moon';
+
+// 색은 화면을 그리기 전에 정해져야 해서, 저장된 선택을 동기로 읽어요 (웹: localStorage, 폰: SecureStore)
+function savedPalette(): string | null {
+  try {
+    if (Platform.OS === 'web') {
+      if (typeof location === 'undefined') return null;
+      return new URLSearchParams(location.search).get('palette') ?? localStorage.getItem(PALETTE_KEY);
+    }
+    return SecureStore.getItem(PALETTE_KEY);
+  } catch {
+    return null;
+  }
+}
+const picked = savedPalette();
+export const paletteId = picked && picked in PALETTES ? picked : DEFAULT_PALETTE;
+export const colors = PALETTES[paletteId];
 
 export const fonts = {
   title: 'GowunDodum_400Regular',
