@@ -28,7 +28,7 @@
 ```bash
 cd mobile
 npm install        # 처음 한 번만
-npx expo start
+npx expo start --go
 ```
 
 1. 터미널에 QR 코드가 나와요.
@@ -78,13 +78,14 @@ npx expo start
 - Database → Extensions에서 `pg_cron`, `pg_net`을 쓸 수 있어야 해요 (SQL이 켜 줘요).
 - 운영자 등록: 앱 운영자 화면에 나오는 `insert into public.admins ...` 한 줄을 SQL Editor에서 실행해요.
 
-**알림 켜기 (한 번만)**
-Expo Go에서는 알림을 받을 수 없어요. 개발용 빌드가 필요해요.
-```bash
-cd mobile
-npx eas-cli@latest init      # app.json에 EAS 프로젝트 ID가 들어가요
-npx eas-cli@latest build --profile development --platform android   # 또는 ios
-```
+**알림**
+- **아이폰**: Expo Go에서 받을 수 있어요 (2026-12-28 시험 알림 확인). EAS 프로젝트(`@psj98/hulhul`)는 이미 연결돼 있어요.
+- **안드로이드**: Expo Go에서는 못 받아요. 개발용 빌드가 필요하고, Firebase(FCM) 설정도 해야 해요.
+  ```bash
+  cd mobile
+  npx eas-cli@latest build --profile development --platform android
+  ```
+- 개발용 빌드 패키지가 들어 있어서, Expo Go로 열려면 `npx expo start --go`로 실행해요.
 
 **아직 없는 것**
 - **위기 글 감지 검토**: 여전히 단어 목록이에요. 출시 전에 전문가 검토를 거친 방식으로 바꿔야 해요.
