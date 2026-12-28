@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Alert, DevSettings, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import * as Updates from 'expo-updates';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -42,6 +43,21 @@ export default function Settings() {
       }, (e: Error) => Alert.alert('풀지 못했어요', e.message));
     if (Platform.OS === 'web') return window.confirm(`차단한 ${blocked}명을 모두 풀까요?`) && go();
     Alert.alert('차단을 모두 풀까요?', `${blocked}명의 글이 다시 보여요.`, [{ text: '취소', style: 'cancel' }, { text: '풀기', onPress: go }]);
+  };
+  const wipe = () => {
+    const go = async () => {
+      try {
+        await api.deleteMyData();
+      } catch (e) {
+        return Alert.alert('지우지 못했어요', (e as Error).message);
+      }
+      // 새 익명 계정으로 처음부터 다시 시작해요
+      if (Platform.OS === 'web') return window.location.replace('/');
+      await Updates.reloadAsync().catch(() => DevSettings.reload());
+    };
+    const msg = '내 글, 공감, 신고, 차단, 알림, 문의와 익명 계정이 모두 지워져요. 되돌릴 수 없어요.';
+    if (Platform.OS === 'web') return window.confirm(msg) && go();
+    Alert.alert('내 데이터를 모두 지울까요?', msg, [{ text: '취소', style: 'cancel' }, { text: '모두 지우기', style: 'destructive', onPress: go }]);
   };
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -176,6 +192,39 @@ export default function Settings() {
               <Txt weight="medium">문의하기</Txt>
               <Txt size={13} color={colors.muted}>
                 불편한 점, 정지 해제 요청 등을 운영자에게 보내요
+              </Txt>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="back" size={18} color={colors.muted} />
+            </View>
+          </Pressable>
+        </View>
+
+        <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
+          약관·개인정보
+        </Txt>
+        <View style={styles.card}>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/legal/terms')} style={styles.setting}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt weight="medium">이용약관</Txt>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="back" size={18} color={colors.muted} />
+            </View>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/legal/privacy')} style={styles.setting}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt weight="medium">개인정보처리방침</Txt>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="back" size={18} color={colors.muted} />
+            </View>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={wipe} style={styles.setting}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt weight="medium" color={colors.accent}>내 데이터 모두 지우기</Txt>
+              <Txt size={13} color={colors.muted}>
+                익명 계정과 내 글·공감·기록을 서버에서 지워요
               </Txt>
             </View>
             <View style={{ transform: [{ rotate: '180deg' }] }}>

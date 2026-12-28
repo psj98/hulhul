@@ -99,6 +99,11 @@ export const api = {
   clearBlocks: () => rpc<number>('clear_blocks'),
   myBlockCount: () => rpc<number>('my_block_count'),
   sendFeedback: (body: string) => rpc<void>('send_feedback', { p_body: body }),
+  /** 익명 계정과 내 글·공감·신고·차단·알림·문의를 모두 지우고 로그아웃해요 */
+  deleteMyData: async () => {
+    await rpc<void>('delete_my_data');
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+  },
   /** 운영자: 작성자를 정지하고 그 사람 글을 모두 숨겨요. 숨긴 글 수를 돌려줘요. */
   adminBanAuthor: (postId: string) => rpc<number>('admin_ban_author', { p_post: postId }),
   adminFeedback: () => rpc<{ id: string; body: string; created_at: string }[]>('admin_feedback'),

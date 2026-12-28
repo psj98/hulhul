@@ -53,6 +53,7 @@ function Nav() {
         <Stack.Screen name="admin" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="contact" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="legal/[doc]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="topic/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="breathe" options={{ animation: 'fade', animationDuration: 400 }} />
         <Stack.Screen name="report" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom' }} />

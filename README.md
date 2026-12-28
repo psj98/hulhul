@@ -111,3 +111,7 @@ npm run typecheck   # 타입 검사
 ```
 
 지도 데이터(`mobile/src/data/maps.ts`)는 Natural Earth의 공개 세계 지도(world-atlas 패키지)를 화면 좌표로 바꿔서 만들었어요.
+
+## 약관·개인정보
+- 앱 안: 시작 화면(동의하고 시작하기), 설정 → 이용약관·개인정보처리방침·내 데이터 모두 지우기
+- 글은 `mobile/src/legal.ts` 한 곳에서 고쳐요. 앱스토어에 넣을 공개 링크용 복사본은 `docs/terms.md`, `docs/privacy.md` (`cd mobile && node --experimental-strip-types scripts/make-legal-docs.ts`로 다시 만들어요)
