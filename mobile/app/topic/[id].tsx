@@ -7,6 +7,7 @@ import { applyReaction, PostCard } from '../../src/components/PostCard';
 import { Button, Chip, Icon, IconButton, Txt } from '../../src/components/ui';
 import { Topic, TOPICS } from '../../src/data/mock';
 import { FEED_T } from '../../src/feedText';
+import { Offline } from '../../src/components/Mongle';
 import { useApp } from '../../src/state';
 import { colors, themed } from '../../src/theme';
 
@@ -19,6 +20,7 @@ export default function TopicFeed() {
   const t = FEED_T[lang];
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [status, setStatus] = useState<'loading' | 'ok' | 'fail'>('loading');
+  const [tick, setTick] = useState(0); // 다시 시도
 
   useFocusEffect(
     useCallback(() => {
@@ -32,7 +34,7 @@ export default function TopicFeed() {
       return () => {
         live = false;
       };
-    }, [topic, app.ready]),
+    }, [topic, app.ready, tick]),
   );
 
   const react = (p: FeedPost, k: Reaction) => {
@@ -61,11 +63,12 @@ export default function TopicFeed() {
             <Chip key={tp.id} label={tp[lang]} on={tp.id === topic} onPress={() => router.setParams({ id: tp.id })} />
           ))}
         </View>
-        {status !== 'ok' && (
+        {status === 'loading' && (
           <Txt size={14} color={colors.muted}>
-            {status === 'fail' ? t.fail : t.loading}
+            {t.loading}
           </Txt>
         )}
+        {status === 'fail' && <Offline text={t.fail} retryLabel={t.retry} onRetry={() => (setStatus('loading'), setTick((n) => n + 1))} />}
         {status === 'ok' && posts.length === 0 && (
           <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center', paddingVertical: 32 }}>
             {t.empty}

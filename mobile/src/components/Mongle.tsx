@@ -1,3 +1,5 @@
+import { View } from 'react-native';
+import { Button, Txt } from './ui';
 import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
 import { colors } from '../theme';
 
@@ -25,5 +27,18 @@ export function Mongle({ mood = 'smile', size = 56, color }: { mood?: Mood; size
         </SvgText>
       )}
     </Svg>
+  );
+}
+
+/** 연결이 안 될 때: 졸린 몽글이 + 다시 시도 */
+export function Offline({ text, retryLabel = '다시 시도', onRetry }: { text: string; retryLabel?: string; onRetry: () => void }) {
+  return (
+    <View style={{ alignItems: 'center', gap: 12, paddingVertical: 28 }}>
+      <Mongle mood="sleepy" size={72} />
+      <Txt size={14} color={colors.muted} style={{ textAlign: 'center', lineHeight: 22 }}>
+        {text}
+      </Txt>
+      <Button label={retryLabel} variant="outline" onPress={onRetry} style={{ height: 44, paddingHorizontal: 24 }} />
+    </View>
   );
 }

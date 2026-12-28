@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlobMap } from '../src/components/BlobMap';
+import { Offline } from '../src/components/Mongle';
 import { TabBar } from '../src/components/TabBar';
 import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
 import { CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
@@ -66,11 +67,7 @@ export default function World() {
                 </View>
               </Pressable>
             )}
-            {app.error && (
-              <Txt size={13} color={colors.accent}>
-                서버에 연결하지 못했어요: {app.error}
-              </Txt>
-            )}
+            {app.error && <Offline text={'서버에 연결하지 못했어요.\n인터넷 연결을 확인해 주세요.'} onRetry={app.retry} />}
           </View>
 
           <View style={{ marginTop: 16, alignSelf: 'center', zIndex: 10 }}>
