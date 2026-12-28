@@ -9,6 +9,7 @@ export const FEED_T: Record<
     empty: string;
     fail: string;
     retry: string;
+    more: string;
     loading: string;
     most: string;
     anon: string;
@@ -24,6 +25,9 @@ export const FEED_T: Record<
     stay: string;
     topicTitle: (t: string) => string;
     topicSub: string;
+    /** 해결된 이야기 모아 보기 */
+    resolved: string;
+    resolvedSub: string;
     seeTopic: (t: string) => string;
   }
 > = {
@@ -32,6 +36,7 @@ export const FEED_T: Record<
     empty: '아직 여기엔 털어놓은 걱정이 없어요.\n처음으로 마음을 내려놓아 볼래요?',
     fail: '글을 불러오지 못했어요.\n인터넷 연결을 확인해 주세요.',
     retry: '다시 시도',
+    more: '더 보기',
     loading: '걱정을 불러오는 중…',
     most: '가장 많은 건',
     anon: '익명',
@@ -46,6 +51,8 @@ export const FEED_T: Record<
     stay: '곁에 있어요',
     topicTitle: (t) => `'${t}' 걱정`,
     topicSub: '세계 곳곳에서 같은 걱정을 털어놓았어요',
+    resolved: '해결된 이야기',
+    resolvedSub: '털어놓은 걱정이 해결됐다고 알려 준 글이에요',
     seeTopic: (t) => `세계의 '${t}' 걱정 모아 보기`,
   },
   en: {
@@ -53,6 +60,7 @@ export const FEED_T: Record<
     empty: 'No worries shared here yet.\nWant to be the first to let one go?',
     fail: 'Could not load posts.\nPlease check your connection.',
     retry: 'Try again',
+    more: 'Load more',
     loading: 'Loading worries…',
     most: 'Most about',
     anon: 'Anonymous',
@@ -67,6 +75,8 @@ export const FEED_T: Record<
     stay: "I'm here",
     topicTitle: (t) => `Worries about ${t.toLowerCase()}`,
     topicSub: 'People around the world shared the same worry',
+    resolved: 'Worries that worked out',
+    resolvedSub: 'People marked these worries as resolved',
     seeTopic: (t) => `See ${t.toLowerCase()} worries worldwide`,
   },
   ja: {
@@ -74,6 +84,7 @@ export const FEED_T: Record<
     empty: 'まだここには心配が投稿されていません。\n最初に気持ちを手放してみませんか？',
     fail: '読み込めませんでした。\n接続を確認してください。',
     retry: 'もう一度',
+    more: 'もっと見る',
     loading: '読み込み中…',
     most: 'いちばん多いのは',
     anon: '匿名',
@@ -88,6 +99,8 @@ export const FEED_T: Record<
     stay: 'そばにいるよ',
     topicTitle: (t) => `「${t}」の心配`,
     topicSub: '世界中で同じ心配が打ち明けられています',
+    resolved: '解決したお話',
+    resolvedSub: '打ち明けた心配が解決したと教えてくれた投稿です',
     seeTopic: (t) => `世界の「${t}」の心配を見る`,
   },
 };

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { api, FeedPost, Reaction } from '../../src/api';
+import { api, PAGE, FeedPost, Reaction } from '../../src/api';
 import { applyReaction, PostCard } from '../../src/components/PostCard';
 import { Button, Chip, Icon, IconButton, Txt } from '../../src/components/ui';
 import { Topic, TOPICS } from '../../src/data/mock';
@@ -15,27 +15,44 @@ import { colors, themed } from '../../src/theme';
 export default function TopicFeed() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const topic = (TOPICS.find((x) => x.id === id) ?? TOPICS[0]).id as Topic;
+  // id 가 'resolved' 면 주제 대신 "해결된 이야기"를 모아 봐요
+  const resolved = id === 'resolved';
+  const fetchPage = (before: string | null = null) => (resolved ? api.resolvedPosts(before) : api.topicPosts(topic, before));
   const app = useApp();
   const lang = app.lang;
   const t = FEED_T[lang];
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [status, setStatus] = useState<'loading' | 'ok' | 'fail'>('loading');
   const [tick, setTick] = useState(0); // 다시 시도
+  const [more, setMore] = useState(false); // 30개가 꽉 차게 왔으면 더 있을 수 있어요
+  const [moreBusy, setMoreBusy] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       if (!app.ready) return;
       let live = true;
       setStatus('loading');
-      api
-        .topicPosts(topic)
-        .then((ps) => live && (setPosts(ps), setStatus('ok')))
+      fetchPage()
+        .then((ps) => live && (setPosts(ps), setMore(ps.length === PAGE), setStatus('ok')))
         .catch(() => live && setStatus('fail'));
       return () => {
         live = false;
       };
-    }, [topic, app.ready, tick]),
+    }, [topic, resolved, app.ready, tick]),
   );
+
+  const loadMore = () => {
+    const last = posts[posts.length - 1];
+    if (!last || moreBusy) return;
+    setMoreBusy(true);
+    fetchPage(last.created_at)
+      .then((ps) => {
+        setPosts((old) => [...old, ...ps.filter((p) => !old.some((o) => o.id === p.id))]);
+        setMore(ps.length === PAGE);
+      })
+      .catch(() => Alert.alert(t.fail))
+      .finally(() => setMoreBusy(false));
+  };
 
   const react = (p: FeedPost, k: Reaction) => {
     setPosts((ps) => ps.map((x) => (x.id === p.id ? applyReaction(x, k) : x)));
@@ -53,15 +70,16 @@ export default function TopicFeed() {
           <Icon name="back" />
         </IconButton>
         <Txt weight="title" size={26} accessibilityRole="header">
-          {t.topicTitle(name)}
+          {resolved ? t.resolved : t.topicTitle(name)}
         </Txt>
         <Txt size={14} color={colors.muted}>
-          {t.topicSub}
+          {resolved ? t.resolvedSub : t.topicSub}
         </Txt>
         <View style={styles.chips}>
           {TOPICS.map((tp) => (
-            <Chip key={tp.id} label={tp[lang]} on={tp.id === topic} onPress={() => router.setParams({ id: tp.id })} />
+            <Chip key={tp.id} label={tp[lang]} on={!resolved && tp.id === topic} onPress={() => router.setParams({ id: tp.id })} />
           ))}
+          <Chip label={t.resolved} on={resolved} onPress={() => router.setParams({ id: 'resolved' })} />
         </View>
         {status === 'loading' && (
           <Txt size={14} color={colors.muted}>
@@ -77,6 +95,7 @@ export default function TopicFeed() {
         {posts.map((p) => (
           <PostCard key={p.id} p={p} lang={lang} showCountry onReact={(k) => react(p, k)} />
         ))}
+        {status === 'ok' && more && <Button label={moreBusy ? t.loading : t.more} variant="outline" onPress={loadMore} style={{ height: 48 }} />}
       </ScrollView>
       <SafeAreaView edges={['bottom']} style={styles.bottom}>
         <Button

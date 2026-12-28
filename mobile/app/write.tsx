@@ -108,6 +108,15 @@ export default function Write() {
                 <Chip key={tp.id} label={tp.ko} on={topic === tp.id} onPress={() => app.setDraft({ ...draft, topic: tp.id })} style={{ height: 40 }} />
               ))}
             </View>
+            {/* 힘든 표현이 보이면 '마음'으로 올리기를 살짝 권해요 (조용한 카드로 보이고 마음 걱정끼리 모여요) */}
+            {topic !== 'mind' && looksLikeCrisis(text) && (
+              <Txt size={13} color={colors.muted} style={{ lineHeight: 20 }}>
+                마음이 많이 무거운 이야기라면{' '}
+                <Txt size={13} weight="bold" color={colors.accent} accessibilityRole="button" onPress={() => app.setDraft({ ...draft, topic: 'mind' })}>
+                  '마음'으로 바꾸기
+                </Txt>
+              </Txt>
+            )}
           </View>
           {!editing && (
             <View style={{ gap: 10 }}>

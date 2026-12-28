@@ -21,6 +21,9 @@ export type FeedPost = {
 export type MyPost = { id: string; topic: Topic; body: string; created_at: string; likes: number; resolved: boolean; reactions: Partial<Record<Reaction, number>>; expires_at: string | null };
 export type ReportReason = 'danger' | 'hate' | 'privacy' | 'spam' | 'hide';
 
+/** 서버가 한 번에 주는 글 수 (이만큼 왔으면 더 있을 수 있어요) */
+export const PAGE = 30;
+
 const reactQueue = new Map<string, Promise<unknown>>();
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
@@ -72,9 +75,12 @@ export const api = {
     const rows = await rpc<{ country: string; n: number }[]>('country_counts');
     return Object.fromEntries(rows.map((r) => [r.country, Number(r.n)])) as Record<string, number>;
   },
-  countryPosts: (country: string) => rpc<FeedPost[]>('country_posts', { p_country: country }),
+  /** 30개씩. before 를 주면 그보다 오래된 글 (더 보기) */
+  countryPosts: (country: string, before: string | null = null) => rpc<FeedPost[]>('country_posts', { p_country: country, p_before: before }),
   myPosts: () => rpc<MyPost[]>('my_posts'),
-  topicPosts: (topic: Topic) => rpc<FeedPost[]>('topic_posts', { p_topic: topic }),
+  /** 작성자가 "해결됐어요"로 표시한 글 */
+  resolvedPosts: (before: string | null = null) => rpc<FeedPost[]>('resolved_posts', { p_before: before }),
+  topicPosts: (topic: Topic, before: string | null = null) => rpc<FeedPost[]>('topic_posts', { p_topic: topic, p_before: before }),
   /** 최근 24시간 같은 주제로 글을 쓴 다른 사람 수 */
   topicToday: (topic: Topic) => rpc<number>('topic_today', { p_topic: topic }).then(Number),
   /** expireDays 가 null 이면 계속 남아요 */
