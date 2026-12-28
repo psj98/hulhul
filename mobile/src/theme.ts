@@ -10,9 +10,38 @@ type Palette = {
   glass: string; overlay: string;
   sheet: string; sheetText: string; sheetMuted: string; sheetQuote: string; sheetLine: string; sheetPick: string; handle: string; radio: string;
   warnBg: string; warnText: string;
+  /** 밝은 바탕이면 true (상태 표시줄 글씨를 어둡게) */
+  light?: boolean;
+  /** 진한 버튼 색과 그 위 글씨 (없으면 bg/text) */
+  ink?: string; onInk?: string;
+  /** 대륙 덩어리 색 (북미, 남미, 유럽, 아프리카, 아시아, 오세아니아) */
+  blobs?: string[];
 };
 
 export const PALETTES: Record<string, Palette> = {
+  // 몽글: 회색 섞인 흙빛 파스텔 + 테라코타. 기본 색 (2026-12-28 디자인 개편). 밤 11시~새벽 5시엔 mongNight 로 바뀌어요.
+  mong: {
+    name: '몽글 (밤엔 어둡게)',
+    bg: '#F6F0EA', card: '#FFFCF9', cardBorder: '#EEE5DC', border: '#E2D7CC', line: '#EDE4DA', land: '#E8DFD5', mapWarm: '#E9C4B0',
+    accent: '#D9825F', accentSoft: 'rgba(217,130,95,0.16)', accentLine: 'rgba(217,130,95,0.4)', rankTop: '#C9785A',
+    text: '#3A3532', textSoft: '#4F4844', muted: '#8E847D', label: '#6E655F', placeholder: '#B1A79F',
+    glass: 'rgba(255,252,249,0.94)', overlay: 'rgba(58,53,50,0.35)',
+    sheet: '#FFFCF9', sheetText: '#3A3532', sheetMuted: '#7A716B', sheetQuote: '#F3EAE3', sheetLine: '#EEE5DC', sheetPick: '#F6F0EA', handle: '#E2D7CC', radio: '#C2B8AF',
+    warnBg: '#F6E3D6', warnText: '#8A4A30',
+    light: true, ink: '#3A3532', onInk: '#FFFCF9',
+    blobs: ['#C3D0DD', '#E7DCB8', '#CBD6C3', '#D7CFE0', '#E9C4B0', '#D9E3D9'],
+  },
+  mongNight: {
+    name: '몽글 밤',
+    bg: '#1C1A24', card: '#2A2734', cardBorder: '#363244', border: '#474257', line: '#2F2C3A', land: '#34303F', mapWarm: '#6E5560',
+    accent: '#E8A588', accentSoft: 'rgba(232,165,136,0.18)', accentLine: 'rgba(232,165,136,0.42)', rankTop: '#E8A588',
+    text: '#F1EAF2', textSoft: '#E6E0EC', muted: '#9A93A8', label: '#BDB5C8', placeholder: '#7E7790',
+    glass: 'rgba(28,26,36,0.92)', overlay: 'rgba(8,7,12,0.6)',
+    sheet: '#24212E', sheetText: '#F1EAF2', sheetMuted: '#A39CB0', sheetQuote: '#2F2C3A', sheetLine: '#363244', sheetPick: '#2F2C3A', handle: '#474257', radio: '#7E7790',
+    warnBg: '#3A2E36', warnText: '#F0C2AE',
+    ink: '#E8A588', onInk: '#1C1A24',
+    blobs: ['#46506A', '#5E5640', '#46553F', '#544A66', '#6E5560', '#405548'],
+  },
   night: {
     name: '밤하늘 주황',
     bg: '#0E1024', card: '#181B38', cardBorder: '#2B2F5A', border: '#3A3F70', line: '#23264A', land: '#262A52', mapWarm: '#8A5F3F',
@@ -65,7 +94,7 @@ export const PALETTES: Record<string, Palette> = {
 };
 
 export const PALETTE_KEY = 'palette';
-export const DEFAULT_PALETTE = 'moon';
+export const DEFAULT_PALETTE = 'mong';
 
 // 색은 화면을 그리기 전에 정해져야 해서, 저장된 선택을 동기로 읽어요 (웹: localStorage, 폰: SecureStore)
 function savedPalette(): string | null {
@@ -80,17 +109,25 @@ function savedPalette(): string | null {
   }
 }
 const picked = savedPalette();
-let current = picked && picked in PALETTES ? picked : DEFAULT_PALETTE;
+let current = picked && picked in PALETTES && picked !== 'mongNight' ? picked : DEFAULT_PALETTE;
+
+/** 밤 11시~새벽 5시 */
+export const isNight = (d = new Date()) => d.getHours() >= 23 || d.getHours() < 5;
+/** 고른 색의 실제 값: 몽글은 밤이면 어두운 버전, 빠진 값은 기본값으로 채워요 */
+function resolve(id: string): Palette {
+  const p = PALETTES[id === 'mong' && isNight() ? 'mongNight' : id];
+  return { ...p, light: p.light ?? false, ink: p.ink ?? p.bg, onInk: p.onInk ?? p.text, blobs: p.blobs ?? Array(6).fill(p.accentSoft) };
+}
 /** 지금 색. 색을 바꾸면 이 객체의 값이 바뀌어요 (화면은 _layout 이 다시 그려요). */
-export const colors: Palette = { ...PALETTES[current] };
+export const colors = resolve(current) as Required<Palette>;
 let version = 0;
 export const currentPalette = () => current;
 
 /** 색을 바로 바꾸고 저장해요. 화면을 다시 그리는 건 부르는 쪽(ThemeContext)이 해요. */
 export function setPalette(id: string) {
-  if (!(id in PALETTES)) return;
+  if (!(id in PALETTES) || id === 'mongNight') return;
   current = id;
-  Object.assign(colors, PALETTES[id]);
+  Object.assign(colors, resolve(id));
   version++;
   try {
     if (Platform.OS === 'web') localStorage.setItem(PALETTE_KEY, id);
@@ -114,9 +151,9 @@ export function themed<const T extends Record<string, ViewStyle | TextStyle | Im
 }
 
 export const fonts = {
-  title: 'GowunDodum_400Regular',
+  title: 'Jua_400Regular',
   body: 'IBMPlexSansKR_400Regular',
   medium: 'IBMPlexSansKR_500Medium',
   bold: 'IBMPlexSansKR_700Bold',
-  logo: 'Unbounded_700Bold',
+  logo: 'Jua_400Regular',
 };

@@ -41,7 +41,7 @@ export function Button({ label, onPress, variant = 'accent', style, icon, access
 // 함수라서 색을 바꾸면 바로 새 색이 들어가요
 const buttonVariants = (): Record<NonNullable<BtnProps['variant']>, { box: ViewStyle; text: string }> => ({
   accent: { box: { backgroundColor: colors.accent }, text: colors.bg },
-  dark: { box: { backgroundColor: colors.bg }, text: colors.text },
+  dark: { box: { backgroundColor: colors.ink }, text: colors.onInk },
   outline: { box: { borderWidth: 1, borderColor: colors.border }, text: colors.text },
   outlineDark: { box: { borderWidth: 1.5, borderColor: colors.sheetText }, text: colors.sheetText },
   ghost: { box: {}, text: colors.text },

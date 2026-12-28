@@ -1,20 +1,19 @@
 import { Alert, StyleSheet, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle } from 'react-native-svg';
-import { MapShape } from '../src/components/BubbleMap';
+import { Mongle } from '../src/components/Mongle';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
-import { countryName, placeCountry, TOPICS } from '../src/data/mock';
+import { countryName, TOPICS } from '../src/data/mock';
+import { isHeavy } from '../src/safety';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
 
-// 털어놓은 직후: 내 나라에 불빛이 하나 더 켜져요.
+// 털어놓은 직후. 가벼운 걱정이면 몽글이가 웃으며 날려 보내고, 무거운 걱정이면 눈 감고 조용히 곁에 있어요.
 export default function Posted() {
   const app = useApp();
   const mine = app.myPosts[0];
   const name = countryName(app.country);
-  // 내 나라 위치 (지도에 없는 아주 작은 나라면 대한민국 위치로 보여 줘요)
-  const kr = placeCountry(app.country) ?? placeCountry('KR')!;
+  const heavy = !!mine && isHeavy(mine);
   const topic = TOPICS.find((t) => t.id === mine?.topic)?.ko ?? '';
 
   return (
@@ -25,30 +24,29 @@ export default function Posted() {
         </IconButton>
       </View>
 
-      <View style={styles.mapBox}>
-        <Svg width="100%" height="100%" viewBox={`${kr.x - 171} ${kr.y - 90} 342 180`}>
-          <MapShape map={kr.region} />
-          <Circle cx={kr.x} cy={kr.y} r={30} fill={colors.accent} fillOpacity={0.16} />
-          <Circle cx={kr.x} cy={kr.y} r={18} fill={colors.accent} fillOpacity={0.32} />
-          <Circle cx={kr.x} cy={kr.y} r={8} fill={colors.accent} stroke={colors.bg} strokeWidth={2} />
-        </Svg>
-        <View style={styles.pill}>
-          <Txt weight="bold" size={12} color={colors.bg}>
-            {name} {(app.counts[app.country] ?? 1).toLocaleString('ko-KR')} (+1)
-          </Txt>
-        </View>
+      <View style={styles.hero}>
+        <Mongle mood={heavy ? 'calm' : 'smile'} size={heavy ? 104 : 132} />
+        {!heavy && (
+          <View style={styles.bubble}>
+            <Txt weight="title" size={14}>
+              훌훌 날려 보내자!
+            </Txt>
+          </View>
+        )}
       </View>
 
-      <View style={{ gap: 10, marginTop: 20 }}>
-        <Txt weight="title" size={30} style={{ lineHeight: 40 }} accessibilityRole="header">
-          훌훌,{'\n'}내려놓았어요
+      <View style={{ gap: 10, marginTop: 8, alignItems: 'center' }}>
+        <Txt weight="title" size={28} accessibilityRole="header">
+          {heavy ? '잘 털어놨어요' : '훌훌 털어놨어요'}
         </Txt>
-        <Txt size={15} color={colors.muted} style={{ lineHeight: 24 }}>
-          {name}에 불빛이 하나 더 켜졌어요.{'\n'}
-          <Txt weight="bold" size={15}>
-            {topic}
-          </Txt>{' '}
-          걱정으로 올렸어요.
+        <Txt size={14.5} color={colors.muted} style={{ lineHeight: 24, textAlign: 'center' }}>
+          {heavy ? (
+            <>말하기 쉽지 않았을 텐데,{'\n'}여기 내려놓아 줘서 고마워요.{'\n'}오늘은 조금 쉬어도 괜찮아요.</>
+          ) : (
+            <>
+              {name}에 <Txt weight="bold" size={14.5}>{topic}</Txt> 걱정을 하나 내려놓았어요.
+            </>
+          )}
         </Txt>
       </View>
 
@@ -80,9 +78,18 @@ export default function Posted() {
       </View>
 
       <View style={{ flex: 1 }} />
-      <View style={{ gap: 4, paddingBottom: 8 }}>
-        <Button label="비슷한 걱정 보러 가기" style={{ height: 56 }} onPress={() => router.replace({ pathname: '/topic/[id]', params: { id: mine?.topic ?? 'etc' } })} />
-        <Button label="지도로 돌아가기" variant="ghost" onPress={() => router.replace('/world')} />
+      <View style={{ gap: 8, paddingBottom: 8 }}>
+        {heavy ? (
+          <>
+            <Button label="숨 고르기 1분" variant="outline" style={{ height: 54 }} onPress={() => router.replace('/breathe')} />
+            <Button label="내 걱정 보러 가기" variant="dark" style={{ height: 56 }} onPress={() => router.replace('/me')} />
+          </>
+        ) : (
+          <>
+            <Button label="비슷한 걱정 보러 가기" style={{ height: 56 }} onPress={() => router.replace({ pathname: '/topic/[id]', params: { id: mine?.topic ?? 'etc' } })} />
+            <Button label="지도로 돌아가기" variant="ghost" onPress={() => router.replace('/world')} />
+          </>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -90,8 +97,8 @@ export default function Posted() {
 
 const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
-  mapBox: { height: 180, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
-  pill: { position: 'absolute', right: 20, top: 40, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  hero: { height: 190, alignItems: 'center', justifyContent: 'center' },
+  bubble: { position: 'absolute', top: 18, right: 20, backgroundColor: colors.card, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: colors.cardBorder },
   card: { marginTop: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, gap: 8 },
   notify: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },
 }));

@@ -3,7 +3,7 @@ import { CONTINENT_OF, COUNTRY_POS, SUBREGION_OF, VIEWS } from './geo';
 
 export { CONTINENT_OF };
 
-export type Topic = 'work' | 'relation' | 'money' | 'health' | 'family' | 'etc';
+export type Topic = 'work' | 'relation' | 'money' | 'health' | 'family' | 'mind' | 'etc';
 
 export type Lang = 'ko' | 'en' | 'ja';
 
@@ -13,6 +13,7 @@ export const TOPICS: { id: Topic; ko: string; en: string; ja: string }[] = [
   { id: 'money', ko: '돈', en: 'Money', ja: 'お金' },
   { id: 'health', ko: '건강', en: 'Health', ja: '健康' },
   { id: 'family', ko: '가족', en: 'Family', ja: '家族' },
+  { id: 'mind', ko: '마음', en: 'Feelings', ja: '心' },
   { id: 'etc', ko: '기타', en: 'Other', ja: 'その他' },
 ];
 

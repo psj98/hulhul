@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
+import { Jua_400Regular } from '@expo-google-fonts/jua';
 import { GowunDodum_400Regular } from '@expo-google-fonts/gowun-dodum';
 import { IBMPlexSansKR_400Regular, IBMPlexSansKR_500Medium, IBMPlexSansKR_700Bold } from '@expo-google-fonts/ibm-plex-sans-kr';
 import { Unbounded_700Bold } from '@expo-google-fonts/unbounded';
@@ -19,6 +20,7 @@ export default function RootLayout() {
     IBMPlexSansKR_500Medium,
     IBMPlexSansKR_700Bold,
     Unbounded_700Bold,
+    Jua_400Regular,
   });
   useEffect(openScreenFromNotifications, []);
 
@@ -40,7 +42,7 @@ function Nav() {
   useApp();
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={colors.light ? 'dark' : 'light'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade', animationDuration: 220 }}>
         {/* 아래 탭(지도·내 걱정)은 실제 탭처럼 바로 바뀌어요 */}
         <Stack.Screen name="world" options={{ animation: 'none' }} />
