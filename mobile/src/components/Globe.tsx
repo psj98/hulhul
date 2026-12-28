@@ -1,5 +1,6 @@
+import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, PanResponder, Platform, Pressable, View } from 'react-native';
+import { AccessibilityInfo, PanResponder, Pressable, useWindowDimensions, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
@@ -13,7 +14,7 @@ export const CONTINENT_LONLAT: Record<string, [number, number]> = {
   NA: [-100, 44], SA: [-60, -16], EU: [16, 51], AF: [20, 4], AS: [92, 36], OC: [136, -25],
 };
 const GRATICULE = geoGraticule10();
-const GROW = 3.2; // 다 돌아간 뒤 지구본이 이만큼 커지며 화면을 채워요
+const NEAR = 3.3; // 다 돌아간 뒤 이 배율까지 다가가요 (지도를 다시 그려서, 가장자리 없이 화면 가득)
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 type Props = {
@@ -55,12 +56,17 @@ export function Globe({ size, bubbles, start = [127, 30], onArrive }: Props) {
   }, []);
 
   // 다른 화면에서 돌아오면 다시 멀어져요
-  const grow = useRef(new Animated.Value(0)).current;
   useFocusEffect(
     useCallback(() => {
-      Animated.timing(grow, { toValue: 0, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start(() => (flying.current = false));
-    }, [grow]),
+      if (cur.current.z > 1) animate({ ...cur.current, z: 1 }, 520, () => (flying.current = false));
+      else flying.current = false;
+    }, [animate]),
   );
+
+  // 확대하는 동안은 지구본 칸 밖(화면 전체)까지 그려요. 그래서 지구본 위치를 화면 기준으로 알아 둬요.
+  const win = useWindowDimensions();
+  const box = useRef<React.ComponentRef<typeof View>>(null);
+  const [off, setOff] = useState({ x: 0, y: 0 });
 
   // 가만히 두면 천천히 돌아요
   useEffect(() => {
@@ -99,9 +105,11 @@ export function Globe({ size, bubbles, start = [127, 30], onArrive }: Props) {
   );
 
   const r = (size / 2) * 0.94;
+  const big = view.z > 1;
+  const cx = (big ? off.x : 0) + size / 2, cy = (big ? off.y : 0) + size / 2; // 그리는 판 안에서 지구 가운데
   const proj = geoOrthographic()
     .scale(r * view.z)
-    .translate([size / 2, size / 2])
+    .translate([cx, cy])
     .rotate([-view.lon, -view.lat])
     .clipAngle(90);
   const path = geoPath(proj);
@@ -113,24 +121,22 @@ export function Globe({ size, bubbles, start = [127, 30], onArrive }: Props) {
     if (!ll || flying.current) return;
     flying.current = true;
     // 1) 그 대륙이 앞으로 오게 돌리고 2) 가까이 다가가듯 커지면서 다음 화면으로
-    animate({ lon: ll[0], lat: Math.max(-50, Math.min(50, ll[1])) - 8, z: 1 }, 650, () => {
+    box.current?.measureInWindow((x: number, y: number) => setOff({ x, y }));
+    const lat = Math.max(-50, Math.min(50, ll[1]));
+    animate({ lon: ll[0], lat, z: 1 }, 600, () => {
       if (reduce.current) return onArrive(b);
-      Animated.timing(grow, { toValue: 1, duration: 480, easing: Easing.in(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start(() => onArrive(b));
+      animate({ lon: ll[0], lat, z: NEAR }, 650, () => onArrive(b));
     });
   };
 
   return (
-    <Animated.View
-      style={{
-        width: size,
-        height: size,
-        zIndex: 10,
-        opacity: grow.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }),
-        transform: [{ scale: grow.interpolate({ inputRange: [0, 1], outputRange: [1, GROW] }) }],
-      }}
-      {...pan.panHandlers}
-    >
-      <Svg width={size} height={size} style={{ position: 'absolute', left: 0, top: 0 }}>
+    <View ref={box} collapsable={false} style={{ width: size, height: size, zIndex: 10 }} {...pan.panHandlers}>
+      <Svg
+        pointerEvents="none"
+        width={big ? win.width : size}
+        height={big ? win.height : size}
+        style={{ position: 'absolute', left: big ? -off.x : 0, top: big ? -off.y : 0 }}
+      >
         <Defs>
           <RadialGradient id="glow" cx="50%" cy="50%" r="50%">
             <Stop offset="0.86" stopColor={colors.accent} stopOpacity={0.14} />
@@ -141,8 +147,8 @@ export function Globe({ size, bubbles, start = [127, 30], onArrive }: Props) {
             <Stop offset="1" stopColor={colors.bg} />
           </RadialGradient>
         </Defs>
-        {view.z === 1 && <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#glow)" />}
-        <Circle cx={size / 2} cy={size / 2} r={r * view.z} fill="url(#sea)" stroke={colors.cardBorder} strokeWidth={1} />
+        {!big && <Circle cx={cx} cy={cy} r={size / 2} fill="url(#glow)" />}
+        <Circle cx={cx} cy={cy} r={r * view.z} fill="url(#sea)" stroke={colors.cardBorder} strokeWidth={1} />
         <Path d={grid} fill="none" stroke={colors.cardBorder} strokeWidth={0.5} strokeOpacity={0.6} />
         <Path d={land} fill={colors.land} stroke={colors.border} strokeWidth={0.6} />
       </Svg>
@@ -152,9 +158,11 @@ export function Globe({ size, bubbles, start = [127, 30], onArrive }: Props) {
         // 지구 뒤편에 있으면 숨겨요
         const away = geoDistance(ll, [view.lon, view.lat]);
         if (away > 1.35) return null;
-        const [x, y] = proj(ll) ?? [0, 0];
+        const [px, py] = proj(ll) ?? [0, 0];
+        const x = px - (big ? off.x : 0), y = py - (big ? off.y : 0); // 판 좌표 → 지구본 칸 좌표
         const br = b.r * (size / 390) * (0.75 + 0.25 * Math.cos(away)) * Math.min(view.z, 1.4);
-        const fade = away > 1.1 ? (1.35 - away) / 0.25 : 1;
+        // 뒤편으로 넘어가거나, 가까이 다가갈수록 흐려져요
+        const fade = (away > 1.1 ? (1.35 - away) / 0.25 : 1) * Math.max(0, 1 - (view.z - 1) / 2);
         return (
           <Pressable
             key={b.id}
@@ -185,7 +193,7 @@ export function Globe({ size, bubbles, start = [127, 30], onArrive }: Props) {
           </Pressable>
         );
       })}
-    </Animated.View>
+    </View>
   );
 }
 
