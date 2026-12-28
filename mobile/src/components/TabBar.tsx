@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useApp } from '../state';
 import { colors } from '../theme';
 import { Icon, Txt } from './ui';
 
@@ -16,6 +17,12 @@ let lastIndex = 0;
 
 export function TabBar({ current }: { current: 'world' | 'me' }) {
   const insets = useSafeAreaInsets();
+  const app = useApp();
+  const go = (t: (typeof TABS)[number]) => {
+    if (t.key !== 'write') return router.replace(t.href);
+    if (app.draft.editId) app.setDraft({ text: '', topic: app.draft.topic, expireDays: null }); // 고치던 글 대신 새 글로 열어요
+    router.push(t.href);
+  };
   const index = TABS.findIndex((t) => t.key === current);
   const from = useRef(lastIndex).current;
   const x = useRef(new Animated.Value(from)).current;
@@ -55,11 +62,11 @@ export function TabBar({ current }: { current: 'world' | 'me' }) {
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={t.label}
-              onPress={() => (on ? undefined : t.key === 'write' ? router.push(t.href) : router.replace(t.href))}
+              onPress={() => (on ? undefined : go(t))}
               style={styles.tab}
             >
               <Icon name={t.icon} color={color} />
-              <Txt size={11} weight={on ? 'bold' : 'body'} color={color}>
+              <Txt size={11} weight={on ? 'bold' : 'body'} color={color} maxFontSizeMultiplier={1.3}>
                 {t.label}
               </Txt>
             </Pressable>

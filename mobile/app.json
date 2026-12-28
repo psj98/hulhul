@@ -27,7 +27,13 @@
       "expo-router",
       "expo-localization",
       "expo-font",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "내 걱정을 다른 사람이 보지 못하게 Face ID로 앱을 잠가요."
+        }
+      ]
     ],
     "scheme": "hulhul",
     "backgroundColor": "#0E1024",

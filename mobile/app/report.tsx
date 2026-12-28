@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { api, ReportReason } from '../src/api';
+import { useApp } from '../src/state';
 import { Button, Sheet, Txt } from '../src/components/ui';
 import { colors } from '../src/theme';
 
@@ -18,12 +19,14 @@ export default function Report() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [pick, setPick] = useState<ReportReason>('danger');
   const [sending, setSending] = useState(false);
+  const { say } = useApp();
   // 신고하거나 숨긴 글은 나에게서 바로 사라져요. 3명이 신고하면 모두에게서 숨겨져요.
   const done = async () => {
     if (!id || sending) return;
     setSending(true);
     try {
       await api.report(id, pick);
+      say(pick === 'hide' ? '이 글을 숨겼어요' : '신고했어요. 이 글은 이제 보이지 않아요');
       router.back();
     } catch (e) {
       Alert.alert('보내지 못했어요', (e as Error).message);

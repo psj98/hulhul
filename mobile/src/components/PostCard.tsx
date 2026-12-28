@@ -1,0 +1,91 @@
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { FeedPost, minutesAgo, Reaction, REACTIONS } from '../api';
+export { applyReaction } from '../reaction';
+import { CodeBadge, Icon, IconButton, Txt } from './ui';
+import { Lang, TOPICS } from '../data/mock';
+import { FEED_T, LOCALE } from '../feedText';
+import { colors } from '../theme';
+
+// shortcut: 앱 안 번역이 아니라 Google 번역 페이지를 열어요 (글이 Google로 가요). 번역 API 키를 받으면 서버 함수로 바꿔요.
+const translateUrl = (text: string, to: string) =>
+  `https://translate.google.com/?sl=auto&tl=${to}&text=${encodeURIComponent(text)}&op=translate`;
+
+const ICON: Record<Reaction, 'heart' | 'sun' | 'hug'> = { metoo: 'heart', cheer: 'sun', hug: 'hug' };
+
+export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang: Lang; onReact: (k: Reaction) => void; showCountry?: boolean }) {
+  const t = FEED_T[lang];
+  const topic = TOPICS.find((x) => x.id === p.topic)!;
+  return (
+    <View style={styles.card}>
+      <View style={styles.top}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {showCountry && p.country && <CodeBadge code={p.country} />}
+          <Pressable
+            accessibilityRole="link"
+            accessibilityLabel={t.seeTopic(topic[lang])}
+            onPress={() => router.push({ pathname: '/topic/[id]', params: { id: p.topic } })}
+            style={styles.tag}
+          >
+            <Txt weight="medium" size={12} color={colors.textSoft}>
+              {topic[lang]}
+            </Txt>
+          </Pressable>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Txt size={12} color={colors.muted}>
+            {t.anon} · {t.ago(minutesAgo(p.created_at))}
+          </Txt>
+          <IconButton label={t.report} onPress={() => router.push({ pathname: '/report', params: { id: p.id } })} style={{ width: 36, height: 32, marginRight: -10 }}>
+            <Icon name="more" size={18} color={colors.muted} />
+          </IconButton>
+        </View>
+      </View>
+      <Txt size={15} style={{ lineHeight: 25 }}>
+        {p.body}
+      </Txt>
+      {p.lang !== lang && (
+        <Txt
+          size={13}
+          color={colors.muted}
+          accessibilityRole="link"
+          onPress={() => Linking.openURL(translateUrl(p.body, lang))}
+          style={{ textDecorationLine: 'underline', marginTop: -4 }}
+        >
+          {t.translate}
+        </Txt>
+      )}
+      <View style={styles.reacts}>
+        {REACTIONS.map((k) => {
+          const on = p.my_reaction === k;
+          const n = p.reactions[k] ?? 0;
+          return (
+            <Pressable
+              key={k}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${t.react[k]} ${n}`}
+              onPress={() => onReact(k)}
+              style={({ pressed }) => [styles.react, on && styles.reactOn, pressed && { opacity: 0.8 }]}
+            >
+              <Icon name={ICON[k]} size={15} color={on ? colors.bg : colors.textSoft} />
+              <Txt weight="medium" size={12} color={on ? colors.bg : colors.textSoft}>
+                {t.react[k]}
+                {n > 0 ? ` ${n.toLocaleString(LOCALE[lang])}` : ''}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 12 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  tag: { backgroundColor: colors.land, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  reacts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  react: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: colors.border },
+  reactOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+});

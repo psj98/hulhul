@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider } from '../src/state';
+import { LockGate, Toast } from '../src/components/Overlays';
 import { openScreenFromNotifications } from '../src/push';
 import { colors } from '../src/theme';
 
@@ -37,8 +38,12 @@ export default function RootLayout() {
           <Stack.Screen name="write" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="crisis" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="admin" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="topic/[id]" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="breathe" options={{ animation: 'fade', animationDuration: 400 }} />
           <Stack.Screen name="report" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom' }} />
         </Stack>
+        <Toast />
+        <LockGate />
       </AppProvider>
     </SafeAreaProvider>
   );

@@ -61,6 +61,7 @@ export function BubbleMap({ map, bubbles, width, baseScale = 1, insideLabelMin =
                 styles.bubble,
                 { left: b.x * k - r, top: b.y * k - r, width: r * 2, height: r * 2, borderRadius: r },
                 b.hot ? styles.hot : styles.normal,
+                b.count === 0 && !b.hot && { opacity: 0.45 }, // 아직 글이 없는 곳은 흐리게
               ]}
             >
               {big && (
@@ -81,7 +82,7 @@ export function BubbleMap({ map, bubbles, width, baseScale = 1, insideLabelMin =
                     : { position: 'absolute', left: b.x * k - 50, width: 100, top: b.y * k + r + 3, alignItems: 'center' }
                 }
               >
-                <Txt size={11} color={colors.label}>
+                <Txt size={11} color={colors.label} style={b.count === 0 ? { opacity: 0.55 } : null}>
                   {b.name}
                 </Txt>
               </View>

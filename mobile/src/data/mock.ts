@@ -5,13 +5,15 @@ export { CONTINENT_OF };
 
 export type Topic = 'work' | 'relation' | 'money' | 'health' | 'family' | 'etc';
 
-export const TOPICS: { id: Topic; ko: string; en: string }[] = [
-  { id: 'work', ko: '일·학업', en: 'Work & study' },
-  { id: 'relation', ko: '관계', en: 'Relationships' },
-  { id: 'money', ko: '돈', en: 'Money' },
-  { id: 'health', ko: '건강', en: 'Health' },
-  { id: 'family', ko: '가족', en: 'Family' },
-  { id: 'etc', ko: '기타', en: 'Other' },
+export type Lang = 'ko' | 'en' | 'ja';
+
+export const TOPICS: { id: Topic; ko: string; en: string; ja: string }[] = [
+  { id: 'work', ko: '일·학업', en: 'Work & study', ja: '仕事・勉強' },
+  { id: 'relation', ko: '관계', en: 'Relationships', ja: '人間関係' },
+  { id: 'money', ko: '돈', en: 'Money', ja: 'お金' },
+  { id: 'health', ko: '건강', en: 'Health', ja: '健康' },
+  { id: 'family', ko: '가족', en: 'Family', ja: '家族' },
+  { id: 'etc', ko: '기타', en: 'Other', ja: 'その他' },
 ];
 
 export const COUNTRIES: Record<string, { ko: string; en: string }> = {
@@ -170,8 +172,8 @@ export function withCounts(bubbles: Bubble[], counts: Record<string, number>): B
   });
 }
 
-export function countryName(code: string, lang: 'ko' | 'en' = 'ko') {
-  const known = COUNTRIES[code]?.[lang];
+export function countryName(code: string, lang: Lang = 'ko') {
+  const known = lang === 'ja' ? undefined : COUNTRIES[code]?.[lang];
   if (known) return known;
   const bubble = lang === 'ko' ? Object.values(REGIONS).flatMap((r) => r.bubbles).find((b) => b.id === code) : undefined;
   if (bubble) return bubble.name;

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BubbleMap } from '../src/components/BubbleMap';
 import { TabBar } from '../src/components/TabBar';
 import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
-import { CONTINENTS, countryName, sumByContinent, withCounts } from '../src/data/mock';
+import { CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors } from '../src/theme';
 
@@ -21,11 +21,13 @@ export default function World() {
   const entries = Object.entries(app.counts);
   const total = entries.reduce((s, [, n]) => s + n, 0);
   const top = entries.sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const hour = new Date().getHours();
+  const night = hour >= 23 || hour < 5; // 밤 11시~새벽 5시
 
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ paddingBottom: 16 }}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <View style={styles.header}>
             <View style={styles.row}>
               <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }} onLongPress={() => router.push('/admin')}>
@@ -48,6 +50,22 @@ export default function World() {
               </Txt>
               개 나라에서
             </Txt>
+            {night && (
+              <Pressable accessibilityRole="button" onPress={() => router.push('/breathe')} style={styles.night}>
+                <Icon name="moon" size={22} color={colors.accent} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Txt weight="bold" size={14}>
+                    잠이 안 오나요?
+                  </Txt>
+                  <Txt size={13} color={colors.muted}>
+                    1분만 같이 천천히 숨 쉬어요
+                  </Txt>
+                </View>
+                <View style={{ transform: [{ rotate: '180deg' }] }}>
+                  <Icon name="back" size={18} color={colors.muted} />
+                </View>
+              </Pressable>
+            )}
             {app.error && (
               <Txt size={13} color={colors.accent}>
                 서버에 연결하지 못했어요: {app.error}
@@ -74,7 +92,7 @@ export default function World() {
             </Txt>
           </View>
 
-          <Sheet style={{ marginTop: 24, paddingBottom: 16 }}>
+          <Sheet style={{ marginTop: 24, paddingBottom: 120, flexGrow: 1 }}>
             <Txt weight="title" size={19} color={colors.sheetText}>
               걱정이 많은 나라
             </Txt>
@@ -101,6 +119,23 @@ export default function World() {
                 </Txt>
               </Pressable>
             ))}
+            <Txt weight="title" size={19} color={colors.sheetText} style={{ marginTop: 12 }}>
+              같은 걱정 모아 보기
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {TOPICS.map((tp) => (
+                <Pressable
+                  key={tp.id}
+                  accessibilityRole="link"
+                  onPress={() => router.push({ pathname: '/topic/[id]', params: { id: tp.id } })}
+                  style={styles.topic}
+                >
+                  <Txt weight="medium" size={13} color={colors.sheetText}>
+                    {tp.ko}
+                  </Txt>
+                </Pressable>
+              ))}
+            </View>
           </Sheet>
         </ScrollView>
       </SafeAreaView>
@@ -126,5 +161,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
+  night: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 6, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.accentLine, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14 },
+  topic: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.sheetLine, backgroundColor: colors.sheetPick, justifyContent: 'center' },
   rank: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 46 },
 });

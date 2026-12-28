@@ -81,7 +81,7 @@ export default function Posted() {
 
       <View style={{ flex: 1 }} />
       <View style={{ gap: 4, paddingBottom: 8 }}>
-        <Button label="비슷한 걱정 보러 가기" style={{ height: 56 }} onPress={() => router.replace({ pathname: '/country/[code]', params: { code: app.country } })} />
+        <Button label="비슷한 걱정 보러 가기" style={{ height: 56 }} onPress={() => router.replace({ pathname: '/topic/[id]', params: { id: mine?.topic ?? 'etc' } })} />
         <Button label="지도로 돌아가기" variant="ghost" onPress={() => router.replace('/world')} />
       </View>
     </SafeAreaView>

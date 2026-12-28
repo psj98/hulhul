@@ -16,7 +16,7 @@ export default function Crisis() {
 
   return (
     <SafeAreaView style={styles.root}>
-      <ScrollView contentContainerStyle={{ gap: 18, paddingBottom: 24 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 18, paddingBottom: 24 }}>
         <IconButton label="뒤로" onPress={() => router.back()} style={{ marginLeft: -12 }}>
           <Icon name="back" />
         </IconButton>
@@ -88,7 +88,7 @@ export default function Crisis() {
         </View>
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', gap: 10, paddingBottom: 8 }}>
+      <View style={styles.actions}>
         <Button label="글 고치기" variant="outline" style={{ flex: 1 }} onPress={() => router.back()} />
         <Button
           label={sending ? '올리는 중…' : '그래도 올리기'}
@@ -96,9 +96,11 @@ export default function Crisis() {
           onPress={async () => {
             if (sending) return;
             setSending(true);
+            const editing = !!app.draft.editId;
             try {
               await app.publishDraft();
-              router.replace('/posted');
+              if (editing) app.say('고쳤어요');
+              router.replace(editing ? '/me' : '/posted');
             } catch (e) {
               Alert.alert('올리지 못했어요', (e as Error).message);
             } finally {
@@ -113,6 +115,7 @@ export default function Crisis() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
+  actions: { flexDirection: 'row', gap: 10, paddingTop: 12, paddingBottom: 8, borderTopWidth: 1, borderTopColor: colors.line },
   heart: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16 },
   call: { height: 44, paddingHorizontal: 16, borderRadius: 12, justifyContent: 'center' },

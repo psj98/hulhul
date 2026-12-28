@@ -9,7 +9,7 @@ type TxtProps = TextProps & { weight?: 'body' | 'medium' | 'bold' | 'title' | 'l
 const keepWords = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as unknown as TextStyle) : null;
 
 export function Txt({ weight = 'body', size = 15, color = colors.text, style, ...rest }: TxtProps) {
-  return <Text lineBreakStrategyIOS="hangul-word" {...rest} style={[{ fontFamily: fonts[weight], fontSize: size, color }, keepWords, style]} />;
+  return <Text lineBreakStrategyIOS="hangul-word" maxFontSizeMultiplier={1.6} {...rest} style={[{ fontFamily: fonts[weight], fontSize: size, color }, keepWords, style]} />;
 }
 
 type BtnProps = {
@@ -102,7 +102,7 @@ export function Sheet({ children, style, ...rest }: ViewProps) {
   );
 }
 
-type IconName = 'back' | 'close' | 'menu' | 'plus' | 'heart' | 'heartFill' | 'globe' | 'lock' | 'phone' | 'search' | 'more';
+type IconName = 'back' | 'close' | 'menu' | 'plus' | 'heart' | 'heartFill' | 'globe' | 'lock' | 'phone' | 'search' | 'more' | 'sun' | 'hug' | 'moon';
 
 export function Icon({ name, size = 22, color = colors.text }: { name: IconName; size?: number; color?: string }) {
   const p = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -133,6 +133,19 @@ export function Icon({ name, size = 22, color = colors.text }: { name: IconName;
           <Path d="M21 21l-4.5-4.5M11 8v6M8 11h6" {...p} />
         </>
       )}
+      {name === 'sun' && (
+        <>
+          <Circle cx={12} cy={12} r={4} {...p} />
+          <Path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" {...p} />
+        </>
+      )}
+      {name === 'hug' && (
+        <>
+          <Circle cx={12} cy={7} r={3} {...p} />
+          <Path d="M4 11c2 4 5 6 8 6s6-2 8-6M7 20c1.5-1.2 3.2-1.8 5-1.8s3.5.6 5 1.8" {...p} />
+        </>
+      )}
+      {name === 'moon' && <Path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" {...p} />}
       {name === 'more' && (
         <>
           <Circle cx={5} cy={12} r={1.8} fill={color} />

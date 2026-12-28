@@ -1,47 +1,16 @@
 import { useCallback, useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Button, Chip, CodeBadge, Enter, Icon, IconButton, Txt } from '../../src/components/ui';
-import { api, FeedPost, minutesAgo } from '../../src/api';
+import { api, FeedPost, Reaction } from '../../src/api';
 import { MapShape } from '../../src/components/BubbleMap';
-import { countryName, placeCountry, TOPICS } from '../../src/data/mock';
+import { applyReaction, PostCard } from '../../src/components/PostCard';
+import { countryName, Lang, placeCountry, TOPICS } from '../../src/data/mock';
+import { FEED_T, LOCALE } from '../../src/feedText';
 import { useApp } from '../../src/state';
 import { colors } from '../../src/theme';
-
-const T = {
-  ko: {
-    today: (n: string) => `${n}개의 걱정`,
-    empty: '아직 이 나라에 올라온 걱정이 없어요.',
-    fail: '글을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.',
-    most: '가장 많은 건',
-    anon: '익명',
-    metoo: '나도 그래요',
-    share: '나도 털어놓기',
-    tabs: ['공감 많은 순', '최신'],
-    ago: (m: number) => (m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`),
-    report: '신고·숨기기',
-    translate: '번역 보기',
-  },
-  en: {
-    today: (n: string) => `${n} worries`,
-    empty: 'No worries shared from here yet.',
-    fail: 'Could not load posts. Please try again soon.',
-    most: 'Most about',
-    anon: 'Anonymous',
-    metoo: 'Me too',
-    share: "Share what's on my mind",
-    tabs: ['Most felt', 'Latest'],
-    ago: (m: number) => (m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : `${Math.round(m / 1440)} d ago`),
-    report: 'Report or hide',
-    translate: 'See translation',
-  },
-};
-
-// shortcut: 앱 안 번역이 아니라 Google 번역 페이지를 열어요 (글이 Google로 가요). 번역 API 키를 받으면 서버 함수로 바꿔요.
-const translateUrl = (text: string, to: string) =>
-  `https://translate.google.com/?sl=auto&tl=${to}&text=${encodeURIComponent(text)}&op=translate`;
 
 function HeaderMap({ code }: { code: string }) {
   const b = placeCountry(code);
@@ -68,12 +37,12 @@ function HeaderMap({ code }: { code: string }) {
   );
 }
 
-// 나라별 걱정 + 공감. ?lang=en 이면 영어 화면(해외 사용자)으로 보여요.
+// 나라별 걱정 + 공감. ?lang=en 이면 그 언어 화면으로 보여요.
 export default function Country() {
   const { code = 'KR', lang: langParam } = useLocalSearchParams<{ code: string; lang?: string }>();
   const app = useApp();
-  const lang = (langParam === 'en' || langParam === 'ko' ? langParam : app.lang) as 'ko' | 'en';
-  const t = T[lang];
+  const lang: Lang = langParam === 'en' || langParam === 'ko' || langParam === 'ja' ? langParam : app.lang;
+  const t = FEED_T[lang];
   const [tab, setTab] = useState(0);
   const [topic, setTopic] = useState<string | null>(null);
 
@@ -94,11 +63,10 @@ export default function Country() {
     }, [code, app.ready]),
   );
 
-  const like = (p: FeedPost) => {
-    const flip = (x: FeedPost) => (x.id === p.id ? { ...x, liked: !x.liked, likes: x.likes + (x.liked ? -1 : 1) } : x);
-    setAll((ps) => ps.map(flip)); // 먼저 화면에 반영하고, 실패하면 되돌려요
-    api.toggleLike(p.id).catch(() => {
-      setAll((ps) => ps.map(flip));
+  const react = (p: FeedPost, k: Reaction) => {
+    setAll((ps) => ps.map((x) => (x.id === p.id ? applyReaction(x, k) : x))); // 먼저 화면에 반영하고, 실패하면 되돌려요
+    api.react(p.id, k).catch(() => {
+      setAll((ps) => ps.map((x) => (x.id === p.id ? p : x)));
       Alert.alert(t.fail);
     });
   };
@@ -109,25 +77,25 @@ export default function Country() {
   const most = Object.entries(byTopic).sort((a, b) => b[1] - a[1])[0]?.[0];
   let posts = topic ? all.filter((p) => p.topic === topic) : all;
   posts = tab === 1 ? posts : [...posts].sort((a, b) => b.likes - a.likes); // 서버가 최신순으로 줘요
-  const fmt = (n: number) => n.toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US');
+  const fmt = (n: number) => n.toLocaleString(LOCALE[lang]);
   const topicName = (id: string) => TOPICS.find((x) => x.id === id)![lang];
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} stickyHeaderIndices={[]}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <Enter from="zoom">
           <HeaderMap code={code} />
         </Enter>
         <View style={styles.head}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <CodeBadge code={code} strong />
-            <Txt weight="title" size={28} accessibilityRole="header">
+            <Txt weight="title" size={28} accessibilityRole="header" style={{ flexShrink: 1 }}>
               {name}
             </Txt>
           </View>
           <Txt size={14} color={colors.muted}>
             <Txt weight="bold" size={14} color={colors.accent}>
-              {t.today(fmt(total))}
+              {t.count(fmt(total))}
             </Txt>
             {most && (
               <>
@@ -152,72 +120,31 @@ export default function Country() {
         <View style={{ paddingHorizontal: 20, gap: 12 }}>
           {status !== 'ok' && (
             <Txt size={14} color={colors.muted}>
-              {status === 'fail' ? t.fail : ' '}
+              {status === 'fail' ? t.fail : t.loading}
             </Txt>
           )}
           {status === 'ok' && posts.length === 0 && (
-            <Txt size={14} color={colors.muted}>
-              {t.empty}
-            </Txt>
+            <View style={styles.empty}>
+              <Icon name="moon" size={28} color={colors.accent} />
+              <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center' }}>
+                {t.empty}
+              </Txt>
+            </View>
           )}
-          {posts.map((p) => {
-            const on = p.liked;
-            return (
-              <View key={p.id} style={styles.card}>
-                <View style={styles.cardTop}>
-                  <View style={styles.topicTag}>
-                    <Txt weight="medium" size={12} color={colors.textSoft}>
-                      {topicName(p.topic)}
-                    </Txt>
-                  </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                    <Txt size={12} color={colors.muted}>
-                      {t.anon} · {t.ago(minutesAgo(p.created_at))}
-                    </Txt>
-                    <IconButton
-                      label={t.report}
-                      onPress={() => router.push({ pathname: '/report', params: { id: p.id } })}
-                      style={{ width: 36, height: 32, marginRight: -10 }}
-                    >
-                      <Icon name="more" size={18} color={colors.muted} />
-                    </IconButton>
-                  </View>
-                </View>
-                <Txt size={15} style={{ lineHeight: 25 }}>
-                  {p.body}
-                </Txt>
-                {p.lang !== lang && (
-                  <Txt
-                    size={13}
-                    color={colors.muted}
-                    accessibilityRole="link"
-                    onPress={() => Linking.openURL(translateUrl(p.body, lang))}
-                    style={{ textDecorationLine: 'underline', marginTop: -4 }}
-                  >
-                    {t.translate}
-                  </Txt>
-                )}
-                <Button
-                  label={`${t.metoo} · ${fmt(p.likes)}`}
-                  variant={on ? 'accent' : 'outline'}
-                  onPress={() => like(p)}
-                  icon={<Icon name={on ? 'heartFill' : 'heart'} size={18} color={on ? colors.bg : colors.textSoft} />}
-                  style={{ alignSelf: 'flex-start', height: 40, borderRadius: 999 }}
-                />
-              </View>
-            );
-          })}
+          {posts.map((p) => (
+            <PostCard key={p.id} p={p} lang={lang} onReact={(k) => react(p, k)} />
+          ))}
         </View>
       </ScrollView>
 
       <SafeAreaView edges={['top']} style={styles.back} pointerEvents="box-none">
-        <IconButton label={lang === 'en' ? 'Back to map' : '지도로 돌아가기'} onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={styles.backBtn}>
+        <IconButton label={t.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={styles.backBtn}>
           <Icon name="back" />
         </IconButton>
       </SafeAreaView>
 
       <SafeAreaView edges={['bottom']} style={styles.bottom}>
-        <Button label={t.share} onPress={() => router.push('/write')} icon={<Icon name="plus" size={20} color={colors.bg} />} style={{ height: 56 }} />
+        <Button label={status === 'ok' && all.length === 0 ? t.first : t.share} onPress={() => router.push('/write')} icon={<Icon name="plus" size={20} color={colors.bg} />} style={{ height: 56 }} />
       </SafeAreaView>
     </View>
   );
@@ -227,9 +154,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   head: { paddingHorizontal: 20, marginTop: -40, paddingBottom: 14, gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 12 },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  topicTag: { backgroundColor: colors.land, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  empty: { alignItems: 'center', gap: 12, paddingVertical: 32, paddingHorizontal: 16, borderRadius: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
   back: { position: 'absolute', left: 12, top: 12 },
   backBtn: { borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line },

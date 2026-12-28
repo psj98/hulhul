@@ -28,15 +28,16 @@ export default function Region() {
   const total = sumByContinent(app.counts)[region.continent] ?? 0;
 
   // 고른 나라에서 공감이 가장 많은 글 하나를 미리 보여 줘요
-  const [sample, setSample] = useState<FeedPost | null>(null);
+  // undefined: 불러오는 중, null: 글 없음
+  const [sample, setSample] = useState<FeedPost | null | undefined>(undefined);
   useEffect(() => {
     if (!app.ready || !selected) return;
     let live = true;
-    setSample(null);
+    setSample(undefined);
     api
       .countryPosts(selected)
       .then((ps) => live && setSample([...ps].sort((a, b) => b.likes - a.likes)[0] ?? null))
-      .catch(() => {});
+      .catch(() => live && setSample(null));
     return () => {
       live = false;
     };
@@ -104,12 +105,12 @@ export default function Region() {
           </Txt>
         </View>
         <View style={styles.quote}>
-          <Txt size={14} color={colors.sheetText} style={{ lineHeight: 22 }}>
-            {sample ? `“${sample.body}”` : '아직 미리 볼 글이 없어요.'}
+          <Txt size={14} color={colors.sheetText} numberOfLines={3} style={{ lineHeight: 22 }}>
+            {sample === undefined ? '불러오는 중…' : sample ? `“${sample.body}”` : '아직 미리 볼 글이 없어요.'}
           </Txt>
           {sample && (
             <Txt size={12} color={colors.sheetMuted}>
-              공감 {sample.likes}
+              {sample.likes > 0 ? `공감 ${sample.likes}` : '아직 공감이 없어요'}
             </Txt>
           )}
         </View>
