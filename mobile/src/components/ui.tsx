@@ -31,7 +31,8 @@ export function Button({ label, onPress, variant = 'accent', style, icon, access
       style={({ pressed }) => [styles.btn, v.box, pressed && { opacity: 0.85 }, style]}
     >
       {icon}
-      <Txt weight="bold" size={16} color={v.text}>
+      {/* 버튼 높이가 정해져 있어서, 큰 글씨 설정에서도 한 줄에 맞게 줄여요 */}
+      <Txt weight="bold" size={16} color={v.text} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3}>
         {label}
       </Txt>
     </Pressable>
