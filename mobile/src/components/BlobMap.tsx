@@ -29,7 +29,7 @@ export function BlobMap({ width, bubbles, onOpen }: { width: number; bubbles: Bu
         const s = SPOT[b.id];
         if (!s) return null;
         // 걱정이 많을수록 커져요 (넓이가 개수에 비례하게)
-        const r = (34 + 40 * Math.sqrt(b.count / max)) * k;
+        const r = (30 + 28 * Math.sqrt(b.count / max)) * k;
         const empty = b.count === 0;
         return (
           <Pressable
