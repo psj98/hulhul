@@ -3,11 +3,12 @@ import { Platform } from 'react-native';
 import { router } from 'expo-router';
 
 // Expo Go(안드로이드)에는 원격 푸시가 없어서, 알림 모듈은 필요할 때만 불러와요.
+// 아이폰 Expo Go는 막지 않아요: 공식 문서가 애매해서 실제로 받아지는지 시험해 보는 중이에요.
 const pushUnsupported = () =>
   Platform.OS === 'web'
     ? '웹에서는 알림을 받을 수 없어요.'
-    : Constants.executionEnvironment === ExecutionEnvironment.StoreClient
-      ? 'Expo Go에서는 알림을 받을 수 없어요. 개발용 빌드(EAS)에서 켤 수 있어요.'
+    : Platform.OS === 'android' && Constants.executionEnvironment === ExecutionEnvironment.StoreClient
+      ? '안드로이드 Expo Go에서는 알림을 받을 수 없어요. 개발용 빌드(EAS)에서 켤 수 있어요.'
       : !Constants.expoConfig?.extra?.eas?.projectId
         ? '앱이 아직 EAS 프로젝트에 연결되지 않았어요 (README의 "알림 켜기" 참고).'
         : null;
