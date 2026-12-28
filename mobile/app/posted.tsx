@@ -90,7 +90,7 @@ export default function Posted() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
-  mapBox: { height: 180, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#23264A' },
+  mapBox: { height: 180, borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: colors.line },
   pill: { position: 'absolute', right: 20, top: 40, backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
   card: { marginTop: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, gap: 8 },
   notify: { marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 12 },

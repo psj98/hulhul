@@ -85,6 +85,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 10,
   },
-  blob: { position: 'absolute', left: 6, top: 6, bottom: 6, borderRadius: 999, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: 'rgba(242,166,90,0.45)' },
+  blob: { position: 'absolute', left: 6, top: 6, bottom: 6, borderRadius: 999, backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentLine },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 50 },
 });

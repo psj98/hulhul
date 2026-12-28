@@ -154,5 +154,5 @@ const styles = StyleSheet.create({
   chip: { height: 36, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, justifyContent: 'center' },
   badge: { width: 34, height: 24, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
   sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 12 },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: '#D6CFC0' },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: colors.handle },
 });

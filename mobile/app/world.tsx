@@ -90,7 +90,7 @@ export default function World() {
                 onPress={() => router.push({ pathname: '/country/[code]', params: { code } })}
                 style={[styles.rank, i < top.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.sheetLine }]}
               >
-                <Txt weight="bold" color={i === 0 ? '#B5632A' : colors.sheetMuted} style={{ width: 24 }}>
+                <Txt weight="bold" color={i === 0 ? colors.rankTop : colors.sheetMuted} style={{ width: 24 }}>
                   {i + 1}
                 </Txt>
                 <Txt weight="medium" color={colors.sheetText} style={{ flex: 1 }}>

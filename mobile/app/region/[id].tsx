@@ -133,9 +133,9 @@ export default function Region() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, paddingTop: 12 },
-  pillBtn: { width: 'auto', minWidth: 44, paddingLeft: 10, paddingRight: 14, borderRadius: 14, backgroundColor: 'rgba(14,16,36,0.9)', borderWidth: 1, borderColor: colors.border },
-  titlePill: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: 'rgba(14,16,36,0.9)', borderWidth: 1, borderColor: colors.border },
-  square: { borderRadius: 14, backgroundColor: 'rgba(14,16,36,0.9)', borderWidth: 1, borderColor: colors.border },
+  pillBtn: { width: 'auto', minWidth: 44, paddingLeft: 10, paddingRight: 14, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
+  titlePill: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
+  square: { borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   darkBadge: { width: 34, height: 24, borderRadius: 6, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   quote: { backgroundColor: colors.sheetQuote, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, gap: 4 },

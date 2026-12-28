@@ -52,7 +52,7 @@ export default function Report() {
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
                 onPress={() => setPick(r.id)}
-                style={[styles.reason, on && { borderColor: colors.sheetText, backgroundColor: '#FFFFFF' }]}
+                style={[styles.reason, on && { borderColor: colors.sheetText, backgroundColor: colors.sheetPick }]}
               >
                 <View style={{ flex: 1, gap: 2 }}>
                   <Txt weight="bold" color={colors.sheetText}>
@@ -84,8 +84,8 @@ export default function Report() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: 'rgba(6,7,18,0.6)' },
+  root: { flex: 1, backgroundColor: colors.overlay },
   reason: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.sheetLine },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#A9A396' },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.radio },
   warn: { backgroundColor: colors.warnBg, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
 });

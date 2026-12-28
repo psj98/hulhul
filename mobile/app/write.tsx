@@ -68,7 +68,7 @@ export default function Write() {
               value={text}
               onChangeText={(v) => app.setDraft({ text: v, topic })}
               placeholder="편하게 적어 보세요"
-              placeholderTextColor="#8B8FB3"
+              placeholderTextColor={colors.placeholder}
               style={styles.input}
               textAlignVertical="top"
             />

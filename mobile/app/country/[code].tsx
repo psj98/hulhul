@@ -51,7 +51,7 @@ function HeaderMap({ code }: { code: string }) {
   return (
     <View style={{ height: 200 }}>
       <Svg width="100%" height={200} viewBox={vb} preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-        <MapShape map={b.region} fill="#8A5F3F" stroke={0.6} />
+        <MapShape map={b.region} fill={colors.mapWarm} stroke={0.6} />
         <Circle cx={b.x} cy={b.y} r={6} fill={colors.accent} fillOpacity={0.4} />
         <Circle cx={b.x} cy={b.y} r={3.2} fill={colors.text} stroke={colors.bg} strokeWidth={1.4} />
       </Svg>
@@ -231,6 +231,6 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   topicTag: { backgroundColor: colors.land, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   back: { position: 'absolute', left: 12, top: 12 },
-  backBtn: { borderRadius: 14, backgroundColor: 'rgba(14,16,36,0.85)', borderWidth: 1, borderColor: colors.border },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: '#23264A' },
+  backBtn: { borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.line },
 });
