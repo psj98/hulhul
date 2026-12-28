@@ -91,7 +91,9 @@ export default function Write() {
               style={styles.input}
               textAlignVertical="top"
             />
-            <Txt size={12} color={colors.muted} style={{ alignSelf: 'flex-end' }}>
+            {/* 450자를 넘으면 색을 바꿔 남은 글자 수를 알려 줘요 */}
+            <Txt size={12} weight={text.length >= MAX - 50 ? 'bold' : 'body'} color={text.length >= MAX - 50 ? colors.accent : colors.muted} style={{ alignSelf: 'flex-end' }}>
+              {text.length >= MAX - 50 ? `${MAX - text.length}자 남았어요 · ` : ''}
               {text.length} / {MAX}
             </Txt>
           </View>

@@ -8,6 +8,8 @@ import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { TOPICS } from '../src/data/mock';
 import { FEED_T } from '../src/feedText';
 import { useApp } from '../src/state';
+import { Mongle } from '../src/components/Mongle';
+import { kv } from '../src/kv';
 import { colors, themed } from '../src/theme';
 
 /** 웹에서는 Alert 버튼이 안 떠서 브라우저 확인 창을 써요 */
@@ -35,6 +37,15 @@ function Release() {
   if (!show) return null;
   return (
     <View pointerEvents="none" style={styles.release}>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          opacity: v.interpolate({ inputRange: [0, 0.1, 0.8, 1], outputRange: [0, 1, 1, 0] }),
+          transform: [{ translateY: v.interpolate({ inputRange: [0, 0.35, 0.6, 1], outputRange: [0, -64, -48, -58] }) }],
+        }}
+      >
+        <Mongle mood="smile" size={40} />
+      </Animated.View>
       {[-34, -14, 4, 22, 40].map((dx, i) => (
         <Animated.View
           key={dx}
@@ -56,15 +67,53 @@ function Release() {
   );
 }
 
+/** 지난번에 본 뒤로 새 공감이 왔으면 몽글이가 폴짝 뛰며 알려 줘요 */
+function NewLikes({ n, onClose }: { n: number; onClose: () => void }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) return v.setValue(1);
+      Animated.sequence([
+        Animated.timing(v, { toValue: 1, duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }),
+        Animated.spring(v, { toValue: 0.6, friction: 3, useNativeDriver: Platform.OS !== 'web' }),
+      ]).start();
+    });
+    const t = setTimeout(onClose, 6000);
+    return () => clearTimeout(t);
+  }, [v, onClose]);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`새 공감 ${n}개가 왔어요. 닫기`} onPress={onClose} style={styles.newLikes}>
+      <Animated.View style={{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }}>
+        <Mongle mood="smile" size={44} />
+      </Animated.View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt weight="bold">새 공감 {n.toLocaleString('ko-KR')}개가 왔어요</Txt>
+        <Txt size={13} color={colors.muted}>
+          누군가 내 걱정에 마음을 보냈어요
+        </Txt>
+      </View>
+    </Pressable>
+  );
+}
+
 // 내가 털어놓은 걱정 (나만 볼 수 있어요)
 export default function Me() {
   const app = useApp();
   const { ready, refreshMine } = app;
-  useFocusEffect(useCallback(() => { if (ready) refreshMine().catch(() => {}); }, [ready, refreshMine]));
+  const [loaded, setLoaded] = useState(false); // 서버에서 내 글을 새로 받은 뒤에만 새 공감을 세요
+  useFocusEffect(useCallback(() => { if (ready) refreshMine().then(() => setLoaded(true), () => {}); }, [ready, refreshMine]));
   const [menu, setMenu] = useState<string | null>(null);
   const [burst, setBurst] = useState<{ id: string; n: number } | null>(null);
 
   const total = app.myPosts.reduce((s, p) => s + p.likes, 0);
+  const [fresh, setFresh] = useState(0);
+  useEffect(() => {
+    if (!loaded) return;
+    const seen = kv.get('seenLikes');
+    if (seen !== null && total > Number(seen)) setFresh(total - Number(seen));
+    kv.set('seenLikes', String(total));
+  }, [loaded, total]);
+  const closeFresh = useCallback(() => setFresh(0), []);
   const day = (iso: string) => {
     const d = new Date(iso);
     return d.toDateString() === new Date().toDateString() ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
@@ -86,7 +135,10 @@ export default function Me() {
     );
   };
   const resolve = (p: MyPost) => {
-    if (!p.resolved) setBurst({ id: p.id, n: (burst?.n ?? 0) + 1 });
+    if (!p.resolved) {
+      setBurst({ id: p.id, n: (burst?.n ?? 0) + 1 });
+      app.say('해결됐다니 다행이에요. "해결된 이야기"에 함께 실려요');
+    }
     app.toggleResolved(p.id).catch(() => Alert.alert('저장하지 못했어요. 다시 시도해 주세요.'));
   };
 
@@ -126,9 +178,10 @@ export default function Me() {
           <Txt size={13} color={colors.muted}>
             이 화면은 나만 볼 수 있어요.
           </Txt>
+          {fresh > 0 && <NewLikes n={fresh} onClose={closeFresh} />}
           {app.myPosts.length === 0 && (
             <View style={styles.empty}>
-              <Icon name="moon" size={28} color={colors.accent} />
+              <Mongle mood="sleepy" size={56} />
               <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center' }}>
                 아직 털어놓은 걱정이 없어요.{'\n'}마음에 걸리는 게 있다면 가볍게 적어 보세요.
               </Txt>
@@ -207,6 +260,7 @@ const styles = themed(() => ({
   menu: { flexDirection: 'row', borderRadius: 12, borderWidth: 1, borderColor: colors.cardBorder, overflow: 'hidden' },
   menuItem: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+  newLikes: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.accentSoft, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
   release: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   spark: { position: 'absolute', borderRadius: 999, backgroundColor: colors.accent },
 }));

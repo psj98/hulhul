@@ -9,7 +9,7 @@ import { MapShape } from '../../src/components/BubbleMap';
 import { applyReaction, PostCard } from '../../src/components/PostCard';
 import { countryName, Lang, placeCountry, TOPICS } from '../../src/data/mock';
 import { FEED_T, LOCALE } from '../../src/feedText';
-import { Offline } from '../../src/components/Mongle';
+import { Mongle, Offline } from '../../src/components/Mongle';
 import { useApp } from '../../src/state';
 import { colors, themed } from '../../src/theme';
 
@@ -143,7 +143,7 @@ export default function Country() {
           {status === 'fail' && <Offline text={t.fail} retryLabel={t.retry} onRetry={() => (setStatus('loading'), setTick((n) => n + 1))} />}
           {status === 'ok' && posts.length === 0 && (
             <View style={styles.empty}>
-              <Icon name="moon" size={28} color={colors.accent} />
+              <Mongle mood="sleepy" size={56} />
               <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center' }}>
                 {t.empty}
               </Txt>

@@ -28,6 +28,7 @@ export const FEED_T: Record<
     /** 해결된 이야기 모아 보기 */
     resolved: string;
     resolvedSub: string;
+    resolvedEmpty: string;
     seeTopic: (t: string) => string;
   }
 > = {
@@ -53,6 +54,7 @@ export const FEED_T: Record<
     topicSub: '세계 곳곳에서 같은 걱정을 털어놓았어요',
     resolved: '해결된 이야기',
     resolvedSub: '털어놓은 걱정이 해결됐다고 알려 준 글이에요',
+    resolvedEmpty: '아직 해결된 이야기가 없어요.\n내 걱정이 괜찮아지면 "내 걱정"에서 알려 주세요.',
     seeTopic: (t) => `세계의 '${t}' 걱정 모아 보기`,
   },
   en: {
@@ -77,6 +79,7 @@ export const FEED_T: Record<
     topicSub: 'People around the world shared the same worry',
     resolved: 'Worries that worked out',
     resolvedSub: 'People marked these worries as resolved',
+    resolvedEmpty: 'No resolved worries yet.\nWhen yours works out, mark it in "My worries".',
     seeTopic: (t) => `See ${t.toLowerCase()} worries worldwide`,
   },
   ja: {
@@ -101,6 +104,7 @@ export const FEED_T: Record<
     topicSub: '世界中で同じ心配が打ち明けられています',
     resolved: '解決したお話',
     resolvedSub: '打ち明けた心配が解決したと教えてくれた投稿です',
+    resolvedEmpty: 'まだ解決したお話はありません。\n心配が解決したら「わたしの心配」で教えてください。',
     seeTopic: (t) => `世界の「${t}」の心配を見る`,
   },
 };

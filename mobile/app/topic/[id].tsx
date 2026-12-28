@@ -7,7 +7,7 @@ import { applyReaction, PostCard } from '../../src/components/PostCard';
 import { Button, Chip, Icon, IconButton, Txt } from '../../src/components/ui';
 import { Topic, TOPICS } from '../../src/data/mock';
 import { FEED_T } from '../../src/feedText';
-import { Offline } from '../../src/components/Mongle';
+import { Mongle, Offline } from '../../src/components/Mongle';
 import { useApp } from '../../src/state';
 import { colors, themed } from '../../src/theme';
 
@@ -88,9 +88,12 @@ export default function TopicFeed() {
         )}
         {status === 'fail' && <Offline text={t.fail} retryLabel={t.retry} onRetry={() => (setStatus('loading'), setTick((n) => n + 1))} />}
         {status === 'ok' && posts.length === 0 && (
-          <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center', paddingVertical: 32 }}>
-            {t.empty}
-          </Txt>
+          <View style={{ alignItems: 'center', gap: 12, paddingVertical: 32 }}>
+            <Mongle mood="sleepy" size={56} />
+            <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center' }}>
+              {resolved ? t.resolvedEmpty : t.empty}
+            </Txt>
+          </View>
         )}
         {posts.map((p) => (
           <PostCard key={p.id} p={p} lang={lang} showCountry onReact={(k) => react(p, k)} />
