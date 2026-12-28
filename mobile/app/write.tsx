@@ -37,7 +37,9 @@ export default function Write() {
         router.back();
       } else router.replace('/posted');
     } catch (e) {
-      Alert.alert('올리지 못했어요', (e as Error).message);
+      // 웹에서는 Alert 가 안 떠서 브라우저 알림으로
+      if (Platform.OS === 'web') window.alert((e as Error).message);
+      else Alert.alert('올리지 못했어요', (e as Error).message);
     } finally {
       setSending(false);
     }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
@@ -102,7 +102,9 @@ export default function Crisis() {
               if (editing) app.say('고쳤어요');
               router.replace(editing ? '/me' : '/posted');
             } catch (e) {
-              Alert.alert('올리지 못했어요', (e as Error).message);
+              // 웹에서는 Alert 가 안 떠서 브라우저 알림으로
+      if (Platform.OS === 'web') window.alert((e as Error).message);
+      else Alert.alert('올리지 못했어요', (e as Error).message);
             } finally {
               setSending(false);
             }
