@@ -75,6 +75,8 @@ export const api = {
   countryPosts: (country: string) => rpc<FeedPost[]>('country_posts', { p_country: country }),
   myPosts: () => rpc<MyPost[]>('my_posts'),
   topicPosts: (topic: Topic) => rpc<FeedPost[]>('topic_posts', { p_topic: topic }),
+  /** 최근 24시간 같은 주제로 글을 쓴 다른 사람 수 */
+  topicToday: (topic: Topic) => rpc<number>('topic_today', { p_topic: topic }).then(Number),
   /** expireDays 가 null 이면 계속 남아요 */
   createPost: (country: string, topic: Topic, body: string, lang: Lang, expireDays: number | null) =>
     rpc<string>('create_post', { p_country: country, p_topic: topic, p_body: body, p_lang: lang, p_expire_days: expireDays }),

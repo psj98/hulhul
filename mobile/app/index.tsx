@@ -1,7 +1,7 @@
 import { Platform, StyleSheet, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
-import { UPDATED } from '../src/legal';
+import { AGREED_KEY, UPDATED } from '../src/legal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { Button, Icon, Txt } from '../src/components/ui';
@@ -15,7 +15,6 @@ const PROMISES = [
 ];
 
 // 동의한 약관 날짜를 저장해요. 약관이 바뀌면(UPDATED) 다시 보여 줘요.
-const AGREED_KEY = 'agreed';
 function agreedNow() {
   try {
     return (Platform.OS === 'web' ? localStorage.getItem(AGREED_KEY) : SecureStore.getItem(AGREED_KEY)) === UPDATED;

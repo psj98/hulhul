@@ -1,5 +1,7 @@
 // 이용약관·개인정보처리방침. 바꾸면 UPDATED 날짜도 바꿔요. 같은 글을 docs/ 에도 둬서 앱스토어 링크로 써요 (scripts/make-legal-docs.ts).
 export const UPDATED = '2026년 12월 28일';
+/** 동의한 약관 날짜를 저장하는 키 (데이터를 모두 지우면 같이 지워서 시작 안내가 다시 떠요) */
+export const AGREED_KEY = 'agreed';
 
 export type LegalDoc = { title: string; intro: string; sections: { h: string; p: string[] }[] };
 

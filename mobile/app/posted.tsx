@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Platform, StyleSheet, Switch, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
@@ -7,6 +7,7 @@ import { Mongle } from '../src/components/Mongle';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, TOPICS } from '../src/data/mock';
 import { isHeavy } from '../src/safety';
+import { api } from '../src/api';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
 
@@ -20,6 +21,11 @@ export default function Posted() {
   useEffect(() => {
     if (Platform.OS !== 'web') Haptics.impactAsync(heavy ? Haptics.ImpactFeedbackStyle.Soft : Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
   }, [heavy]);
+  // 오늘 같은 걱정을 한 사람 수 (못 받으면 문구를 안 보여요)
+  const [others, setOthers] = useState(0);
+  useEffect(() => {
+    if (mine) api.topicToday(mine.topic).then(setOthers, () => {});
+  }, [mine?.topic]);
   const topic = TOPICS.find((t) => t.id === mine?.topic)?.ko ?? '';
 
   return (
@@ -51,6 +57,7 @@ export default function Posted() {
           ) : (
             <>
               {name}에 <Txt weight="bold" size={14.5}>{topic}</Txt> 걱정을 하나 내려놓았어요.
+              {others > 0 && `\n오늘 ${others.toLocaleString('ko-KR')}명이 비슷한 걱정을 했어요`}
             </>
           )}
         </Txt>
