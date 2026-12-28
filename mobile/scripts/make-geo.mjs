@@ -105,7 +105,8 @@ const VIEWS = {
   // 아시아·유럽은 전용 지도(maps.ts)라서, 예전에 손으로 놓은 버블 위치로 맞춰 둔 변환을 그대로 써요
   asia: { kx: 3.309, ky: 3.311, tx: -1171.3, ty: -13.4 },
   europe: { kx: 5.876, ky: 7.248, tx: -1432.3, ty: -44.7 },
-  northAmerica: fitContinent('NA'),
+  // 북미는 가로로 넓어서 그대로 맞추면 남미까지 다 보여요. 알래스카 서쪽 끝·그린란드는 잘라 내고 미국·캐나다·멕시코에 맞춰요
+  northAmerica: { kx: 2.55, ky: 2.55, tx: -71.5, ty: 105.1 },
   southAmerica: fitContinent('SA'),
   africa: fitContinent('AF'),
   // 태평양 작은 섬나라는 날짜변경선 양쪽에 걸쳐 있어서 큰 나라만으로 범위를 정해요

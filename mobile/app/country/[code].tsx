@@ -4,12 +4,12 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Button, Chip, CodeBadge, Enter, Icon, IconButton, Txt } from '../../src/components/ui';
-import { api, FeedPost, Reaction } from '../../src/api';
+import { api, PAGE, FeedPost, Reaction } from '../../src/api';
 import { MapShape } from '../../src/components/BubbleMap';
 import { applyReaction, PostCard } from '../../src/components/PostCard';
 import { countryName, Lang, placeCountry, TOPICS } from '../../src/data/mock';
 import { FEED_T, LOCALE } from '../../src/feedText';
-import { Offline } from '../../src/components/Mongle';
+import { Mongle, Offline } from '../../src/components/Mongle';
 import { useApp } from '../../src/state';
 import { colors, themed } from '../../src/theme';
 
@@ -50,6 +50,8 @@ export default function Country() {
   const [all, setAll] = useState<FeedPost[]>([]);
   const [status, setStatus] = useState<'loading' | 'ok' | 'fail'>('loading');
   const [tick, setTick] = useState(0); // 다시 시도
+  const [more, setMore] = useState(false); // 30개가 꽉 차게 왔으면 더 있을 수 있어요
+  const [moreBusy, setMoreBusy] = useState(false);
   // 신고하고 돌아오거나 글을 올리고 왔을 때도 새로 받아요
   useFocusEffect(
     useCallback(() => {
@@ -57,13 +59,26 @@ export default function Country() {
       let live = true;
       api
         .countryPosts(code)
-        .then((ps) => live && (setAll(ps), setStatus('ok')))
+        .then((ps) => live && (setAll(ps), setMore(ps.length === PAGE), setStatus('ok')))
         .catch(() => live && setStatus('fail'));
       return () => {
         live = false;
       };
     }, [code, app.ready, tick]),
   );
+
+  const loadMore = () => {
+    const last = all[all.length - 1];
+    if (!last || moreBusy) return;
+    setMoreBusy(true);
+    api.countryPosts(code, last.created_at)
+      .then((ps) => {
+        setAll((old) => [...old, ...ps.filter((p) => !old.some((o) => o.id === p.id))]);
+        setMore(ps.length === PAGE);
+      })
+      .catch(() => Alert.alert(t.fail))
+      .finally(() => setMoreBusy(false));
+  };
 
   const react = (p: FeedPost, k: Reaction) => {
     setAll((ps) => ps.map((x) => (x.id === p.id ? applyReaction(x, k) : x))); // 먼저 화면에 반영하고, 실패하면 되돌려요
@@ -128,7 +143,7 @@ export default function Country() {
           {status === 'fail' && <Offline text={t.fail} retryLabel={t.retry} onRetry={() => (setStatus('loading'), setTick((n) => n + 1))} />}
           {status === 'ok' && posts.length === 0 && (
             <View style={styles.empty}>
-              <Icon name="moon" size={28} color={colors.accent} />
+              <Mongle mood="sleepy" size={56} />
               <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center' }}>
                 {t.empty}
               </Txt>
@@ -137,6 +152,7 @@ export default function Country() {
           {posts.map((p) => (
             <PostCard key={p.id} p={p} lang={lang} onReact={(k) => react(p, k)} />
           ))}
+          {status === 'ok' && more && <Button label={moreBusy ? t.loading : t.more} variant="outline" onPress={loadMore} style={{ height: 48 }} />}
         </View>
       </ScrollView>
 

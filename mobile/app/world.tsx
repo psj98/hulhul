@@ -128,6 +128,16 @@ export default function World() {
                   </Txt>
                 </Pressable>
               ))}
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push({ pathname: '/topic/[id]', params: { id: 'resolved' } })}
+                style={[styles.topic, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}
+              >
+                <Icon name="sun" size={13} color={colors.accent} />
+                <Txt weight="medium" size={13} color={colors.sheetText}>
+                  해결된 이야기
+                </Txt>
+              </Pressable>
             </View>
           </Sheet>
         </ScrollView>

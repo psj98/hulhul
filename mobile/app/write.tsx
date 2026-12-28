@@ -91,7 +91,9 @@ export default function Write() {
               style={styles.input}
               textAlignVertical="top"
             />
-            <Txt size={12} color={colors.muted} style={{ alignSelf: 'flex-end' }}>
+            {/* 450자를 넘으면 색을 바꿔 남은 글자 수를 알려 줘요 */}
+            <Txt size={12} weight={text.length >= MAX - 50 ? 'bold' : 'body'} color={text.length >= MAX - 50 ? colors.accent : colors.muted} style={{ alignSelf: 'flex-end' }}>
+              {text.length >= MAX - 50 ? `${MAX - text.length}자 남았어요 · ` : ''}
               {text.length} / {MAX}
             </Txt>
           </View>
@@ -108,6 +110,15 @@ export default function Write() {
                 <Chip key={tp.id} label={tp.ko} on={topic === tp.id} onPress={() => app.setDraft({ ...draft, topic: tp.id })} style={{ height: 40 }} />
               ))}
             </View>
+            {/* 힘든 표현이 보이면 '마음'으로 올리기를 살짝 권해요 (조용한 카드로 보이고 마음 걱정끼리 모여요) */}
+            {topic !== 'mind' && looksLikeCrisis(text) && (
+              <Txt size={13} color={colors.muted} style={{ lineHeight: 20 }}>
+                마음이 많이 무거운 이야기라면{' '}
+                <Txt size={13} weight="bold" color={colors.accent} accessibilityRole="button" onPress={() => app.setDraft({ ...draft, topic: 'mind' })}>
+                  '마음'으로 바꾸기
+                </Txt>
+              </Txt>
+            )}
           </View>
           {!editing && (
             <View style={{ gap: 10 }}>
