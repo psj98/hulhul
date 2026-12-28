@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { api } from '../src/api';
 import { BlobMap } from '../src/components/BlobMap';
 import { Mongle, Offline } from '../src/components/Mongle';
 import { TabBar } from '../src/components/TabBar';
@@ -32,7 +33,7 @@ export default function World() {
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <View style={styles.header}>
             <View style={styles.row}>
-              <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }} onLongPress={() => router.push('/admin')}>
+              <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }} onLongPress={() => api.isAdmin().then((ok) => ok && router.push('/admin'), () => {})}>
                 HULHUL
               </Txt>
               <IconButton label="설정" onPress={() => router.push('/settings')} style={{ marginRight: -10 }}>
