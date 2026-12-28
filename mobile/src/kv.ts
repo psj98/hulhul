@@ -10,6 +10,12 @@ export const kv = {
       return null;
     }
   },
+  remove(key: string) {
+    try {
+      if (Platform.OS === 'web') localStorage.removeItem(key);
+      else SecureStore.deleteItemAsync(key);
+    } catch {}
+  },
   set(key: string, value: string) {
     try {
       if (Platform.OS === 'web') localStorage.setItem(key, value);

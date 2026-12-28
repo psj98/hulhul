@@ -34,6 +34,7 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 
 // 서버가 막은 이유를 사람 말로
 const FRIENDLY: Record<string, string> = {
+  'duplicate post': '방금 올린 글과 같은 글이에요. 한 번만 올려도 충분히 전해져요.',
   'bad words': '다른 사람을 공격하거나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.',
   banned: '신고가 많아 이 기기에서는 글을 올릴 수 없어요. 문의는 설정 → 문의하기로 보내 주세요.',
   'too many posts, try again later': '잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)',

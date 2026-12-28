@@ -3,6 +3,7 @@ import { getLocales } from 'expo-localization';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPushToken } from './push';
 import { api, ensureSignedIn, MyPost } from './api';
+import { kv } from './kv';
 import { Lang, Topic } from './data/mock';
 import { currentPalette, setPalette as applyPalette } from './theme';
 
@@ -18,6 +19,7 @@ function detectCountry(): { country: string; lang: Lang } {
 /** editId 가 있으면 내 글 고치기, 없으면 새 글이에요. expireDays 가 null 이면 계속 남아요. */
 export type Draft = { text: string; topic: Topic; expireDays: number | null; editId?: string };
 const EMPTY: Draft = { text: '', topic: 'work', expireDays: null };
+const DRAFT_KEY = 'draft';
 
 type AppState = {
   country: string;
@@ -57,7 +59,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [draft, setDraft] = useState<Draft>(EMPTY);
+  // 쓰던 글은 기기에 남겨 둬서 앱이 꺼져도 다시 이어 쓸 수 있어요 (고치는 중인 글은 빼요)
+  const [draft, setDraftState] = useState<Draft>(() => {
+    try {
+      const saved = kv.get(DRAFT_KEY);
+      return saved ? { ...EMPTY, ...JSON.parse(saved), editId: undefined } : EMPTY;
+    } catch {
+      return EMPTY;
+    }
+  });
+  const setDraft = useCallback((d: Draft) => {
+    setDraftState(d);
+    if (!d.editId) kv.set(DRAFT_KEY, JSON.stringify({ text: d.text, topic: d.topic, expireDays: d.expireDays }));
+  }, []);
   const [myPosts, setMyPosts] = useState<MyPost[]>([]);
   const [notify, setNotifyState] = useState(false);
   const [lock, setLockState] = useState(false);

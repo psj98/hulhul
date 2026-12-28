@@ -3,6 +3,7 @@ import { Alert, DevSettings, Platform, Pressable, ScrollView, Switch, View } fro
 import * as Updates from 'expo-updates';
 import * as SecureStore from 'expo-secure-store';
 import { AGREED_KEY } from '../src/legal';
+import { kv } from '../src/kv';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -53,7 +54,8 @@ export default function Settings() {
       } catch (e) {
         return Alert.alert('지우지 못했어요', (e as Error).message);
       }
-      // 새 익명 계정으로 처음부터 다시 시작해요 (시작 안내와 약관 동의부터)
+      // 새 익명 계정으로 처음부터 다시 시작해요 (시작 안내와 약관 동의부터). 쓰던 글·본 공감 수도 지워요
+      ['draft', 'seenLikes'].forEach(kv.remove);
       if (Platform.OS === 'web') {
         localStorage.removeItem(AGREED_KEY);
         return window.location.replace('/');
