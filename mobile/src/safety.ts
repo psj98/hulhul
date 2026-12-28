@@ -23,3 +23,6 @@ export function looksLikeCrisis(text: string): boolean {
   const t = squash(text);
   return CRISIS_WORDS.some((w) => t.includes(w));
 }
+
+/** 무거운 걱정: '마음' 주제이거나 위기 표현이 있으면. 이런 글은 조용한 모습으로 보여요 (몽글이 눈 감기, 공감 "곁에 있어요" 하나). */
+export const isHeavy = (p: { topic: string; body: string }) => p.topic === 'mind' || looksLikeCrisis(p.body);

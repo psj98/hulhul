@@ -1,11 +1,14 @@
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { FeedPost, minutesAgo, Reaction, REACTIONS } from '../api';
 export { applyReaction } from '../reaction';
 import { CodeBadge, Icon, IconButton, Txt } from './ui';
 import { Lang, TOPICS } from '../data/mock';
 import { FEED_T, LOCALE } from '../feedText';
+import { isHeavy } from '../safety';
 import { colors, themed } from '../theme';
+import { Mongle } from './Mongle';
 
 // shortcut: 앱 안 번역이 아니라 Google 번역 페이지를 열어요 (글이 Google로 가요). 번역 API 키를 받으면 서버 함수로 바꿔요.
 const translateUrl = (text: string, to: string) =>
@@ -16,8 +19,12 @@ const ICON: Record<Reaction, 'heart' | 'sun' | 'hug'> = { metoo: 'heart', cheer:
 export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang: Lang; onReact: (k: Reaction) => void; showCountry?: boolean }) {
   const t = FEED_T[lang];
   const topic = TOPICS.find((x) => x.id === p.topic)!;
+  const heavy = isHeavy(p);
+  // 무거운 글은 공감을 "곁에 있어요" 하나로만 (hug 로 저장). 나머지 공감 수도 합쳐서 보여 줘요.
+  const kinds: Reaction[] = heavy ? ['hug'] : REACTIONS;
+  const total = REACTIONS.reduce((a, k) => a + (p.reactions[k] ?? 0), 0);
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, heavy && styles.heavy]}>
       <View style={styles.top}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {showCountry && p.country && <CodeBadge code={p.country} />}
@@ -56,21 +63,25 @@ export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang:
         </Txt>
       )}
       <View style={styles.reacts}>
-        {REACTIONS.map((k) => {
-          const on = p.my_reaction === k;
-          const n = p.reactions[k] ?? 0;
+        {kinds.map((k) => {
+          const on = heavy ? !!p.my_reaction : p.my_reaction === k;
+          const n = heavy ? total : p.reactions[k] ?? 0;
+          const label = heavy ? t.stay : t.react[k];
           return (
             <Pressable
               key={k}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={`${t.react[k]} ${n}`}
-              onPress={() => onReact(k)}
+              accessibilityLabel={`${label} ${n}`}
+              onPress={() => {
+                if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                onReact(heavy && p.my_reaction ? p.my_reaction : k);
+              }}
               style={({ pressed }) => [styles.react, on && styles.reactOn, pressed && { opacity: 0.8 }]}
             >
-              <Icon name={ICON[k]} size={15} color={on ? colors.bg : colors.textSoft} />
+              {heavy ? <Mongle mood="calm" size={22} /> : <Icon name={ICON[k]} size={15} color={on ? colors.bg : colors.textSoft} />}
               <Txt weight="medium" size={12} color={on ? colors.bg : colors.textSoft}>
-                {t.react[k]}
+                {label}
                 {n > 0 ? ` ${n.toLocaleString(LOCALE[lang])}` : ''}
               </Txt>
             </Pressable>
@@ -88,4 +99,5 @@ const styles = themed(() => ({
   reacts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   react: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: colors.border },
   reactOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  heavy: { backgroundColor: colors.sheetQuote, borderColor: colors.sheetQuote },
 }));

@@ -9,7 +9,7 @@ import { api } from '../src/api';
 import { useApp } from '../src/state';
 import { colors, DEFAULT_PALETTE, PALETTES, themed } from '../src/theme';
 
-const ORDER = ['moon', 'night', 'candle', 'sea', 'plum'] as const;
+const ORDER = ['mong', 'moon', 'night', 'candle', 'sea', 'plum'] as const;
 
 /** 그 색의 바탕·카드·강조·시트 색을 작게 보여 줘요 */
 function Swatches({ id }: { id: string }) {

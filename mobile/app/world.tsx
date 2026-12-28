@@ -2,10 +2,10 @@ import { useCallback } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CONTINENT_LONLAT, Globe } from '../src/components/Globe';
+import { BlobMap } from '../src/components/BlobMap';
 import { TabBar } from '../src/components/TabBar';
 import { Icon, IconButton, Sheet, Txt } from '../src/components/ui';
-import { CONTINENT_OF, CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
+import { CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
 
@@ -73,19 +73,18 @@ export default function World() {
             )}
           </View>
 
-          <View style={{ marginTop: 20, alignSelf: 'center', zIndex: 10 }}>
-            <Globe
-              size={Math.min(w - 24, 380)}
-              start={CONTINENT_LONLAT[CONTINENT_OF[app.country]] ?? [127, 30]}
+          <View style={{ marginTop: 16, alignSelf: 'center', zIndex: 10 }}>
+            <BlobMap
+              width={Math.min(w - 32, 380)}
               bubbles={withCounts(CONTINENTS, sumByContinent(app.counts))}
-              onArrive={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
+              onOpen={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
             />
           </View>
 
           <View style={styles.hint}>
             <Icon name="search" size={14} color={colors.label} />
             <Txt size={12} color={colors.label}>
-              돌려 보고, 대륙을 누르면 찾아가요
+              대륙을 누르면 들어가 볼 수 있어요
             </Txt>
           </View>
 

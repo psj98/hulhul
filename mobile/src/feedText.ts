@@ -19,6 +19,8 @@ export const FEED_T: Record<
     translate: string;
     back: string;
     react: Record<Reaction, string>;
+    /** 무거운 글의 하나뿐인 공감 (hug 로 저장돼요) */
+    stay: string;
     topicTitle: (t: string) => string;
     topicSub: string;
     seeTopic: (t: string) => string;
@@ -39,6 +41,7 @@ export const FEED_T: Record<
     translate: '번역 보기',
     back: '뒤로',
     react: { metoo: '나도 그래요', cheer: '힘내요', hug: '토닥토닥' },
+    stay: '곁에 있어요',
     topicTitle: (t) => `'${t}' 걱정`,
     topicSub: '세계 곳곳에서 같은 걱정을 털어놓았어요',
     seeTopic: (t) => `세계의 '${t}' 걱정 모아 보기`,
@@ -58,6 +61,7 @@ export const FEED_T: Record<
     translate: 'See translation',
     back: 'Back',
     react: { metoo: 'Me too', cheer: 'Cheering', hug: 'Hugs' },
+    stay: "I'm here",
     topicTitle: (t) => `Worries about ${t.toLowerCase()}`,
     topicSub: 'People around the world shared the same worry',
     seeTopic: (t) => `See ${t.toLowerCase()} worries worldwide`,
@@ -77,6 +81,7 @@ export const FEED_T: Record<
     translate: '翻訳を見る',
     back: '戻る',
     react: { metoo: 'わかる', cheer: 'がんばって', hug: 'ぎゅっ' },
+    stay: 'そばにいるよ',
     topicTitle: (t) => `「${t}」の心配`,
     topicSub: '世界中で同じ心配が打ち明けられています',
     seeTopic: (t) => `世界の「${t}」の心配を見る`,
