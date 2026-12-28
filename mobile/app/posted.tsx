@@ -1,4 +1,6 @@
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { useEffect } from 'react';
+import { Alert, Platform, StyleSheet, Switch, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mongle } from '../src/components/Mongle';
@@ -14,6 +16,10 @@ export default function Posted() {
   const mine = app.myPosts[0];
   const name = countryName(app.country);
   const heavy = !!mine && isHeavy(mine);
+  // 올리고 나면 톡 한 번 (무거운 글은 더 살살). 폰의 진동 설정을 따라요.
+  useEffect(() => {
+    if (Platform.OS !== 'web') Haptics.impactAsync(heavy ? Haptics.ImpactFeedbackStyle.Soft : Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  }, [heavy]);
   const topic = TOPICS.find((t) => t.id === mine?.topic)?.ko ?? '';
 
   return (

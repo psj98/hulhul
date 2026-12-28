@@ -1,4 +1,5 @@
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { FeedPost, minutesAgo, Reaction, REACTIONS } from '../api';
 export { applyReaction } from '../reaction';
@@ -72,7 +73,10 @@ export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang:
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
               accessibilityLabel={`${label} ${n}`}
-              onPress={() => onReact(heavy && p.my_reaction ? p.my_reaction : k)}
+              onPress={() => {
+                if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                onReact(heavy && p.my_reaction ? p.my_reaction : k);
+              }}
               style={({ pressed }) => [styles.react, on && styles.reactOn, pressed && { opacity: 0.8 }]}
             >
               {heavy ? <Mongle mood="calm" size={22} /> : <Icon name={ICON[k]} size={15} color={on ? colors.bg : colors.textSoft} />}
