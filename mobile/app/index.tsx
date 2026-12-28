@@ -1,5 +1,7 @@
-import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Redirect, router } from 'expo-router';
+import * as SecureStore from 'expo-secure-store';
+import { UPDATED } from '../src/legal';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 import { Button, Icon, Txt } from '../src/components/ui';
@@ -12,9 +14,27 @@ const PROMISES = [
   { icon: 'phone' as const, title: '많이 힘들 땐 도움 연결', desc: '우리 나라 상담 번호를 바로 알려 드려요' },
 ];
 
-// 처음 시작 화면
+// 동의한 약관 날짜를 저장해요. 약관이 바뀌면(UPDATED) 다시 보여 줘요.
+const AGREED_KEY = 'agreed';
+function agreedNow() {
+  try {
+    return (Platform.OS === 'web' ? localStorage.getItem(AGREED_KEY) : SecureStore.getItem(AGREED_KEY)) === UPDATED;
+  } catch {
+    return false;
+  }
+}
+function agree() {
+  try {
+    if (Platform.OS === 'web') localStorage.setItem(AGREED_KEY, UPDATED);
+    else SecureStore.setItem(AGREED_KEY, UPDATED);
+  } catch {}
+  router.replace('/world');
+}
+
+// 처음 시작 화면 (한 번 동의하면 바로 지도로)
 export default function Onboarding() {
   useApp(); // 색을 바꾸면 다시 그려져요
+  if (agreedNow()) return <Redirect href="/world" />;
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.top}>
@@ -77,7 +97,7 @@ export default function Onboarding() {
         </Txt>
         에 동의하게 돼요.{'\n'}욕설·괴롭힘 글은 걸러지고, 어기면 글을 못 올리게 돼요.
       </Txt>
-      <Button label="동의하고 시작하기" onPress={() => router.replace('/world')} style={{ height: 56, marginBottom: 8 }} />
+      <Button label="동의하고 시작하기" onPress={agree} style={{ height: 56, marginBottom: 8 }} />
     </SafeAreaView>
   );
 }
