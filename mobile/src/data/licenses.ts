@@ -11,6 +11,11 @@ export const LICENSES: { name: string; version: string; license: string }[] = [
     "license": "MIT AND OFL-1.1"
   },
   {
+    "name": "@expo-google-fonts/m-plus-rounded-1c",
+    "version": "0.4.4",
+    "license": "MIT AND OFL-1.1"
+  },
+  {
     "name": "@expo/metro-runtime",
     "version": "58.0.19",
     "license": "MIT"

@@ -13,7 +13,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `mobile/` | 휴대폰 앱 (React Native + Expo) |
-| `mockups/` | 디자인 예시 화면 사진 |
+| `mockups/` | 색 비교 사진, Expo Go QR |
 | `supabase/migrations/` | 서버 DB 구조 (Supabase 프로젝트 `hulhul`, 서울 리전) |
 
 ## 휴대폰에서 테스트하기 (Expo Go)
