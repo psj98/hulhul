@@ -11,6 +11,7 @@ import { Icon, IconButton, Txt } from '../src/components/ui';
 import { api } from '../src/api';
 import { useApp } from '../src/state';
 import { colors, DEFAULT_PALETTE, PALETTES, themed } from '../src/theme';
+import { tr } from '../src/i18n';
 
 const ORDER = ['mong', 'moon', 'night', 'candle', 'sea', 'plum'] as const;
 
@@ -42,17 +43,17 @@ export default function Settings() {
     const go = () =>
       api.clearBlocks().then(() => {
         setBlocked(0);
-        app.say('차단을 모두 풀었어요');
-      }, (e: Error) => Alert.alert('풀지 못했어요', e.message));
-    if (Platform.OS === 'web') return window.confirm(`차단한 ${blocked}명을 모두 풀까요?`) && go();
-    Alert.alert('차단을 모두 풀까요?', `${blocked}명의 글이 다시 보여요.`, [{ text: '취소', style: 'cancel' }, { text: '풀기', onPress: go }]);
+        app.say(tr('차단을 모두 풀었어요', 'Unblocked everyone', 'すべてのブロックを解除しました'));
+      }, (e: Error) => Alert.alert(tr('풀지 못했어요', "Couldn't unblock", '解除できませんでした'), e.message));
+    if (Platform.OS === 'web') return window.confirm(tr(`차단한 ${blocked}명을 모두 풀까요?`, `Unblock all ${blocked} people?`, `ブロックした${blocked}人をすべて解除しますか？`)) && go();
+    Alert.alert(tr('차단을 모두 풀까요?', 'Unblock everyone?', 'すべてのブロックを解除しますか？'), tr(`${blocked}명의 글이 다시 보여요.`, `Posts from ${blocked} people will show again.`, `${blocked}人の投稿が再び表示されます。`), [{ text: tr('취소', 'Cancel', 'キャンセル'), style: 'cancel' }, { text: tr('풀기', 'Unblock', '解除'), onPress: go }]);
   };
   const wipe = () => {
     const go = async () => {
       try {
         await api.deleteMyData();
       } catch (e) {
-        return Alert.alert('지우지 못했어요', (e as Error).message);
+        return Alert.alert(tr('지우지 못했어요', "Couldn't delete", '削除できませんでした'), (e as Error).message);
       }
       // 새 익명 계정으로 처음부터 다시 시작해요 (시작 안내와 약관 동의부터). 쓰던 글·본 공감 수도 지워요
       ['draft', 'seenLikes'].forEach(kv.remove);
@@ -63,9 +64,9 @@ export default function Settings() {
       await SecureStore.deleteItemAsync(AGREED_KEY).catch(() => {});
       await Updates.reloadAsync().catch(() => DevSettings.reload());
     };
-    const msg = '내 글, 공감, 신고, 차단, 알림, 문의와 익명 계정이 모두 지워져요. 되돌릴 수 없어요.';
+    const msg = tr('내 글, 공감, 신고, 차단, 알림, 문의와 익명 계정이 모두 지워져요. 되돌릴 수 없어요.', "Your posts, reactions, reports, blocks, notifications, messages and anonymous account will all be deleted. This can't be undone.", '投稿、リアクション、通報、ブロック、通知、お問い合わせと匿名アカウントがすべて削除されます。元に戻せません。');
     if (Platform.OS === 'web') return window.confirm(msg) && go();
-    Alert.alert('내 데이터를 모두 지울까요?', msg, [{ text: '취소', style: 'cancel' }, { text: '모두 지우기', style: 'destructive', onPress: go }]);
+    Alert.alert(tr('내 데이터를 모두 지울까요?', 'Delete all your data?', 'データをすべて削除しますか？'), msg, [{ text: tr('취소', 'Cancel', 'キャンセル'), style: 'cancel' }, { text: tr('모두 지우기', 'Delete all', 'すべて削除'), style: 'destructive', onPress: go }]);
   };
   useEffect(() => {
     if (Platform.OS === 'web') return;
@@ -74,32 +75,32 @@ export default function Settings() {
 
   const toggleLock = async (v: boolean) => {
     if (v) {
-      const r = await LocalAuthentication.authenticateAsync({ promptMessage: '앱 잠금을 켜요' });
+      const r = await LocalAuthentication.authenticateAsync({ promptMessage: tr('앱 잠금을 켜요', 'Turn on app lock', 'アプリのロックをオンにします') });
       if (!r.success) return;
     }
     app.setLock(v);
-    app.say(v ? '앱 잠금을 켰어요' : '앱 잠금을 껐어요');
+    app.say(v ? tr('앱 잠금을 켰어요', 'App lock on', 'アプリのロックをオンにしました') : tr('앱 잠금을 껐어요', 'App lock off', 'アプリのロックをオフにしました'));
   };
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 12 }}>
         <View style={styles.top}>
-          <IconButton label="뒤로" onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={{ marginLeft: -12 }}>
+          <IconButton label={tr('뒤로', 'Back', '戻る')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={{ marginLeft: -12 }}>
             <Icon name="back" />
           </IconButton>
           <Txt weight="title" size={22} accessibilityRole="header">
-            설정
+            {tr('설정', 'Settings', '設定')}
           </Txt>
         </View>
 
         <Txt weight="bold" size={13} color={colors.muted}>
-          화면 색
+          {tr('화면 색', 'Colors', '画面の色')}
         </Txt>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
-          accessibilityLabel={`화면 색: ${PALETTES[app.palette].name}. 바꾸려면 누르세요`}
+          accessibilityLabel={tr(`화면 색: ${PALETTES[app.palette].name}. 바꾸려면 누르세요`, `Colors: ${PALETTES[app.palette].name}. Tap to change`, `画面の色：${PALETTES[app.palette].name}。タップで変更`)}
           onPress={() => setOpen(!open)}
           style={[styles.select, open && { borderColor: colors.accent }]}
         >
@@ -120,7 +121,7 @@ export default function Settings() {
                   key={id}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on }}
-                  accessibilityLabel={`${PALETTES[id].name}${id === DEFAULT_PALETTE ? ', 기본' : ''}`}
+                  accessibilityLabel={`${PALETTES[id].name}${id === DEFAULT_PALETTE ? tr(', 기본', ', default', '、標準') : ''}`}
                   onPress={() => pick(id)}
                   style={({ pressed }) => [styles.option, i > 0 && { borderTopWidth: 1, borderTopColor: colors.cardBorder }, pressed && { opacity: 0.7 }]}
                 >
@@ -128,7 +129,7 @@ export default function Settings() {
                   <Txt weight={on ? 'bold' : 'medium'} style={{ flex: 1 }}>
                     {PALETTES[id].name}
                     <Txt size={12} color={colors.muted}>
-                      {id === DEFAULT_PALETTE ? '  기본' : ''}
+                      {id === DEFAULT_PALETTE ? tr('  기본', '  default', '  標準') : ''}
                     </Txt>
                   </Txt>
                   {on && <Txt weight="bold" color={colors.accent}>✓</Txt>}
@@ -139,20 +140,20 @@ export default function Settings() {
         )}
 
         <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
-          알림·잠금
+          {tr('알림·잠금', 'Notifications & lock', '通知・ロック')}
         </Txt>
         <View style={styles.card}>
           <View style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt weight="medium">공감 알림</Txt>
+              <Txt weight="medium">{tr('공감 알림', 'Reaction notifications', 'リアクション通知')}</Txt>
               <Txt size={13} color={colors.muted}>
-                하루에 한 번만 모아서 알려 드려요
+                {tr('하루에 한 번만 모아서 알려 드려요', 'Just once a day, all together', '1日1回まとめてお知らせします')}
               </Txt>
             </View>
             <Switch
-              accessibilityLabel="공감 알림"
+              accessibilityLabel={tr('공감 알림', 'Reaction notifications', 'リアクション通知')}
               value={app.notify}
-              onValueChange={(v) => app.setNotify(v).catch((e: Error) => Alert.alert('알림을 바꾸지 못했어요', e.message))}
+              onValueChange={(v) => app.setNotify(v).catch((e: Error) => Alert.alert(tr('알림을 바꾸지 못했어요', "Couldn't change notifications", '通知を変更できませんでした'), e.message))}
               trackColor={{ true: colors.accent, false: colors.border }}
               thumbColor={app.notify ? colors.bg : colors.text}
             />
@@ -160,13 +161,13 @@ export default function Settings() {
           {canLock && (
             <View style={styles.setting}>
               <View style={{ flex: 1, gap: 2 }}>
-                <Txt weight="medium">앱 잠금</Txt>
+                <Txt weight="medium">{tr('앱 잠금', 'App lock', 'アプリのロック')}</Txt>
                 <Txt size={13} color={colors.muted}>
-                  열 때마다 Face ID·지문·기기 암호를 물어요
+                  {tr('열 때마다 Face ID·지문·기기 암호를 물어요', 'Asks for Face ID, fingerprint or passcode each time you open it', '開くたびにFace ID・指紋・パスコードを確認します')}
                 </Txt>
               </View>
               <Switch
-                accessibilityLabel="앱 잠금"
+                accessibilityLabel={tr('앱 잠금', 'App lock', 'アプリのロック')}
                 value={app.lock}
                 onValueChange={toggleLock}
                 trackColor={{ true: colors.accent, false: colors.border }}
@@ -177,29 +178,29 @@ export default function Settings() {
         </View>
 
         <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
-          차단·문의
+          {tr('차단·문의', 'Blocks & contact', 'ブロック・お問い合わせ')}
         </Txt>
         <View style={styles.card}>
           <View style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt weight="medium">차단한 사람</Txt>
+              <Txt weight="medium">{tr('차단한 사람', 'Blocked people', 'ブロックした人')}</Txt>
               <Txt size={13} color={colors.muted}>
-                {blocked ? `${blocked}명 · 이 사람들 글은 안 보여요` : '없어요. 글의 ⋯ 신고 창에서 차단할 수 있어요'}
+                {blocked ? tr(`${blocked}명 · 이 사람들 글은 안 보여요`, `${blocked} · their posts are hidden from you`, `${blocked}人・この人たちの投稿は表示されません`) : tr('없어요. 글의 ⋯ 신고 창에서 차단할 수 있어요', 'None. You can block from a post’s ⋯ report menu', 'いません。投稿の⋯通報画面からブロックできます')}
               </Txt>
             </View>
             {blocked > 0 && (
               <Pressable accessibilityRole="button" onPress={unblock} hitSlop={10}>
                 <Txt weight="bold" color={colors.accent}>
-                  모두 풀기
+                  {tr('모두 풀기', 'Unblock all', 'すべて解除')}
                 </Txt>
               </Pressable>
             )}
           </View>
           <Pressable accessibilityRole="button" onPress={() => router.push('/contact')} style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt weight="medium">문의하기</Txt>
+              <Txt weight="medium">{tr('문의하기', 'Contact', 'お問い合わせ')}</Txt>
               <Txt size={13} color={colors.muted}>
-                불편한 점, 정지 해제 요청 등을 운영자에게 보내요
+                {tr('불편한 점, 정지 해제 요청 등을 운영자에게 보내요', 'Send problems, suspension appeals and more to the operator', 'ご不便な点や停止解除の依頼などを運営者に送ります')}
               </Txt>
             </View>
             <View style={{ transform: [{ rotate: '180deg' }] }}>
@@ -209,12 +210,12 @@ export default function Settings() {
         </View>
 
         <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
-          약관·개인정보
+          {tr('약관·개인정보', 'Terms & privacy', '規約・プライバシー')}
         </Txt>
         <View style={styles.card}>
           <Pressable accessibilityRole="button" onPress={() => router.push('/legal/terms')} style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt weight="medium">이용약관</Txt>
+              <Txt weight="medium">{tr('이용약관', 'Terms of Use', '利用規約')}</Txt>
             </View>
             <View style={{ transform: [{ rotate: '180deg' }] }}>
               <Icon name="back" size={18} color={colors.muted} />
@@ -222,7 +223,7 @@ export default function Settings() {
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => router.push('/legal/privacy')} style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt weight="medium">개인정보처리방침</Txt>
+              <Txt weight="medium">{tr('개인정보처리방침', 'Privacy Policy', 'プライバシーポリシー')}</Txt>
             </View>
             <View style={{ transform: [{ rotate: '180deg' }] }}>
               <Icon name="back" size={18} color={colors.muted} />
@@ -230,7 +231,7 @@ export default function Settings() {
           </Pressable>
           <Pressable accessibilityRole="button" onPress={() => router.push('/about')} style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt weight="medium">앱 정보</Txt>
+              <Txt weight="medium">{tr('앱 정보', 'About', 'アプリ情報')}</Txt>
             </View>
             <View style={{ transform: [{ rotate: '180deg' }] }}>
               <Icon name="back" size={18} color={colors.muted} />
@@ -238,9 +239,9 @@ export default function Settings() {
           </Pressable>
           <Pressable accessibilityRole="button" onPress={wipe} style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt weight="medium" color={colors.accent}>내 데이터 모두 지우기</Txt>
+              <Txt weight="medium" color={colors.accent}>{tr('내 데이터 모두 지우기', 'Delete all my data', 'データをすべて削除')}</Txt>
               <Txt size={13} color={colors.muted}>
-                익명 계정과 내 글·공감·기록을 서버에서 지워요
+                {tr('익명 계정과 내 글·공감·기록을 서버에서 지워요', 'Deletes your anonymous account, posts, reactions and records from the server', '匿名アカウントと投稿・リアクション・記録をサーバーから削除します')}
               </Txt>
             </View>
             <View style={{ transform: [{ rotate: '180deg' }] }}>

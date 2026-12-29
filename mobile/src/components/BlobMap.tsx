@@ -5,6 +5,7 @@ import { colors } from '../theme';
 import { useDive } from './Dive';
 import { Mongle } from './Mongle';
 import { Txt } from './ui';
+import { tr } from '../i18n';
 
 // 세계를 대륙 덩어리로 보여 줘요 (지도 모양 대신 대략적인 자리). 좌표는 340×300 기준.
 const SPOT: Record<string, { x: number; y: number; turn: number; color: number }> = {
@@ -35,7 +36,7 @@ export function BlobMap({ width, bubbles, onOpen }: { width: number; bubbles: Bu
           <Pressable
             key={b.id}
             accessibilityRole="button"
-            accessibilityLabel={`${b.name} 걱정 ${b.count.toLocaleString('ko-KR')}개`}
+            accessibilityLabel={tr(`${b.name} 걱정 ${b.count}개`, `${b.name}, ${b.count} worries`, `${b.name} 心配${b.count}件`)}
             onPress={() => dive(s.x * k, s.y * k, () => onOpen(b))}
             style={({ pressed }) => ({ position: 'absolute', left: s.x * k - r, top: s.y * k - r * 0.9, width: r * 2, height: r * 1.8, alignItems: 'center', justifyContent: 'center', opacity: empty ? 0.55 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] })}
           >

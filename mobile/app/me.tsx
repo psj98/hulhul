@@ -11,13 +11,14 @@ import { useApp } from '../src/state';
 import { Mongle } from '../src/components/Mongle';
 import { kv } from '../src/kv';
 import { colors, themed } from '../src/theme';
+import { LANG, tr } from '../src/i18n';
 
 /** 웹에서는 Alert 버튼이 안 떠서 브라우저 확인 창을 써요 */
 function confirm(title: string, msg: string, ok: string): Promise<boolean> {
   if (Platform.OS === 'web') return Promise.resolve(window.confirm(`${title}\n${msg}`));
   return new Promise((res) =>
     Alert.alert(title, msg, [
-      { text: '취소', style: 'cancel', onPress: () => res(false) },
+      { text: tr('취소', 'Cancel', 'キャンセル'), style: 'cancel', onPress: () => res(false) },
       { text: ok, style: 'destructive', onPress: () => res(true) },
     ]),
   );
@@ -82,14 +83,14 @@ function NewLikes({ n, onClose }: { n: number; onClose: () => void }) {
     return () => clearTimeout(t);
   }, [v, onClose]);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`새 공감 ${n}개가 왔어요. 닫기`} onPress={onClose} style={styles.newLikes}>
+    <Pressable accessibilityRole="button" accessibilityLabel={tr(`새 공감 ${n}개가 왔어요. 닫기`, `${n} new reactions. Close`, `新しいリアクションが${n}件届きました。閉じる`)} onPress={onClose} style={styles.newLikes}>
       <Animated.View style={{ transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }}>
         <Mongle mood="smile" size={44} />
       </Animated.View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt weight="bold">새 공감 {n.toLocaleString('ko-KR')}개가 왔어요</Txt>
+        <Txt weight="bold">{tr(`새 공감 ${n}개가 왔어요`, `${n} new ${n === 1 ? 'reaction' : 'reactions'}`, `新しいリアクションが${n}件届きました`)}</Txt>
         <Txt size={13} color={colors.muted}>
-          누군가 내 걱정에 마음을 보냈어요
+          {tr('누군가 내 걱정에 마음을 보냈어요', 'Someone sent warmth to your worry', '誰かがあなたの心配に気持ちを送りました')}
         </Txt>
       </View>
     </Pressable>
@@ -117,10 +118,10 @@ export default function Me() {
   const closeFresh = useCallback(() => setFresh(0), []);
   const day = (iso: string) => {
     const d = new Date(iso);
-    return d.toDateString() === new Date().toDateString() ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`;
+    return d.toDateString() === new Date().toDateString() ? tr('오늘', 'Today', '今日') : d.toLocaleDateString(tr('ko-KR', 'en-US', 'ja-JP'), { month: 'short', day: 'numeric' });
   };
   const daysLeft = (iso: string) => Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
-  const react = FEED_T.ko.react;
+  const react = FEED_T[LANG].react;
 
   const edit = (p: MyPost) => {
     setMenu(null);
@@ -129,18 +130,18 @@ export default function Me() {
   };
   const remove = async (p: MyPost) => {
     setMenu(null);
-    if (!(await confirm('이 걱정을 지울까요?', '지우면 되돌릴 수 없어요. 받은 공감도 함께 지워져요.', '지우기'))) return;
+    if (!(await confirm(tr('이 걱정을 지울까요?', 'Delete this worry?', 'この心配を削除しますか？'), tr('지우면 되돌릴 수 없어요. 받은 공감도 함께 지워져요.', "This can't be undone. Its reactions are deleted too.", '元に戻せません。届いたリアクションも一緒に削除されます。'), tr('지우기', 'Delete', '削除')))) return;
     app.deletePost(p.id).then(
-      () => app.say('지웠어요'),
-      () => Alert.alert('지우지 못했어요. 다시 시도해 주세요.'),
+      () => app.say(tr('지웠어요', 'Deleted', '削除しました')),
+      () => Alert.alert(tr('지우지 못했어요. 다시 시도해 주세요.', "Couldn't delete. Please try again.", '削除できませんでした。もう一度お試しください。')),
     );
   };
   const resolve = (p: MyPost) => {
     if (!p.resolved) {
       setBurst({ id: p.id, n: (burst?.n ?? 0) + 1 });
-      app.say('해결됐다니 다행이에요. "해결된 이야기"에 함께 실려요');
+      app.say(tr('해결됐다니 다행이에요. "해결된 이야기"에 함께 실려요', 'So glad it worked out. It now appears in "Resolved stories"', '解決してよかったです。「解決したお話」に載ります'));
     }
-    app.toggleResolved(p.id).catch(() => Alert.alert('저장하지 못했어요. 다시 시도해 주세요.'));
+    app.toggleResolved(p.id).catch(() => Alert.alert(tr('저장하지 못했어요. 다시 시도해 주세요.', "Couldn't save. Please try again.", '保存できませんでした。もう一度お試しください。')));
   };
 
   return (
@@ -149,46 +150,46 @@ export default function Me() {
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120, gap: 12 }}>
           <View style={{ height: 52, justifyContent: 'center' }}>
             <Txt weight="title" size={24} accessibilityRole="header">
-              내가 털어놓은 걱정
+              {tr('내가 털어놓은 걱정', 'My worries', '自分の心配')}
             </Txt>
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={styles.stat}>
               <Txt size={12} color={colors.muted}>
-                털어놓은 걱정
+                {tr('털어놓은 걱정', 'Shared', '打ち明けた心配')}
               </Txt>
               <Txt weight="bold" size={24}>
                 {app.myPosts.length}
                 <Txt size={14} color={colors.muted}>
-                  개
+                  {tr('개', '', '件')}
                 </Txt>
               </Txt>
             </View>
             <View style={styles.stat}>
               <Txt size={12} color={colors.muted}>
-                받은 공감
+                {tr('받은 공감', 'Reactions', '届いた共感')}
               </Txt>
               <Txt weight="bold" size={24} color={colors.accent}>
                 {total}
                 <Txt size={14} color={colors.muted}>
-                  번
+                  {tr('번', '', '回')}
                 </Txt>
               </Txt>
             </View>
           </View>
           <Txt size={13} color={colors.muted}>
-            이 화면은 나만 볼 수 있어요.
+            {tr('이 화면은 나만 볼 수 있어요.', 'Only you can see this screen.', 'この画面は自分だけが見られます。')}
           </Txt>
           {fresh > 0 && <NewLikes n={fresh} onClose={closeFresh} />}
           {resolvedN > 0 && (
             <View style={styles.recap}>
               <Mongle mood="smile" size={32} />
               <Txt size={14} style={{ flex: 1, lineHeight: 21 }}>
-                털어놓은 걱정 {app.myPosts.length}개 중{' '}
+                {tr(`털어놓은 걱정 ${app.myPosts.length}개 중 `, `${resolvedN} of your ${app.myPosts.length} worries `, `打ち明けた心配${app.myPosts.length}件のうち`)}
                 <Txt weight="bold" size={14} color={colors.accent}>
-                  {resolvedN}개
+                  {tr(`${resolvedN}개`, 'resolved', `${resolvedN}件`)}
                 </Txt>
-                가 해결됐어요
+                {tr('가 해결됐어요', '', 'が解決しました')}
               </Txt>
             </View>
           )}
@@ -196,9 +197,9 @@ export default function Me() {
             <View style={styles.empty}>
               <Mongle mood="sleepy" size={56} />
               <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center' }}>
-                아직 털어놓은 걱정이 없어요.{'\n'}마음에 걸리는 게 있다면 가볍게 적어 보세요.
+                {tr('아직 털어놓은 걱정이 없어요.\n마음에 걸리는 게 있다면 가볍게 적어 보세요.', "You haven't shared any worries yet.\nIf something is on your mind, write it down lightly.", 'まだ打ち明けた心配はありません。\n気になることがあれば、気軽に書いてみてください。')}
               </Txt>
-              <Button label="털어놓기" style={{ height: 44, alignSelf: 'stretch' }} onPress={() => router.push('/write')} />
+              <Button label={tr('털어놓기', 'Share', '打ち明ける')} style={{ height: 44, alignSelf: 'stretch' }} onPress={() => router.push('/write')} />
             </View>
           )}
 
@@ -208,22 +209,22 @@ export default function Me() {
               <View key={p.id} style={styles.card}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Txt size={12} color={colors.muted}>
-                    {day(p.created_at)} · {TOPICS.find((t) => t.id === p.topic)?.ko}
-                    {p.expires_at ? ` · ${daysLeft(p.expires_at)}일 뒤 사라져요` : ''}
+                    {day(p.created_at)} · {TOPICS.find((t) => t.id === p.topic)?.[LANG]}
+                    {p.expires_at ? tr(` · ${daysLeft(p.expires_at)}일 뒤 사라져요`, ` · gone in ${daysLeft(p.expires_at)} days`, ` · ${daysLeft(p.expires_at)}日後に消えます`) : ''}
                   </Txt>
-                  <IconButton label="글 메뉴" onPress={() => setMenu(menu === p.id ? null : p.id)} style={{ width: 40, height: 32, marginRight: -10 }}>
+                  <IconButton label={tr('글 메뉴', 'Post menu', '投稿メニュー')} onPress={() => setMenu(menu === p.id ? null : p.id)} style={{ width: 40, height: 32, marginRight: -10 }}>
                     <Icon name="more" size={18} color={colors.muted} />
                   </IconButton>
                 </View>
                 {menu === p.id && (
                   <View style={styles.menu}>
                     <Pressable accessibilityRole="button" onPress={() => edit(p)} style={styles.menuItem}>
-                      <Txt weight="medium">고치기</Txt>
+                      <Txt weight="medium">{tr('고치기', 'Edit', '編集')}</Txt>
                     </Pressable>
                     <View style={{ width: 1, backgroundColor: colors.cardBorder }} />
                     <Pressable accessibilityRole="button" onPress={() => remove(p)} style={styles.menuItem}>
                       <Txt weight="medium" color={colors.accent}>
-                        지우기
+                        {tr('지우기', 'Delete', '削除')}
                       </Txt>
                     </Pressable>
                   </View>
@@ -232,7 +233,7 @@ export default function Me() {
                 {p.hidden && (
                   <View style={styles.hiddenNote}>
                     <Txt size={13} color={colors.muted} style={{ lineHeight: 19 }}>
-                      신고가 들어와 다른 사람에게는 잠시 가려져 있어요. 운영자가 살펴본 뒤 괜찮으면 다시 보여요.
+                      {tr('신고가 들어와 다른 사람에게는 잠시 가려져 있어요. 운영자가 살펴본 뒤 괜찮으면 다시 보여요.', "This was reported, so it's hidden from others for now. If it's fine after review, it'll be shown again.", '通報があったため、他の人には一時的に非表示になっています。運営者が確認して問題なければ再表示されます。')}
                     </Txt>
                   </View>
                 )}
@@ -240,13 +241,13 @@ export default function Me() {
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
                     <Icon name={p.likes > 0 ? 'heartFill' : 'heart'} size={16} color={p.likes > 0 ? colors.accent : colors.muted} />
                     <Txt weight="bold" size={13} color={p.likes > 0 ? colors.accent : colors.muted} style={{ flexShrink: 1 }}>
-                      {p.likes > 0 ? got.map((k) => `${react[k]} ${p.reactions[k]}`).join(' · ') : '아직 공감이 없어요'}
+                      {p.likes > 0 ? got.map((k) => `${react[k]} ${p.reactions[k]}`).join(' · ') : tr('아직 공감이 없어요', 'No reactions yet', 'まだリアクションはありません')}
                     </Txt>
                   </View>
                   <View>
                     {burst?.id === p.id && <Release key={burst.n} />}
                     <Button
-                      label={p.resolved ? '훌훌 털어냈어요' : '이제 괜찮아요'}
+                      label={p.resolved ? tr('훌훌 털어냈어요', 'Let it go', '手放しました') : tr('이제 괜찮아요', "I'm okay now", 'もう大丈夫')}
                       variant={p.resolved ? 'accent' : 'outline'}
                       onPress={() => resolve(p)}
                       style={{ height: 36, borderRadius: 999, paddingHorizontal: 12 }}
@@ -259,7 +260,7 @@ export default function Me() {
 
           <Pressable accessibilityRole="button" onPress={() => router.push('/settings')} style={[styles.card, styles.setting, { marginTop: 8 }]}>
             <Txt weight="medium" style={{ flex: 1 }}>
-              설정 (화면 색·알림·잠금)
+              {tr('설정 (화면 색·알림·잠금)', 'Settings (colors, notifications, lock)', '設定（画面の色・通知・ロック）')}
             </Txt>
             <View style={{ transform: [{ rotate: '180deg' }] }}>
               <Icon name="back" size={18} color={colors.muted} />

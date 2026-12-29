@@ -5,11 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../state';
 import { colors, themed } from '../theme';
 import { Icon, Txt } from './ui';
+import { tr } from '../i18n';
 
 const TABS = [
-  { key: 'world', label: '지도', icon: 'globe' as const, href: '/world' as const },
-  { key: 'write', label: '털어놓기', icon: 'plus' as const, href: '/write' as const },
-  { key: 'me', label: '내 걱정', icon: 'heart' as const, href: '/me' as const },
+  { key: 'world', label: tr('지도', 'Map', 'マップ'), icon: 'globe' as const, href: '/world' as const },
+  { key: 'write', label: tr('털어놓기', 'Share', '打ち明ける'), icon: 'plus' as const, href: '/write' as const },
+  { key: 'me', label: tr('내 걱정', 'My worries', '自分の心配'), icon: 'heart' as const, href: '/me' as const },
 ];
 
 // 탭 화면마다 탭 막대가 새로 생겨서, 직전 탭 위치를 기억해 두고 거기서부터 물방울이 옮겨 가요

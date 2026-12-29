@@ -6,6 +6,7 @@ import { api } from '../src/api';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
+import { tr } from '../src/i18n';
 
 // 문의하기: 익명이라 답장은 못 받아요. 운영자 화면에서 읽어요.
 export default function Contact() {
@@ -17,10 +18,10 @@ export default function Contact() {
     setSending(true);
     try {
       await api.sendFeedback(text);
-      say('보냈어요. 고마워요');
+      say(tr('보냈어요. 고마워요', 'Sent. Thank you', '送信しました。ありがとうございます'));
       router.back();
     } catch (e) {
-      Alert.alert('보내지 못했어요', (e as Error).message);
+      Alert.alert(tr('보내지 못했어요', "Couldn't send", '送信できませんでした'), (e as Error).message);
       setSending(false);
     }
   };
@@ -28,27 +29,27 @@ export default function Contact() {
     <SafeAreaView style={styles.root}>
       <KeyboardAvoidingView style={{ flex: 1, gap: 12 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
-          <IconButton label="뒤로" onPress={() => router.back()} style={{ marginLeft: -12 }}>
+          <IconButton label={tr('뒤로', 'Back', '戻る')} onPress={() => router.back()} style={{ marginLeft: -12 }}>
             <Icon name="back" />
           </IconButton>
           <Txt weight="title" size={22} accessibilityRole="header">
-            문의하기
+            {tr('문의하기', 'Contact', 'お問い合わせ')}
           </Txt>
         </View>
         <Txt size={13} color={colors.muted} style={{ lineHeight: 20 }}>
-          익명이라 답장은 드릴 수 없어요. 고친 내용은 앱 업데이트로 알려 드릴게요.
+          {tr('익명이라 답장은 드릴 수 없어요. 고친 내용은 앱 업데이트로 알려 드릴게요.', "Since you're anonymous, we can't reply. Fixes will come in app updates.", '匿名のため返信はできません。改善はアプリのアップデートでお知らせします。')}
         </Txt>
         <TextInput
-          accessibilityLabel="문의 내용"
+          accessibilityLabel={tr('문의 내용', 'Message', 'お問い合わせ内容')}
           value={text}
           onChangeText={setText}
           maxLength={2000}
           multiline
-          placeholder="불편한 점, 바라는 점, 정지 해제 요청…"
+          placeholder={tr('불편한 점, 바라는 점, 정지 해제 요청…', 'Problems, ideas, suspension appeals…', 'ご不便な点、ご要望、停止解除の依頼…')}
           placeholderTextColor={colors.placeholder}
           style={styles.input}
         />
-        <Button label={sending ? '보내는 중…' : '보내기'} variant="accent" onPress={send} style={!text.trim() ? { opacity: 0.5 } : undefined} />
+        <Button label={sending ? tr('보내는 중…', 'Sending…', '送信中…') : tr('보내기', 'Send', '送信')} variant="accent" onPress={send} style={!text.trim() ? { opacity: 0.5 } : undefined} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

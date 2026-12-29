@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../state';
 import { colors, themed } from '../theme';
 import { Button, Icon, Txt } from './ui';
+import { tr } from '../i18n';
 
 /** 화면 아래에 잠깐 뜨는 안내 ("신고했어요" 등) */
 export function Toast() {
@@ -48,7 +49,7 @@ export function LockGate() {
     if (asking.current) return;
     asking.current = true;
     try {
-      const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'HULHUL 잠금 풀기', cancelLabel: '취소' });
+      const r = await LocalAuthentication.authenticateAsync({ promptMessage: tr('HULHUL 잠금 풀기', 'Unlock HULHUL', 'HULHULのロックを解除'), cancelLabel: tr('취소', 'Cancel', 'キャンセル') });
       if (r.success) setLocked(false);
     } finally {
       asking.current = false;
@@ -77,9 +78,9 @@ export function LockGate() {
         HULHUL
       </Txt>
       <Txt size={14} color={colors.muted}>
-        잠겨 있어요
+        {tr('잠겨 있어요', 'Locked', 'ロック中')}
       </Txt>
-      <Button label="잠금 풀기" onPress={unlock} style={{ width: 200, marginTop: 12 }} />
+      <Button label={tr('잠금 풀기', 'Unlock', 'ロックを解除')} onPress={unlock} style={{ width: 200, marginTop: 12 }} />
     </View>
   );
 }
@@ -109,13 +110,13 @@ export function UpdateGate() {
       <SafeAreaView edges={['bottom']} style={styles.update}>
         <Mongle mood="smile" size={48} />
         <Txt weight="bold" style={{ textAlign: 'center' }} accessibilityRole="header">
-          {must ? '새 버전으로 업데이트해 주세요' : '새 버전이 나왔어요'}
+          {must ? tr('새 버전으로 업데이트해 주세요', 'Please update to the new version', '新しいバージョンにアップデートしてください') : tr('새 버전이 나왔어요', 'A new version is here', '新しいバージョンが出ました')}
         </Txt>
         <Txt size={14} color={colors.muted} style={{ textAlign: 'center', lineHeight: 21 }}>
-          {must ? '이 버전은 더 이상 쓸 수 없어요.\n업데이트하면 내 글과 공감은 그대로 남아요.' : '더 편해진 훌훌을 만나 보세요.'}
+          {must ? tr('이 버전은 더 이상 쓸 수 없어요.\n업데이트하면 내 글과 공감은 그대로 남아요.', 'This version can no longer be used.\nYour posts and reactions stay after updating.', 'このバージョンはもう使えません。\nアップデートしても投稿とリアクションはそのまま残ります。') : tr('더 편해진 훌훌을 만나 보세요.', 'Try the improved HULHUL.', 'もっと使いやすくなったHULHULをどうぞ。')}
         </Txt>
-        {v.url && <Button label="업데이트하기" onPress={open} style={{ alignSelf: 'stretch', height: 48 }} />}
-        {!must && <Button label="나중에" variant="ghost" onPress={() => setLater(true)} style={{ alignSelf: 'stretch', height: 44 }} />}
+        {v.url && <Button label={tr('업데이트하기', 'Update', 'アップデート')} onPress={open} style={{ alignSelf: 'stretch', height: 48 }} />}
+        {!must && <Button label={tr('나중에', 'Later', 'あとで')} variant="ghost" onPress={() => setLater(true)} style={{ alignSelf: 'stretch', height: 44 }} />}
       </SafeAreaView>
     </View>
   );

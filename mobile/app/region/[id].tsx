@@ -9,6 +9,7 @@ import { Bubble, RegionId, REGIONS, regionBubbles, regionCount } from '../../src
 import { useDive } from '../../src/components/Dive';
 import { useApp } from '../../src/state';
 import { colors, themed } from '../../src/theme';
+import { tr } from '../../src/i18n';
 
 // 대륙 확대: 나라별 버블. 버블을 누르면 아래 카드가 그 나라로 바뀌어요.
 export default function Region() {
@@ -32,7 +33,7 @@ export default function Region() {
   const enter = (b: Bubble, go: () => void) => dive(b.x * k, b.y * k, go);
   const openSub = (b: Bubble) => b.target && enter(b, () => router.push({ pathname: '/region/[id]', params: { id: b.target! } }));
   const openCountry = (b: Bubble) => enter(b, () => router.push({ pathname: '/country/[code]', params: { code: b.id } }));
-  const back = region.parent ? REGIONS[region.parent].title : '세계';
+  const back = region.parent ? REGIONS[region.parent].title : tr('세계', 'World', '世界');
 
   // 고른 나라에서 공감이 가장 많은 글 하나를 미리 보여 줘요
   // undefined: 불러오는 중, null: 글 없음
@@ -61,7 +62,7 @@ export default function Region() {
       </View>
 
       <SafeAreaView edges={['top']} style={styles.topBar} pointerEvents="box-none">
-        <IconButton label={`${back}로 돌아가기`} onPress={() => router.back()} style={styles.pillBtn}>
+        <IconButton label={tr(`${back}로 돌아가기`, `Back to ${back}`, `${back}に戻る`)} onPress={() => router.back()} style={styles.pillBtn}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
             <Icon name="back" size={20} />
             <Txt weight="medium" size={14}>
@@ -77,7 +78,7 @@ export default function Region() {
             {total.toLocaleString('ko-KR')}
           </Txt>
         </View>
-        <IconButton label="축소해서 보기" onPress={() => router.back()} style={styles.square}>
+        <IconButton label={tr('축소해서 보기', 'Zoom out', '縮小して見る')} onPress={() => router.back()} style={styles.square}>
           <Txt size={22}>−</Txt>
         </IconButton>
       </SafeAreaView>
@@ -88,7 +89,7 @@ export default function Region() {
         {region.children ? (
           <>
             <Txt weight="title" size={19} color={colors.sheetText}>
-              어느 지역을 볼까요?
+              {tr('어느 지역을 볼까요?', 'Which region?', 'どの地域を見ますか？')}
             </Txt>
             {counted.map((b, i) => (
               <Pressable
@@ -109,9 +110,9 @@ export default function Region() {
         ) : !cur ? (
           <>
             <Txt size={14} color={colors.sheetText} style={{ lineHeight: 22 }}>
-              아직 {region.title}에서 올라온 걱정이 없어요.
+              {tr(`아직 ${region.title}에서 올라온 걱정이 없어요.`, `No worries from ${region.title} yet.`, `${region.title}からの心配はまだありません。`)}
             </Txt>
-            <Button label="나도 털어놓기" variant="dark" onPress={() => router.push('/write')} />
+            <Button label={tr('나도 털어놓기', 'Share mine too', '私も打ち明ける')} variant="dark" onPress={() => router.push('/write')} />
           </>
         ) : (
           <>
@@ -127,31 +128,31 @@ export default function Region() {
             </Txt>
           </View>
           <Txt size={14} color={colors.sheetMuted}>
-            걱정{' '}
+            {tr('걱정 ', '', '心配')}
             <Txt weight="bold" size={14} color={colors.sheetText}>
-              {cur.count.toLocaleString('ko-KR')}
+              {cur.count.toLocaleString()}
             </Txt>
-            개
+            {tr('개', ' worries', '件')}
           </Txt>
         </View>
         <View style={styles.quote}>
           <Txt size={14} color={colors.sheetText} numberOfLines={3} style={{ lineHeight: 22 }}>
-            {sample === undefined ? '불러오는 중…' : sample ? `“${sample.body}”` : '아직 미리 볼 글이 없어요.'}
+            {sample === undefined ? tr('불러오는 중…', 'Loading…', '読み込み中…') : sample ? `“${sample.body}”` : tr('아직 미리 볼 글이 없어요.', 'Nothing to preview yet.', 'まだプレビューできる投稿がありません。')}
           </Txt>
           {sample && (
             <Txt size={12} color={colors.sheetMuted}>
-              {sample.likes > 0 ? `공감 ${sample.likes}` : '아직 공감이 없어요'}
+              {sample.likes > 0 ? tr(`공감 ${sample.likes}`, `${sample.likes} reactions`, `共感 ${sample.likes}`) : tr('아직 공감이 없어요', 'No reactions yet', 'まだリアクションはありません')}
             </Txt>
           )}
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button
-            label="걱정 보기"
+            label={tr('걱정 보기', 'See worries', '心配を見る')}
             variant="outlineDark"
             style={{ flex: 1 }}
             onPress={() => openCountry(cur)}
           />
-          <Button label="나도 털어놓기" variant="dark" style={{ flex: 1.3 }} onPress={() => router.push('/write')} />
+          <Button label={tr('나도 털어놓기', 'Share mine too', '私も打ち明ける')} variant="dark" style={{ flex: 1.3 }} onPress={() => router.push('/write')} />
         </View>
           </>
         )}

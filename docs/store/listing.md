@@ -51,6 +51,7 @@
 ## 지원 URL · 개인정보처리방침 URL
 - 개인정보처리방침: https://psj98.github.io/hulhul/privacy
 - 이용약관: https://psj98.github.io/hulhul/terms
-- 지원 URL: https://psj98.github.io/hulhul/ (문의는 앱 설정 → 문의하기)
+- 지원 URL: https://psj98.github.io/hulhul/ (앱 소개·자주 묻는 질문·문의 방법)
+- 영어: https://psj98.github.io/hulhul/en/privacy , 일본어: https://psj98.github.io/hulhul/ja/privacy
 
 (docs 폴더가 GitHub Pages로 나가요. 글을 고치면 mobile 에서 node --experimental-strip-types scripts/make-legal-docs.ts)

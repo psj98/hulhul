@@ -1,12 +1,13 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { Platform } from 'react-native';
 import { router } from 'expo-router';
+import { tr } from './i18n';
 
 // Expo Go(안드로이드)에는 원격 푸시가 없어서, 알림 모듈은 필요할 때만 불러와요.
 // 아이폰 Expo Go는 막지 않아요: 공식 문서가 애매해서 실제로 받아지는지 시험해 보는 중이에요.
 const pushUnsupported = () =>
   Platform.OS === 'web'
-    ? '웹에서는 알림을 받을 수 없어요.'
+    ? tr('웹에서는 알림을 받을 수 없어요.', 'Notifications aren\'t available on the web.', 'Webでは通知を受け取れません。')
     : Platform.OS === 'android' && Constants.executionEnvironment === ExecutionEnvironment.StoreClient
       ? '안드로이드 Expo Go에서는 알림을 받을 수 없어요. 개발용 빌드(EAS)에서 켤 수 있어요.'
       : !Constants.expoConfig?.extra?.eas?.projectId
@@ -19,9 +20,9 @@ export async function getPushToken(): Promise<string> {
   if (why) throw new Error(why);
   const N = await import('expo-notifications');
   const { granted } = await N.requestPermissionsAsync();
-  if (!granted) throw new Error('알림 권한이 꺼져 있어요. 휴대폰 설정에서 HULHUL 알림을 켜 주세요.');
+  if (!granted) throw new Error(tr('알림 권한이 꺼져 있어요. 휴대폰 설정에서 HULHUL 알림을 켜 주세요.', 'Notifications are turned off. Please allow HULHUL notifications in your phone settings.', '通知がオフになっています。端末の設定でHULHULの通知をオンにしてください。'));
   if (Platform.OS === 'android') {
-    await N.setNotificationChannelAsync('default', { name: '공감 알림', importance: N.AndroidImportance.DEFAULT });
+    await N.setNotificationChannelAsync('default', { name: tr('공감 알림', 'Reactions', 'リアクション通知'), importance: N.AndroidImportance.DEFAULT });
   }
   const projectId = Constants.expoConfig!.extra!.eas!.projectId as string;
   return (await N.getExpoPushTokenAsync({ projectId })).data;

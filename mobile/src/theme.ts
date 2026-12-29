@@ -1,5 +1,6 @@
 import { ImageStyle, Platform, StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { tr } from './i18n';
 
 // HULHUL 색. 화면 코드에는 색을 직접 쓰지 않고 여기 이름만 써요 (색 후보를 바꿔 끼울 수 있게).
 type Palette = {
@@ -23,7 +24,7 @@ type Palette = {
 export const PALETTES: Record<string, Palette> = {
   // 몽글: 회색 섞인 흙빛 파스텔 + 테라코타. 기본 색 (2026-12-28 디자인 개편). 밤 11시~새벽 5시엔 mongNight 로 바뀌어요.
   mong: {
-    name: '몽글 (밤엔 어둡게)',
+    name: tr('몽글 (밤엔 어둡게)', 'Mongle (dark at night)', 'モングル（夜は暗く）'),
     bg: '#F6F0EA', card: '#FFFCF9', cardBorder: '#EEE5DC', border: '#E2D7CC', line: '#EDE4DA', land: '#E8DFD5', mapWarm: '#E9C4B0',
     accent: '#D9825F', accentSoft: 'rgba(217,130,95,0.16)', accentLine: 'rgba(217,130,95,0.4)', rankTop: '#C9785A',
     text: '#3A3532', textSoft: '#4F4844', muted: '#8E847D', label: '#6E655F', placeholder: '#B1A79F',
@@ -34,7 +35,7 @@ export const PALETTES: Record<string, Palette> = {
     blobs: ['#C3D0DD', '#E7DCB8', '#CBD6C3', '#D7CFE0', '#E9C4B0', '#D9E3D9'],
   },
   mongNight: {
-    name: '몽글 밤',
+    name: tr('몽글 밤', 'Mongle night', 'モングル夜'),
     bg: '#1C1A24', card: '#2A2734', cardBorder: '#363244', border: '#474257', line: '#2F2C3A', land: '#34303F', mapWarm: '#6E5560',
     accent: '#E8A588', accentSoft: 'rgba(232,165,136,0.18)', accentLine: 'rgba(232,165,136,0.42)', rankTop: '#E8A588',
     text: '#F1EAF2', textSoft: '#E6E0EC', muted: '#9A93A8', label: '#BDB5C8', placeholder: '#7E7790',
@@ -45,7 +46,7 @@ export const PALETTES: Record<string, Palette> = {
     blobs: ['#46506A', '#5E5640', '#46553F', '#544A66', '#6E5560', '#405548'],
   },
   night: {
-    name: '밤하늘 주황',
+    name: tr('밤하늘 주황', 'Night orange', '夜空オレンジ'),
     bg: '#0E1024', card: '#181B38', cardBorder: '#2B2F5A', border: '#3A3F70', line: '#23264A', land: '#262A52', mapWarm: '#8A5F3F',
     accent: '#F2A65A', accentSoft: 'rgba(242,166,90,0.22)', accentLine: 'rgba(242,166,90,0.45)', rankTop: '#B5632A',
     text: '#F6F1E7', textSoft: '#E3E0F0', muted: '#A9ACCB', label: '#C9C7DC', placeholder: '#8B8FB3',
@@ -55,7 +56,7 @@ export const PALETTES: Record<string, Palette> = {
   },
   // 촛불: 따뜻한 먹색 + 촛불 노랑. 가장 차분하고 조용한 느낌
   candle: {
-    name: '먹빛 촛불',
+    name: tr('먹빛 촛불', 'Ink candle', '墨色キャンドル'),
     bg: '#15130F', card: '#201D18', cardBorder: '#36312A', border: '#4A443A', line: '#2A2620', land: '#2E2A23', mapWarm: '#7A6233',
     accent: '#FFC56B', accentSoft: 'rgba(255,197,107,0.2)', accentLine: 'rgba(255,197,107,0.45)', rankTop: '#A8761F',
     text: '#F7F0E3', textSoft: '#E9E1D2', muted: '#ADA493', label: '#CFC6B6', placeholder: '#8E8676',
@@ -65,7 +66,7 @@ export const PALETTES: Record<string, Palette> = {
   },
   // 깊은 바다: 짙은 청록 + 호박색. 시원하고 맑은 느낌
   sea: {
-    name: '심해 호박',
+    name: tr('심해 호박', 'Deep amber', '深海アンバー'),
     bg: '#0A1B21', card: '#11272F', cardBorder: '#1F3D47', border: '#2C525E', line: '#16313A', land: '#173540', mapWarm: '#7C6430',
     accent: '#F5B841', accentSoft: 'rgba(245,184,65,0.2)', accentLine: 'rgba(245,184,65,0.45)', rankTop: '#A3741A',
     text: '#EEF5F3', textSoft: '#D9E7E4', muted: '#97B0AE', label: '#BCD0CD', placeholder: '#7D9896',
@@ -75,7 +76,7 @@ export const PALETTES: Record<string, Palette> = {
   },
   // 새벽 자두: 짙은 자두색 + 복숭아. 부드럽고 다정한 느낌
   plum: {
-    name: '새벽 자두',
+    name: tr('새벽 자두', 'Dawn plum', '夜明けプラム'),
     bg: '#1A1126', card: '#251936', cardBorder: '#3A2A50', border: '#4E3A68', line: '#2D2040', land: '#33254A', mapWarm: '#87554A',
     accent: '#FFAE8A', accentSoft: 'rgba(255,174,138,0.2)', accentLine: 'rgba(255,174,138,0.45)', rankTop: '#B4624A',
     text: '#F8EFF0', textSoft: '#EADDE6', muted: '#B3A4BF', label: '#D3C6DA', placeholder: '#9585A3',
@@ -85,7 +86,7 @@ export const PALETTES: Record<string, Palette> = {
   },
   // 달빛: 아주 짙은 남색 + 옅은 금빛. 기본 색 (2026-12-28 결정)
   moon: {
-    name: '달빛 금',
+    name: tr('달빛 금', 'Moon gold', '月光ゴールド'),
     bg: '#0A1128', card: '#131C3A', cardBorder: '#26315A', border: '#354272', line: '#1A2546', land: '#1E2A52', mapWarm: '#6F6447',
     accent: '#F1D79E', accentSoft: 'rgba(241,215,158,0.18)', accentLine: 'rgba(241,215,158,0.45)', rankTop: '#9C8340',
     text: '#F3F1EA', textSoft: '#DFE2F0', muted: '#A2A9C8', label: '#C6CAE0', placeholder: '#8790B5',

@@ -12,6 +12,7 @@ import { openScreenFromNotifications } from '../src/push';
 import { logError, watchErrors } from '../src/errors';
 import { colors } from '../src/theme';
 import { Offline } from '../src/components/Mongle';
+import { tr } from '../src/i18n';
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -70,7 +71,7 @@ export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Pro
   useEffect(() => logError(error, 'screen'), [error]);
   return (
     <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.bg }}>
-      <Offline text={'잠깐 문제가 생겼어요.\n다시 시도해 주세요.'} onRetry={retry} />
+      <Offline text={tr('잠깐 문제가 생겼어요.\n다시 시도해 주세요.', 'Something went wrong.\nPlease try again.', '問題が起きました。\nもう一度お試しください。')} onRetry={retry} />
     </View>
   );
 }
