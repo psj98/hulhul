@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Linking, Platform, StyleSheet, View } from 'react-native';
+import Constants from 'expo-constants';
+import { api } from '../api';
+import { older } from '../version';
+import { Mongle } from './Mongle';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -81,7 +85,38 @@ export function LockGate() {
 }
 
 const styles = themed(() => ({
+  update: { margin: 16, padding: 20, gap: 10, alignItems: 'center', borderRadius: 24, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder },
   toastWrap: { position: 'absolute', left: 0, right: 0, bottom: 96, alignItems: 'center' },
   toast: { backgroundColor: colors.sheet, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 11, maxWidth: '88%' },
   lock: { backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', gap: 8 },
 }));
+
+/** 앱 업데이트 안내: 서버의 최소 버전보다 낮으면 화면을 막고, 최신 버전보다 낮으면 한 번 알려 줘요 */
+export function UpdateGate() {
+  const { ready } = useApp();
+  const [v, setV] = useState<{ min: string; latest: string; url: string | null } | null>(null);
+  const [later, setLater] = useState(false);
+  useEffect(() => {
+    if (ready) api.appVersion().then(setV, () => {});
+  }, [ready]);
+  const mine = Constants.expoConfig?.version ?? '0.0.0';
+  if (!v) return null;
+  const must = older(mine, v.min);
+  if (!must && (later || !older(mine, v.latest))) return null;
+  const open = () => v.url && Linking.openURL(v.url);
+  return (
+    <View style={[StyleSheet.absoluteFill, { justifyContent: must ? 'center' : 'flex-end', backgroundColor: must ? colors.bg : 'transparent' }]} pointerEvents="box-none">
+      <SafeAreaView edges={['bottom']} style={styles.update}>
+        <Mongle mood="smile" size={48} />
+        <Txt weight="bold" style={{ textAlign: 'center' }} accessibilityRole="header">
+          {must ? '새 버전으로 업데이트해 주세요' : '새 버전이 나왔어요'}
+        </Txt>
+        <Txt size={14} color={colors.muted} style={{ textAlign: 'center', lineHeight: 21 }}>
+          {must ? '이 버전은 더 이상 쓸 수 없어요.\n업데이트하면 내 글과 공감은 그대로 남아요.' : '더 편해진 훌훌을 만나 보세요.'}
+        </Txt>
+        {v.url && <Button label="업데이트하기" onPress={open} style={{ alignSelf: 'stretch', height: 48 }} />}
+        {!must && <Button label="나중에" variant="ghost" onPress={() => setLater(true)} style={{ alignSelf: 'stretch', height: 44 }} />}
+      </SafeAreaView>
+    </View>
+  );
+}

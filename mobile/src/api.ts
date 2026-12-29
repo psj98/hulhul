@@ -65,13 +65,22 @@ export async function ensureSignedIn() {
   const { data } = await supabase.auth.getSession();
   if (data.session) {
     // 예전에 가입한 기기도 기기 번호를 한 번 남겨요 (이미 있으면 서버가 무시해요)
-    deviceId().then((d) => supabase.rpc('set_device', { p_device: d })).catch(() => {});
+    deviceId().then((d) => supabase.rpc('set_device', { p_device: d, p_tz: tz() })).catch(() => {});
     return;
   }
   const { error } = await supabase.auth.signInAnonymously();
   if (error) throw new Error(error.message);
-  await deviceId().then((d) => supabase.rpc('set_device', { p_device: d })).catch(() => {});
+  await deviceId().then((d) => supabase.rpc('set_device', { p_device: d, p_tz: tz() })).catch(() => {});
 }
+
+// 알림을 현지 저녁에 보내려고 기기 시간대 이름만 남겨요 (예: Asia/Seoul)
+const tz = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+  } catch {
+    return null;
+  }
+};
 
 export const api = {
   counts: async () => {
@@ -123,7 +132,11 @@ export const api = {
   adminErrors: () => rpc<{ message: string; where_: string; platform: string; version: string; n: number; last_at: string }[]>('admin_errors'),
   logError: (message: string, where: string, platform: string, version: string) =>
     rpc<void>('log_error', { p_message: message, p_where: where, p_platform: platform, p_version: version }),
-  adminFeedback: () => rpc<{ id: string; body: string; created_at: string }[]>('admin_feedback'),
+  adminFeedback: () => rpc<{ id: string; body: string; created_at: string; done: boolean }[]>('admin_feedback'),
+  adminFeedbackDone: (id: string, done: boolean) => rpc<void>('admin_feedback_done', { p_id: id, p_done: done }),
+  adminBanned: () => rpc<{ user_id: string; created_at: string; posts: number; last_body: string | null }[]>('admin_banned'),
+  adminUnban: (user: string) => rpc<void>('admin_unban', { p_user: user }),
+  appVersion: () => rpc<{ min: string; latest: string; url: string | null }>('app_version'),
 };
 
 export type AdminReport = { id: string; body: string; country: string; topic: Topic; hidden: boolean; created_at: string; reports: number; reasons: ReportReason[]; last_report: string };
