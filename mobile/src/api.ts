@@ -38,6 +38,8 @@ const FRIENDLY: Record<string, string> = {
   'bad words': '다른 사람을 공격하거나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.',
   banned: '신고가 많아 이 기기에서는 글을 올릴 수 없어요. 문의는 설정 → 문의하기로 보내 주세요.',
   'too many posts, try again later': '잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)',
+  'too many reactions': '공감을 너무 빨리 보내고 있어요. 잠깐 쉬었다가 다시 보내 주세요.',
+  'too many reports': '신고는 1시간에 20번까지 할 수 있어요.',
   'too many messages': '문의는 1시간에 5번까지 보낼 수 있어요.',
 };
 
@@ -83,6 +85,8 @@ export const api = {
   resolvedPosts: (before: string | null = null) => rpc<FeedPost[]>('resolved_posts', { p_before: before }),
   topicPosts: (topic: Topic, before: string | null = null) => rpc<FeedPost[]>('topic_posts', { p_topic: topic, p_before: before }),
   /** 최근 24시간 같은 주제로 글을 쓴 다른 사람 수 */
+  /** 최근 7일 주제별 글 수 (많은 순) */
+  topicWeek: () => rpc<{ topic: Topic; n: number }[]>('topic_week').then((rows) => rows.map((r) => ({ ...r, n: Number(r.n) }))),
   topicToday: (topic: Topic) => rpc<number>('topic_today', { p_topic: topic }).then(Number),
   /** expireDays 가 null 이면 계속 남아요 */
   createPost: (country: string, topic: Topic, body: string, lang: Lang, expireDays: number | null) =>

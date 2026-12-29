@@ -115,7 +115,7 @@ export function regionBubbles(id: RegionId, counts: Record<string, number>, lang
   return withCounts([...r.bubbles, ...extra], counts);
 }
 
-// 나라별 상담 연락처. 2026-12-28 각 기관 공식 누리집에서 확인했어요:
+// 나라별 상담 연락처. 2026-12-28 각 기관 공식 누리집에서 확인, 2026-12-29 한국·일본 번호 다시 확인했어요:
 // mohw.go.kr(109, 1577-0199), kyci.or.kr·mogef.go.kr(1388), 988lifeline.org, 988.ca, samaritans.org,
 // mhlw.go.jp·since2011.net(よりそい), lifeline.org.au, telefonseelsorge.de. 바뀔 수 있으니 출시 전과 해마다 다시 확인해요.
 // 여기에 없는 나라는 위기 화면에서 findahelpline.com 으로 안내해요.

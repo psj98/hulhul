@@ -7,7 +7,7 @@ import { BlobMap } from '../src/components/BlobMap';
 import { Mongle, Offline } from '../src/components/Mongle';
 import { TabBar } from '../src/components/TabBar';
 import { Button, Icon, IconButton, Sheet, Txt } from '../src/components/ui';
-import { CONTINENTS, countryName, sumByContinent, TOPICS, withCounts } from '../src/data/mock';
+import { CONTINENTS, countryName, sumByContinent, Topic, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
 
@@ -18,8 +18,15 @@ export default function World() {
   const app = useApp();
   const { ready, refreshCounts } = app;
   // 화면에 돌아올 때마다 새 숫자를 받아요
+  const [week, setWeek] = useState<{ topic: Topic; n: number }[]>([]);
   const [loaded, setLoaded] = useState(false); // 숫자를 받기 전엔 "아직 조용해요"를 띄우지 않아요
-  useFocusEffect(useCallback(() => { if (ready) refreshCounts().then(() => setLoaded(true), () => {}); }, [ready, refreshCounts]));
+  useFocusEffect(
+    useCallback(() => {
+      if (!ready) return;
+      refreshCounts().then(() => setLoaded(true), () => {});
+      api.topicWeek().then(setWeek, () => {});
+    }, [ready, refreshCounts]),
+  );
 
   const entries = Object.entries(app.counts);
   const total = entries.reduce((s, [, n]) => s + n, 0);
@@ -126,6 +133,37 @@ export default function World() {
                 </Txt>
               </Pressable>
             ))}
+            {week.length > 0 && (
+              <View style={{ gap: 10, marginBottom: 20 }}>
+                <Txt weight="title" size={19} color={colors.sheetText}>
+                  이번 주 세계가 가장 많이 털어놓은 걱정
+                </Txt>
+                {week.slice(0, 3).map((w, i) => {
+                  const max = week[0].n;
+                  return (
+                    <Pressable
+                      key={w.topic}
+                      accessibilityRole="link"
+                      accessibilityLabel={`${i + 1}위 ${TOPICS.find((x) => x.id === w.topic)?.ko} ${w.n}개`}
+                      onPress={() => router.push({ pathname: '/topic/[id]', params: { id: w.topic } })}
+                      style={{ gap: 6 }}
+                    >
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Txt weight="medium" color={colors.sheetText}>
+                          {TOPICS.find((x) => x.id === w.topic)?.ko}
+                        </Txt>
+                        <Txt size={13} color={colors.sheetMuted}>
+                          {w.n.toLocaleString('ko-KR')}개
+                        </Txt>
+                      </View>
+                      <View style={styles.barBg}>
+                        <View style={[styles.bar, { width: `${Math.max(6, (w.n / max) * 100)}%`, opacity: i === 0 ? 1 : 0.55 }]} />
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
             <Txt weight="title" size={19} color={colors.sheetText} style={{ marginTop: 12 }}>
               같은 걱정 모아 보기
             </Txt>
@@ -162,6 +200,8 @@ export default function World() {
 }
 
 const styles = themed(() => ({
+  barBg: { height: 8, borderRadius: 999, backgroundColor: colors.sheetLine, overflow: 'hidden' },
+  bar: { height: 8, borderRadius: 999, backgroundColor: colors.accent },
   quiet: { alignItems: 'center', gap: 8, marginTop: 12, paddingVertical: 20, paddingHorizontal: 20, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder },
   root: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 8, gap: 10 },
