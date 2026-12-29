@@ -48,4 +48,4 @@
 ## URL
 - プライバシーポリシー：https://psj98.github.io/hulhul/ja/privacy
 - 利用規約：https://psj98.github.io/hulhul/ja/terms
-- サポート：https://psj98.github.io/hulhul/
+- サポート：https://psj98.github.io/hulhul/ja/

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フルフル HULHUL · 心配をふわっと</title>
+<meta name="description" content="名前を出さずに心配を打ち明け、決まった共感だけで気持ちを分かち合うアプリ">
+<link rel="icon" href="../assets/icon.png">
+<style>
+@font-face { font-family: MPR; src: url(../assets/mplus.woff) format('woff'); font-display: swap; }
+:root { --bg: #F6F0EA; --card: #FFFCF8; --text: #2E2A33; --muted: #7A6F72; --accent: #D9805F; --line: #EADFD6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+h1, h2 { font-family: MPR, sans-serif; font-weight: 400; letter-spacing: -0.5px; }
+h1 { font-size: 40px; line-height: 1.25; margin: 18px 0 8px; }
+h2 { font-size: 26px; margin: 48px 0 14px; }
+.logo { display: flex; align-items: center; gap: 12px; color: var(--accent); font-weight: 800; letter-spacing: 2px; }
+.logo img { width: 56px; height: 56px; border-radius: 14px; }
+.sub { color: var(--muted); font-size: 18px; margin: 0; }
+.badge { display: inline-block; margin-top: 18px; padding: 8px 16px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 14px; }
+.shots { display: flex; gap: 12px; overflow-x: auto; margin: 32px -20px 0; padding: 0 20px 8px; scroll-snap-type: x mandatory; }
+.shots img { height: 420px; border-radius: 18px; scroll-snap-align: start; flex: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+.card b { display: block; margin-bottom: 4px; }
+.card span { color: var(--muted); font-size: 14px; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 700; }
+details p { margin: 10px 0 2px; color: var(--muted); }
+a { color: var(--accent); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 2; }
+footer a { margin-right: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="../assets/icon.png" alt="">HULHUL</div>
+  <h1>打ち明けたら心がふわっと</h1>
+  <p class="sub">名前を出さずに、世界のどこかへ今の心配をそっと下ろそう。<br>コメントはなく決まった共感だけなので、傷つく言葉は届きません。</p>
+  <span class="badge">App Store 公開準備中</span>
+
+  <div class="shots">
+    <img src="../assets/ja-shot1.jpg" alt="国ごとの心配の数が見える世界地図">
+    <img src="../assets/ja-shot2.jpg" alt="心配が多い国と今週の心配">
+    <img src="../assets/ja-shot3.jpg" alt="名前なしで心配を書く画面">
+    <img src="../assets/ja-shot4.jpg" alt="自分の心配に共感が届いた画面">
+    <img src="../assets/ja-shot5.jpg" alt="解決したお話">
+  </div>
+
+  <h2>フルフルの約束</h2>
+  <div class="cards">
+    <div class="card"><b>名前なし、国だけ</b><span>登録も名前も電話番号もいりません。誰が書いたか誰にも分かりません。</span></div>
+    <div class="card"><b>コメントではなく共感だけ</b><span>「わかる」「がんばれ」のような共感だけを送れます。</span></div>
+    <div class="card"><b>つらいときは相談窓口へ</b><span>とてもつらそうな投稿は、投稿する前にお住まいの国の相談窓口を先にご案内します。</span></div>
+  </div>
+
+  <h2>よくある質問</h2>
+  <details><summary>本当に誰が書いたか分からないの？</summary><p>はい。端末ごとに名前のない匿名アカウントが自動で作られ、投稿には国だけが表示されます。運営者にも誰が書いたかは分かりません。</p></details>
+  <details><summary>投稿を直したい・消したい</summary><p>下の「自分の心配」タブで投稿右上の ⋯ を押すと、編集・削除があります。書くときに「1日後／7日後／30日後に消える」を選ぶと、その日に自動で消えます。</p></details>
+  <details><summary>不快な投稿を見ました</summary><p>投稿の ⋯ から通報、自分だけ非表示、その人をブロックできます。通報された投稿は運営者が24時間以内に確認します。</p></details>
+  <details><summary>通知を止めたい</summary><p>「自分の心配」→ 設定 → リアクション通知をオフにしてください。通知は1日1回、夜にまとめて届きます。</p></details>
+  <details><summary>データをすべて削除したい</summary><p>設定 → データをすべて削除 を押すと、投稿・リアクション・記録・匿名アカウントがサーバーからすぐに削除されます。アプリだけ削除すると投稿はサーバーに残るので、先にデータを削除してください。</p></details>
+  <details><summary>投稿できないと表示されます</summary><p>運営ポリシーに反する投稿があると、その端末では投稿が止まります。間違いだと思ったら 設定 → お問い合わせ からお知らせください。</p></details>
+  <details><summary>今とてもつらいです</summary><p>ひとりで抱えなくて大丈夫です。日本なら よりそいホットライン <a href="tel:0120279338">0120-279-338</a>（24時間・無料）、今危険なら <a href="tel:119">119</a> に連絡してください。ほかの国は <a href="https://findahelpline.com">findahelpline.com</a> で探せます。</p></details>
+
+  <h2>お問い合わせ</h2>
+  <p>アプリの 設定 → お問い合わせ から送ってください。匿名で届くため返信はできませんが、すべて読んでアプリに反映します。</p>
+
+  <footer>
+    <a href="privacy">プライバシーポリシー</a><a href="terms">利用規約</a><br><a href="../" lang="ko">한국어</a><a href="../en/" lang="en">English</a>
+  </footer>
+</main>
+</body>
+</html>
