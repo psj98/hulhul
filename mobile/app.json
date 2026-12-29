@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.psj98.hulhul",
       "infoPlist": {}
     },
@@ -70,6 +70,11 @@
     },
     "updates": {
       "url": "https://u.expo.dev/966ceb96-b445-4764-91d0-a47d652d1082"
+    },
+    "locales": {
+      "ko": "./locales/ko.json",
+      "en": "./locales/en.json",
+      "ja": "./locales/ja.json"
     }
   }
 }

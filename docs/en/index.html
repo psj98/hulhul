@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HULHUL · Let your worries go</title>
+<meta name="description" content="Share worries anonymously and connect only through gentle reactions.">
+<link rel="icon" href="../assets/icon.png">
+<style>
+@font-face { font-family: Jua; src: url(../assets/jua-latin.woff) format('woff'); font-display: swap; }
+:root { --bg: #F6F0EA; --card: #FFFCF8; --text: #2E2A33; --muted: #7A6F72; --accent: #D9805F; --line: #EADFD6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+h1, h2 { font-family: Jua, sans-serif; font-weight: 400; letter-spacing: -0.5px; }
+h1 { font-size: 40px; line-height: 1.25; margin: 18px 0 8px; }
+h2 { font-size: 26px; margin: 48px 0 14px; }
+.logo { display: flex; align-items: center; gap: 12px; color: var(--accent); font-weight: 800; letter-spacing: 2px; }
+.logo img { width: 56px; height: 56px; border-radius: 14px; }
+.sub { color: var(--muted); font-size: 18px; margin: 0; }
+.badge { display: inline-block; margin-top: 18px; padding: 8px 16px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 14px; }
+.shots { display: flex; gap: 12px; overflow-x: auto; margin: 32px -20px 0; padding: 0 20px 8px; scroll-snap-type: x mandatory; }
+.shots img { height: 420px; border-radius: 18px; scroll-snap-align: start; flex: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+.card b { display: block; margin-bottom: 4px; }
+.card span { color: var(--muted); font-size: 14px; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 700; }
+details p { margin: 10px 0 2px; color: var(--muted); }
+a { color: var(--accent); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 2; }
+footer a { margin-right: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="../assets/icon.png" alt="">HULHUL</div>
+  <h1>Let it out, feel lighter</h1>
+  <p class="sub">No name. Set down what worries you, somewhere in the world.<br>There are no comments, only gentle reactions, so no one can hurt you.</p>
+  <span class="badge">Coming soon to the App Store</span>
+
+  <div class="shots">
+    <img src="../assets/en-shot1.jpg" alt="World map showing worries by country">
+    <img src="../assets/en-shot2.jpg" alt="Countries and the most shared worries this week">
+    <img src="../assets/en-shot3.jpg" alt="Writing a worry with no name">
+    <img src="../assets/en-shot4.jpg" alt="Reactions arriving on my worry">
+    <img src="../assets/en-shot5.jpg" alt="Worries that worked out">
+  </div>
+
+  <h2>Our promises</h2>
+  <div class="cards">
+    <div class="card"><b>No name, just a country</b><span>No sign-up, no name, no phone number. No one knows who wrote it.</span></div>
+    <div class="card"><b>Feelings, not comments</b><span>You can only send reactions like "Me too" and "You've got this".</span></div>
+    <div class="card"><b>Help when it's too much</b><span>If a post sounds very heavy, we show helplines for your country before it's posted.</span></div>
+  </div>
+
+  <h2>Frequently asked questions</h2>
+  <details><summary>Do people really not know who wrote it?</summary><p>Right. Each device gets an anonymous account with no name, and posts only show the country. Even the operator can't tell who wrote a post.</p></details>
+  <details><summary>I want to edit or delete my post</summary><p>In the "My worries" tab, tap ⋯ at the top right of a post to edit or delete it. When writing, choose "Gone in 1 day / 7 days / 30 days" and it deletes itself on that day.</p></details>
+  <details><summary>I saw a post that bothers me</summary><p>Tap ⋯ on the post to report it, hide it just for you, or block its author. Reported posts are reviewed within 24 hours.</p></details>
+  <details><summary>I want to turn off notifications</summary><p>Go to "My worries" → Settings and turn off reaction notifications. Notifications come at most once a day, in the evening.</p></details>
+  <details><summary>I want to delete all my data</summary><p>Settings → Delete all my data removes your posts, reactions, records and anonymous account from the server right away. Deleting only the app leaves your posts on the server, so delete your data first.</p></details>
+  <details><summary>It says I can't post</summary><p>If a post broke the rules, posting stops on that device. If you think it's a mistake, tell us via Settings → Contact.</p></details>
+  <details><summary>I'm really struggling right now</summary><p>You don't have to go through it alone. If you are in danger, call your local emergency number. You can find a helpline for your country at <a href="https://findahelpline.com">findahelpline.com</a>.</p></details>
+
+  <h2>Contact</h2>
+  <p>Use Settings → Contact in the app. Messages are anonymous, so we can't reply, but we read every one.</p>
+
+  <footer>
+    <a href="privacy">Privacy Policy</a><a href="terms">Terms of Use</a><br><a href="../" lang="ko">한국어</a><a href="../ja/" lang="ja">日本語</a>
+  </footer>
+</main>
+</body>
+</html>

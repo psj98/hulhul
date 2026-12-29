@@ -48,4 +48,4 @@ Primary: Lifestyle / Secondary: Health & Fitness
 ## URLs
 - Privacy policy: https://psj98.github.io/hulhul/en/privacy
 - Terms: https://psj98.github.io/hulhul/en/terms
-- Support: https://psj98.github.io/hulhul/
+- Support: https://psj98.github.io/hulhul/en/
