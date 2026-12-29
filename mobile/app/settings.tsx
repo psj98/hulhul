@@ -228,6 +228,14 @@ export default function Settings() {
               <Icon name="back" size={18} color={colors.muted} />
             </View>
           </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/about')} style={styles.setting}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt weight="medium">앱 정보</Txt>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="back" size={18} color={colors.muted} />
+            </View>
+          </Pressable>
           <Pressable accessibilityRole="button" onPress={wipe} style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
               <Txt weight="medium" color={colors.accent}>내 데이터 모두 지우기</Txt>

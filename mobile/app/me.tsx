@@ -106,6 +106,7 @@ export default function Me() {
   const [burst, setBurst] = useState<{ id: string; n: number } | null>(null);
 
   const total = app.myPosts.reduce((s, p) => s + p.likes, 0);
+  const resolvedN = app.myPosts.filter((p) => p.resolved).length;
   const [fresh, setFresh] = useState(0);
   useEffect(() => {
     if (!loaded) return;
@@ -179,6 +180,18 @@ export default function Me() {
             이 화면은 나만 볼 수 있어요.
           </Txt>
           {fresh > 0 && <NewLikes n={fresh} onClose={closeFresh} />}
+          {resolvedN > 0 && (
+            <View style={styles.recap}>
+              <Mongle mood="smile" size={32} />
+              <Txt size={14} style={{ flex: 1, lineHeight: 21 }}>
+                털어놓은 걱정 {app.myPosts.length}개 중{' '}
+                <Txt weight="bold" size={14} color={colors.accent}>
+                  {resolvedN}개
+                </Txt>
+                가 해결됐어요
+              </Txt>
+            </View>
+          )}
           {app.myPosts.length === 0 && (
             <View style={styles.empty}>
               <Mongle mood="sleepy" size={56} />
@@ -260,6 +273,7 @@ const styles = themed(() => ({
   menu: { flexDirection: 'row', borderRadius: 12, borderWidth: 1, borderColor: colors.cardBorder, overflow: 'hidden' },
   menuItem: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   setting: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
+  recap: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14 },
   newLikes: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.accentSoft, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
   release: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   spark: { position: 'absolute', borderRadius: 999, backgroundColor: colors.accent },
