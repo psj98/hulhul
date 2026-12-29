@@ -1,6 +1,9 @@
 # 매일 데이터베이스를 내려받아 이 저장소의 Actions 기록에 30일 동안 보관해요 (무료 요금제는 백업이 없어서)
-# 준비: Supabase → Connect → "Session pooler" 주소(비밀번호 넣은 것)를 GitHub 저장소 Settings → Secrets → Actions 에 SUPABASE_DB_URL 로 저장
-# 되살리기: 받은 hulhul.dump 를 pg_restore --clean --if-exists -d "<주소>" hulhul.dump
+# 저장소가 공개라 백업은 꼭 암호를 걸어 올려요 (암호 없이는 아무도 못 열어요)
+# 준비: GitHub 저장소 Settings → Secrets → Actions 에 두 개 저장
+#   SUPABASE_DB_URL: Supabase → Connect → "Session pooler" 주소 (비밀번호 넣은 것)
+#   BACKUP_PASSWORD: 백업 파일 암호 (아무 긴 문장, 잊으면 백업을 못 열어요)
+# 되살리기: gpg -d hulhul.dump.gpg > hulhul.dump && pg_restore --clean --if-exists -d "<주소>" hulhul.dump
 name: backup
 on:
   schedule:
@@ -14,8 +17,9 @@ jobs:
         id: s
         env:
           DB: ${{ secrets.SUPABASE_DB_URL }}
+          PW: ${{ secrets.BACKUP_PASSWORD }}
         run: |
-          if [ -z "$DB" ]; then echo "::warning::SUPABASE_DB_URL 이 아직 없어서 백업을 건너뛰어요"; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$DB" ] || [ -z "$PW" ]; then echo "::warning::SUPABASE_DB_URL 또는 BACKUP_PASSWORD 가 아직 없어서 백업을 건너뛰어요"; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
       - name: Install pg_dump 17
         if: steps.s.outputs.ok == '1'
         run: |
@@ -27,12 +31,15 @@ jobs:
         if: steps.s.outputs.ok == '1'
         env:
           DB: ${{ secrets.SUPABASE_DB_URL }}
+          PW: ${{ secrets.BACKUP_PASSWORD }}
         run: |
           /usr/lib/postgresql/17/bin/pg_dump "$DB" -Fc --no-owner --no-privileges -n public -n auth -f hulhul.dump
-          ls -lh hulhul.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 -o hulhul.dump.gpg hulhul.dump <<< "$PW"
+          rm hulhul.dump
+          ls -lh hulhul.dump.gpg
       - uses: actions/upload-artifact@v4
         if: steps.s.outputs.ok == '1'
         with:
           name: hulhul-db-${{ github.run_number }}
-          path: hulhul.dump
+          path: hulhul.dump.gpg
           retention-days: 30
