@@ -4,7 +4,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api, PAGE, FeedPost, Reaction } from '../../src/api';
 import { applyReaction, PostCard } from '../../src/components/PostCard';
-import { Button, Chip, Icon, IconButton, Txt } from '../../src/components/ui';
+import { Button, Chip, Icon, IconButton, Txt, Skeleton } from '../../src/components/ui';
 import { Topic, TOPICS } from '../../src/data/mock';
 import { FEED_T } from '../../src/feedText';
 import { Mongle, Offline } from '../../src/components/Mongle';
@@ -81,11 +81,7 @@ export default function TopicFeed() {
           ))}
           <Chip label={t.resolved} on={resolved} onPress={() => router.setParams({ id: 'resolved' })} />
         </View>
-        {status === 'loading' && (
-          <Txt size={14} color={colors.muted}>
-            {t.loading}
-          </Txt>
-        )}
+        {status === 'loading' && <Skeleton />}
         {status === 'fail' && <Offline text={t.fail} retryLabel={t.retry} onRetry={() => (setStatus('loading'), setTick((n) => n + 1))} />}
         {status === 'ok' && posts.length === 0 && (
           <View style={{ alignItems: 'center', gap: 12, paddingVertical: 32 }}>

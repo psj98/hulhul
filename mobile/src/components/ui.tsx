@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, DimensionValue, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { colors, fonts, themed } from '../theme';
+import { tr } from '../i18n';
 
 type TxtProps = TextProps & { weight?: 'body' | 'medium' | 'bold' | 'title' | 'logo'; size?: number; color?: string };
 
@@ -175,3 +176,34 @@ const styles = themed(() => ({
   sheet: { backgroundColor: colors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28, gap: 12 },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 4, backgroundColor: colors.handle },
 }));
+
+/** 불러오는 동안 글 카드 모양의 회색 틀을 보여 줘요 (천천히 깜빡여요, '동작 줄이기'면 멈춰 있어요) */
+export function Skeleton({ count = 3 }: { count?: number }) {
+  const v = useRef(new Animated.Value(0.5)).current;
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | undefined;
+    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (reduce) return;
+      const step = (to: number) => Animated.timing(v, { toValue: to, duration: 700, easing: Easing.inOut(Easing.ease), useNativeDriver: Platform.OS !== 'web' });
+      loop = Animated.loop(Animated.sequence([step(1), step(0.5)]));
+      loop.start();
+    });
+    return () => loop?.stop();
+  }, [v]);
+  const bar = (w: DimensionValue, h = 12) => <View style={{ width: w, height: h, borderRadius: 6, backgroundColor: colors.land }} />;
+  return (
+    <Animated.View style={{ gap: 12, opacity: v }} accessible accessibilityLabel={tr('불러오는 중', 'Loading', '読み込み中')} accessibilityRole="progressbar">
+      {Array.from({ length: count }, (_, i) => (
+        <View key={i} style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 10 }}>
+          {bar('35%', 10)}
+          {bar('95%')}
+          {bar(i % 2 ? '60%' : '80%')}
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+            {bar(64, 30)}
+            {bar(64, 30)}
+          </View>
+        </View>
+      ))}
+    </Animated.View>
+  );
+}

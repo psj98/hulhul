@@ -35,10 +35,17 @@ export function openScreenFromNotifications(): () => void {
   let live = true;
   import('expo-notifications').then((N) => {
     if (!live) return;
-    sub = N.addNotificationResponseReceivedListener((r) => {
-      const url = r.notification.request.content.data?.url;
-      if (typeof url === 'string' && url.startsWith('/')) router.push(url as never);
-    });
+    let last = '';
+    const open = (r: { notification: { request: { identifier: string; content: { data?: Record<string, unknown> } } } } | null) => {
+      const url = r?.notification.request.content.data?.url;
+      if (!r || r.notification.request.identifier === last || typeof url !== 'string' || !url.startsWith('/')) return;
+      last = r.notification.request.identifier;
+      N.clearLastNotificationResponse(); // 다음에 앱을 열 때 같은 화면으로 또 가지 않게
+      router.push(url as never);
+    };
+    sub = N.addNotificationResponseReceivedListener(open);
+    // 앱이 꺼져 있을 때 알림을 눌러 열면, 그 알림은 위 듣기가 시작되기 전에 와서 따로 확인해요
+    N.getLastNotificationResponseAsync().then((r) => live && open(r)).catch(() => {});
   });
   return () => {
     live = false;

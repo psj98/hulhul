@@ -119,6 +119,8 @@ export const api = {
   isAdmin: () => rpc<boolean>('is_admin'),
   adminReports: () => rpc<AdminReport[]>('admin_reports'),
   adminRecentPosts: () => rpc<AdminReport[]>('admin_recent_posts'),
+  logCrisis: (kind: 'shown' | 'called' | 'posted' | 'edited') => rpc('log_crisis', { p_kind: kind }).catch(() => {}),
+  adminCrisisStats: () => rpc<Partial<Record<'shown' | 'called' | 'posted' | 'edited', number>>>('admin_crisis_stats'),
   adminCountryStats: () => rpc<{ country: string; posts: number; reports: number }[]>('admin_country_stats'),
   adminSetHidden: (id: string, hidden: boolean) => rpc<void>('admin_set_hidden', { p_post: id, p_hidden: hidden }),
   /** 이 글을 쓴 사람의 글을 나에게서 모두 안 보이게 해요 */

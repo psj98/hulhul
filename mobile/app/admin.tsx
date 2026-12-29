@@ -3,7 +3,7 @@ import { Alert, Platform, ScrollView, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AdminReport, api, minutesAgo, supabase } from '../src/api';
-import { Button, Icon, IconButton, Txt } from '../src/components/ui';
+import { Button, Icon, IconButton, Txt, Skeleton } from '../src/components/ui';
 import { countryName } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
@@ -27,7 +27,7 @@ const ago = (iso: string) => {
 // 운영자 화면: 신고된 글을 보고 숨기거나 되살려요. 세계 지도 화면의 HULHUL 글자를 길게 누르면 열려요.
 export default function Admin() {
   const [state, setState] = useState<
-    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: Awaited<ReturnType<typeof api.adminFeedback>>; banned: Awaited<ReturnType<typeof api.adminBanned>>; stats: Record<string, number>; errors: Awaited<ReturnType<typeof api.adminErrors>>; recent: AdminReport[]; byCountry: Awaited<ReturnType<typeof api.adminCountryStats>> }
+    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: Awaited<ReturnType<typeof api.adminFeedback>>; banned: Awaited<ReturnType<typeof api.adminBanned>>; stats: Record<string, number>; errors: Awaited<ReturnType<typeof api.adminErrors>>; recent: AdminReport[]; byCountry: Awaited<ReturnType<typeof api.adminCountryStats>>; crisis: Awaited<ReturnType<typeof api.adminCrisisStats>> }
   >({ kind: 'loading' });
 
   const { ready } = useApp();
@@ -38,8 +38,8 @@ export default function Admin() {
         const { data } = await supabase.auth.getUser();
         return setState({ kind: 'denied', myId: data.user?.id ?? '' });
       }
-      const [rows, feedback, stats, errors, banned, recent, byCountry] = await Promise.all([api.adminReports(), api.adminFeedback(), api.adminStats(), api.adminErrors(), api.adminBanned(), api.adminRecentPosts(), api.adminCountryStats()]);
-      setState({ kind: 'ok', rows, feedback, stats, errors, banned, recent, byCountry });
+      const [rows, feedback, stats, errors, banned, recent, byCountry, crisis] = await Promise.all([api.adminReports(), api.adminFeedback(), api.adminStats(), api.adminErrors(), api.adminBanned(), api.adminRecentPosts(), api.adminCountryStats(), api.adminCrisisStats()]);
+      setState({ kind: 'ok', rows, feedback, stats, errors, banned, recent, byCountry, crisis });
     } catch (e) {
       setState({ kind: 'error', msg: (e as Error).message });
     }
@@ -112,7 +112,7 @@ export default function Admin() {
         </Txt>
       </View>
       <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 24 }}>
-        {state.kind === 'loading' && <Txt color={colors.muted}>불러오는 중…</Txt>}
+        {state.kind === 'loading' && <Skeleton />}
         {state.kind === 'error' && <Txt color={colors.accent}>불러오지 못했어요: {state.msg}</Txt>}
         {state.kind === 'denied' && (
           <View style={styles.card}>
@@ -137,6 +137,16 @@ export default function Admin() {
                 </Txt>
               </View>
             ))}
+          </View>
+        )}
+        {state.kind === 'ok' && (
+          <View style={styles.card}>
+            <Txt weight="bold" size={14}>
+              최근 7일 위기 화면
+            </Txt>
+            <Txt size={14}>
+              뜸 {state.crisis.shown ?? 0} · 상담 번호 누름 {state.crisis.called ?? 0} · 글 고침 {state.crisis.edited ?? 0} · 그래도 올림 {state.crisis.posted ?? 0}
+            </Txt>
           </View>
         )}
         {state.kind === 'ok' && state.byCountry.length > 0 && (

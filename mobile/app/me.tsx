@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Alert, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MyPost, REACTIONS } from '../src/api';
 import { TabBar } from '../src/components/TabBar';
-import { Button, Icon, IconButton, Txt } from '../src/components/ui';
+import { Button, Icon, IconButton, Skeleton, Txt } from '../src/components/ui';
 import { TOPICS } from '../src/data/mock';
 import { FEED_T } from '../src/feedText';
 import { useApp } from '../src/state';
@@ -102,7 +103,8 @@ export default function Me() {
   const app = useApp();
   const { ready, refreshMine } = app;
   const [loaded, setLoaded] = useState(false); // 서버에서 내 글을 새로 받은 뒤에만 새 공감을 세요
-  useFocusEffect(useCallback(() => { if (ready) refreshMine().then(() => setLoaded(true), () => {}); }, [ready, refreshMine]));
+  const [tried, setTried] = useState(false); // 처음 불러오기가 끝나기 전엔 빈 화면 대신 회색 틀을 보여 줘요
+  useFocusEffect(useCallback(() => { if (ready) refreshMine().then(() => setLoaded(true), () => {}).finally(() => setTried(true)); }, [ready, refreshMine]));
   const [menu, setMenu] = useState<string | null>(null);
   const [burst, setBurst] = useState<{ id: string; n: number } | null>(null);
 
@@ -139,6 +141,7 @@ export default function Me() {
   const resolve = (p: MyPost) => {
     if (!p.resolved) {
       setBurst({ id: p.id, n: (burst?.n ?? 0) + 1 });
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       app.say(tr('해결됐다니 다행이에요. "해결된 이야기"에 함께 실려요', 'So glad it worked out. It now appears in "Resolved stories"', '解決してよかったです。「解決したお話」に載ります'));
     }
     app.toggleResolved(p.id).catch(() => Alert.alert(tr('저장하지 못했어요. 다시 시도해 주세요.', "Couldn't save. Please try again.", '保存できませんでした。もう一度お試しください。')));
@@ -193,7 +196,8 @@ export default function Me() {
               </Txt>
             </View>
           )}
-          {app.myPosts.length === 0 && (
+          {!tried && app.myPosts.length === 0 && <Skeleton count={2} />}
+          {tried && app.myPosts.length === 0 && (
             <View style={styles.empty}>
               <Mongle mood="sleepy" size={56} />
               <Txt size={15} color={colors.textSoft} style={{ lineHeight: 24, textAlign: 'center' }}>

@@ -3,7 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Button, Chip, CodeBadge, Enter, Icon, IconButton, Txt } from '../../src/components/ui';
+import { Button, Chip, CodeBadge, Enter, Icon, IconButton, Txt, Skeleton } from '../../src/components/ui';
 import { api, PAGE, FeedPost, Reaction } from '../../src/api';
 import { MapShape } from '../../src/components/BubbleMap';
 import { applyReaction, PostCard } from '../../src/components/PostCard';
@@ -110,7 +110,7 @@ export default function Country() {
               {name}
             </Txt>
           </View>
-          <Txt size={14} color={colors.muted}>
+          <Txt size={14} color={colors.muted} style={{ opacity: status === 'loading' ? 0 : 1 }}>
             <Txt weight="bold" size={14} color={colors.accent}>
               {t.count(fmt(total))}
             </Txt>
@@ -135,11 +135,7 @@ export default function Country() {
         </View>
 
         <View style={{ paddingHorizontal: 20, gap: 12 }}>
-          {status === 'loading' && (
-            <Txt size={14} color={colors.muted}>
-              {t.loading}
-            </Txt>
-          )}
+          {status === 'loading' && <Skeleton />}
           {status === 'fail' && <Offline text={t.fail} retryLabel={t.retry} onRetry={() => (setStatus('loading'), setTick((n) => n + 1))} />}
           {status === 'ok' && posts.length === 0 && (
             <View style={styles.empty}>
