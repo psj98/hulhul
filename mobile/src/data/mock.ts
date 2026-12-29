@@ -121,6 +121,8 @@ export function regionBubbles(id: RegionId, counts: Record<string, number>, lang
 // mhlw.go.jp·since2011.net(よりそい), lifeline.org.au, telefonseelsorge.de. 바뀔 수 있으니 출시 전과 해마다 다시 확인해요.
 // 2026-12-29 추가: mohw.gov.tw(1925), sante.gouv.fr(3114), sanidad.gob.es(024), cvv.org.br(188), 1737.org.nz, sos.org.sg(1767),
 // pib.gov.in·mohfw(Tele MANAS 14416), 멕시코 Línea de la Vida(800 911 2000)는 정부 산하 CONASAMA 운영, 여러 공공 안내로 확인.
+// 2026-12-30 추가: doh.gov.ph(NCMH 1553), kemkes.go.id(Healing119 = 119 내선 8), thailand.go.th·정신보건국(1323), telefonoamico.it(9~24시), 113.nl.
+// 베트남은 보건부 공식 상담 번호를 찾지 못해서 넣지 않았어요 (findahelpline 안내).
 // 여기에 없는 나라는 위기 화면에서 findahelpline.com 으로 안내해요.
 export type Helpline = { name: string; number: string; note: string; tel: string };
 export const HELPLINES: Record<string, Helpline[]> = {
@@ -189,6 +191,26 @@ export const HELPLINES: Record<string, Helpline[]> = {
   MX: [
     { name: 'Línea de la Vida', number: '800 911 2000', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '8009112000' },
     { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '911', note: tr('응급', 'Emergency', '緊急'), tel: '911' },
+  ],
+  PH: [
+    { name: 'NCMH Crisis Hotline', number: '1553', note: tr('24시간 · 휴대폰은 0917-899-8727', '24 hours · from mobile: 0917-899-8727', '24時間・携帯からは0917-899-8727'), tel: '1553' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '911', note: tr('응급', 'Emergency', '緊急'), tel: '911' },
+  ],
+  ID: [
+    { name: 'Healing119', number: '119 (ext. 8)', note: tr('무료 · 연결되면 8번', 'Free · press 8 when connected', '無料・つながったら8番'), tel: '119,8' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
+  ],
+  TH: [
+    { name: '1323', number: '1323', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '1323' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '1669', note: tr('응급', 'Emergency', '緊急'), tel: '1669' },
+  ],
+  IT: [
+    { name: 'Telefono Amico Italia', number: '02 2327 2327', note: tr('매일 9~24시', 'Daily 9am–midnight', '毎日9〜24時'), tel: '0223272327' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
+  ],
+  NL: [
+    { name: '113 Zelfmoordpreventie', number: '0800-0113', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '08000113' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
   ],
 };
 export const HELPLINE_FINDER = 'https://findahelpline.com';

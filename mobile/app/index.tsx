@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { AGREED_KEY, UPDATED } from '../src/legal';
@@ -7,7 +7,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { Button, Icon, Txt } from '../src/components/ui';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
-import { tr } from '../src/i18n';
+import { LANG, switchLang, tr } from '../src/i18n';
 
 const PROMISES = [
   { icon: 'lock' as const, title: tr('이름 없이, 나라만', 'No name, just your country', '名前なし、国だけ'), desc: tr('누가 썼는지 아무도 몰라요', 'No one knows who wrote it', '誰が書いたか誰にも分かりません') },
@@ -38,10 +38,16 @@ export default function Onboarding() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.top}>
-        <View style={styles.lang}>
+        {/* 누를 때마다 한국어 → English → 日本語 순서로 바뀌어요 */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('언어 바꾸기, 지금 한국어', 'Change language, now English', '言語を変える、今は日本語')}
+          onPress={() => switchLang(LANG === 'ko' ? 'en' : LANG === 'en' ? 'ja' : 'ko')}
+          style={styles.lang}
+        >
           <Icon name="globe" size={18} />
           <Txt size={14}>{tr('한국어', 'English', '日本語')}</Txt>
-        </View>
+        </Pressable>
       </View>
 
       <Svg width="100%" height={220} viewBox="0 0 342 230">

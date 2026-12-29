@@ -27,7 +27,7 @@ const ago = (iso: string) => {
 // 운영자 화면: 신고된 글을 보고 숨기거나 되살려요. 세계 지도 화면의 HULHUL 글자를 길게 누르면 열려요.
 export default function Admin() {
   const [state, setState] = useState<
-    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: Awaited<ReturnType<typeof api.adminFeedback>>; banned: Awaited<ReturnType<typeof api.adminBanned>>; stats: Record<string, number>; errors: Awaited<ReturnType<typeof api.adminErrors>> }
+    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: Awaited<ReturnType<typeof api.adminFeedback>>; banned: Awaited<ReturnType<typeof api.adminBanned>>; stats: Record<string, number>; errors: Awaited<ReturnType<typeof api.adminErrors>>; recent: AdminReport[]; byCountry: Awaited<ReturnType<typeof api.adminCountryStats>> }
   >({ kind: 'loading' });
 
   const { ready } = useApp();
@@ -38,8 +38,8 @@ export default function Admin() {
         const { data } = await supabase.auth.getUser();
         return setState({ kind: 'denied', myId: data.user?.id ?? '' });
       }
-      const [rows, feedback, stats, errors, banned] = await Promise.all([api.adminReports(), api.adminFeedback(), api.adminStats(), api.adminErrors(), api.adminBanned()]);
-      setState({ kind: 'ok', rows, feedback, stats, errors, banned });
+      const [rows, feedback, stats, errors, banned, recent, byCountry] = await Promise.all([api.adminReports(), api.adminFeedback(), api.adminStats(), api.adminErrors(), api.adminBanned(), api.adminRecentPosts(), api.adminCountryStats()]);
+      setState({ kind: 'ok', rows, feedback, stats, errors, banned, recent, byCountry });
     } catch (e) {
       setState({ kind: 'error', msg: (e as Error).message });
     }
@@ -84,6 +84,23 @@ export default function Admin() {
     Alert.alert('작성자를 정지할까요?', msg, [{ text: '취소', style: 'cancel' }, { text: '정지', style: 'destructive', onPress: go }]);
   };
 
+  // 신고된 글과 최근 글이 같은 카드를 써요
+  const postCard = (r: AdminReport, meta: string) => (
+            <View key={r.id} style={[styles.card, r.hidden && { opacity: 0.6 }]}>
+              <Txt size={12} color={colors.muted}>
+                {meta}
+              </Txt>
+              <Txt style={{ lineHeight: 23 }}>{r.body}</Txt>
+              <Button
+                label={r.hidden ? '숨김 풀기' : '모두에게서 숨기기'}
+                variant={r.hidden ? 'outline' : 'accent'}
+                onPress={() => toggle(r)}
+                style={{ alignSelf: 'flex-start', height: 38, borderRadius: 999, paddingHorizontal: 14 }}
+              />
+              <Button label="작성자 정지" variant="outline" onPress={() => ban(r)} style={{ alignSelf: 'flex-start', height: 38, borderRadius: 999, paddingHorizontal: 14 }} />
+            </View>
+  );
+
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.top}>
@@ -122,6 +139,18 @@ export default function Admin() {
             ))}
           </View>
         )}
+        {state.kind === 'ok' && state.byCountry.length > 0 && (
+          <View style={styles.card}>
+            <Txt weight="bold" size={14}>
+              최근 7일 나라별 글
+            </Txt>
+            {state.byCountry.map((c) => (
+              <Txt key={c.country} size={14} color={c.reports > 0 ? colors.accent : colors.text}>
+                {countryName(c.country)} · 글 {c.posts}개{c.reports > 0 ? ` · 신고 ${c.reports}건` : ''}
+              </Txt>
+            ))}
+          </View>
+        )}
         {state.kind === 'ok' && (
           <Txt weight="title" size={18} style={{ marginTop: 12 }} accessibilityRole="header">
             신고된 글
@@ -129,21 +158,15 @@ export default function Admin() {
         )}
         {state.kind === 'ok' && state.rows.length === 0 && <Txt color={colors.muted}>신고된 글이 없어요.</Txt>}
         {state.kind === 'ok' &&
-          state.rows.map((r) => (
-            <View key={r.id} style={[styles.card, r.hidden && { opacity: 0.6 }]}>
-              <Txt size={12} color={colors.muted}>
-                {countryName(r.country)} · 신고 {r.reports}건 · {r.reasons.map((x) => REASON[x] ?? x).join(', ')} · {ago(r.last_report)}
-              </Txt>
-              <Txt style={{ lineHeight: 23 }}>{r.body}</Txt>
-              <Button
-                label={r.hidden ? '숨김 풀기' : '모두에게서 숨기기'}
-                variant={r.hidden ? 'outline' : 'accent'}
-                onPress={() => toggle(r)}
-                style={{ alignSelf: 'flex-start', height: 38, borderRadius: 999, paddingHorizontal: 14 }}
-              />
-              <Button label="작성자 정지" variant="outline" onPress={() => ban(r)} style={{ alignSelf: 'flex-start', height: 38, borderRadius: 999, paddingHorizontal: 14 }} />
-            </View>
-          ))}
+          state.rows.map((r) => postCard(r, `${countryName(r.country)} · 신고 ${r.reports}건 · ${r.reasons.map((x) => REASON[x] ?? x).join(', ')} · ${ago(r.last_report)}`))}
+        {state.kind === 'ok' && (
+          <Txt weight="title" size={18} style={{ marginTop: 12 }} accessibilityRole="header">
+            최근 글 (50개)
+          </Txt>
+        )}
+        {state.kind === 'ok' && state.recent.length === 0 && <Txt color={colors.muted}>아직 글이 없어요.</Txt>}
+        {state.kind === 'ok' &&
+          state.recent.map((r) => postCard(r, `${countryName(r.country)} · ${ago(r.created_at)}${r.reports ? ` · 신고 ${r.reports}건` : ''}${r.hidden ? ' · 숨김' : ''}`))}
         {state.kind === 'ok' && (
           <Txt weight="title" size={18} style={{ marginTop: 12 }} accessibilityRole="header">
             받은 문의

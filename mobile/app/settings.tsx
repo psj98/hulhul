@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, DevSettings, Platform, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Alert, DevSettings, Platform, Pressable, ScrollView, Share, Switch, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import * as SecureStore from 'expo-secure-store';
 import { AGREED_KEY } from '../src/legal';
@@ -11,7 +11,8 @@ import { Chip, Icon, IconButton, Txt } from '../src/components/ui';
 import { api } from '../src/api';
 import { useApp } from '../src/state';
 import { colors, DEFAULT_PALETTE, PALETTES, themed } from '../src/theme';
-import { LANG, LANG_KEY, tr } from '../src/i18n';
+import { TOPICS } from '../src/data/mock';
+import { LANG, LANG_KEY, switchLang, tr } from '../src/i18n';
 
 const ORDER = ['mong', 'moon', 'night', 'candle', 'sea', 'plum'] as const;
 
@@ -52,10 +53,35 @@ export default function Settings() {
   const chosen = kv.get(LANG_KEY);
   const pickLang = async (l: string | null) => {
     if (l === chosen) return;
-    l ? kv.set(LANG_KEY, l) : kv.remove(LANG_KEY);
     if (app.notify) await api.setPush(null, true, (l ?? LANG) as typeof LANG).catch(() => {});
-    if (Platform.OS === 'web') return window.location.reload();
-    await Updates.reloadAsync().catch(() => DevSettings.reload());
+    await switchLang(l as typeof LANG | null);
+  };
+  // 내 글 내보내기 (내 데이터 받을 권리): 글자로 만들어 공유 창(폰) 또는 파일 받기(웹)로 줘요
+  const exportPosts = async () => {
+    try {
+      const posts = await api.myPosts();
+      const text = [
+        tr('훌훌 - 내가 쓴 걱정', 'HULHUL - My worries', 'フルフル - 自分の心配') + ` (${new Date().toLocaleDateString()})`,
+        ...posts.map((p) =>
+          [
+            `${new Date(p.created_at).toLocaleString()} · ${TOPICS.find((t) => t.id === p.topic)?.[LANG] ?? p.topic}${p.resolved ? ' · ' + tr('해결됨', 'Resolved', '解決済み') : ''}`,
+            p.body,
+            `${tr('공감', 'Reactions', 'リアクション')} ${p.likes}`,
+          ].join('\n'),
+        ),
+      ].join('\n\n');
+      const none = tr('아직 쓴 글이 없어요', "You haven't posted yet", 'まだ投稿がありません');
+      if (!posts.length) return Platform.OS === 'web' ? window.alert(none) : Alert.alert(none);
+      if (Platform.OS === 'web') {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        a.download = 'hulhul-my-posts.txt';
+        return a.click();
+      }
+      await Share.share({ message: text });
+    } catch (e) {
+      Alert.alert(tr('불러오지 못했어요', "Couldn't load", '読み込めませんでした'), (e as Error).message);
+    }
   };
   const wipe = () => {
     const go = async () => {
@@ -250,6 +276,17 @@ export default function Settings() {
           <Pressable accessibilityRole="button" onPress={() => router.push('/about')} style={styles.setting}>
             <View style={{ flex: 1, gap: 2 }}>
               <Txt weight="medium">{tr('앱 정보', 'About', 'アプリ情報')}</Txt>
+            </View>
+            <View style={{ transform: [{ rotate: '180deg' }] }}>
+              <Icon name="back" size={18} color={colors.muted} />
+            </View>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={exportPosts} style={styles.setting}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt weight="medium">{tr('내 글 내보내기', 'Export my posts', '自分の投稿を書き出す')}</Txt>
+              <Txt size={13} color={colors.muted}>
+                {tr('내가 쓴 걱정을 글자 파일로 받아요', 'Get the worries you wrote as a text file', '書いた心配をテキストで受け取ります')}
+              </Txt>
             </View>
             <View style={{ transform: [{ rotate: '180deg' }] }}>
               <Icon name="back" size={18} color={colors.muted} />

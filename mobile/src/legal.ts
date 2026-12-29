@@ -1,5 +1,5 @@
 // 이용약관·개인정보처리방침. 바꾸면 UPDATED 날짜도 바꿔요. 같은 글을 docs/ 에도 둬서 앱스토어 링크로 써요 (scripts/make-legal-docs.ts).
-export const UPDATED = '2026년 12월 29일';
+export const UPDATED = '2026년 12월 30일';
 /** 동의한 약관 날짜를 저장하는 키 (데이터를 모두 지우면 같이 지워서 시작 안내가 다시 떠요) */
 export const AGREED_KEY = 'agreed';
 
@@ -84,15 +84,23 @@ export const PRIVACY: LegalDoc = {
     },
     {
       h: '5. 지우기',
-      p: ['설정 → 내 데이터 모두 지우기를 누르면 내 글, 공감, 신고, 차단, 알림 토큰, 문의, 익명 계정이 바로 지워져요.', '앱만 지우면 서버의 글은 남아요. 먼저 내 데이터를 지운 뒤 앱을 지워 주세요.'] },
-    { h: '6. 어린이', p: ['훌훌은 만 14세 이상이 쓰는 앱이에요.'] },
-    { h: '7. 문의', p: ['개인정보 관련 문의는 설정 → 문의하기로 보내 주세요.'] },
+      p: ['설정 → 내 데이터 모두 지우기를 누르면 내 글, 공감, 신고, 차단, 알림 토큰, 문의, 익명 계정이 바로 지워져요.', '앱만 지우면 서버의 글은 남아요. 먼저 내 데이터를 지운 뒤 앱을 지워 주세요.', '설정 → 내 글 내보내기로 내가 쓴 글을 언제든 글자 파일로 받을 수 있어요.'] },
+    {
+      h: '6. 내 권리',
+      p: [
+        '내 데이터를 보고(내보내기), 고치고(글 고치기), 지우고(내 데이터 모두 지우기), 처리를 멈춰 달라고 할 수 있어요. 앱에서 바로 하거나 문의하기로 요청해 주세요.',
+        '글을 보여 주는 건 앱을 쓰기 위한 약속(이용약관)에 따른 것이고, 신고 확인·정지·오류 기록은 모두를 안전하게 지키기 위한 정당한 이익에 따른 거예요.',
+        '유럽(EU·영국)에 산다면, 사는 나라의 개인정보 감독기관에 불만을 낼 수도 있어요.',
+      ],
+    },
+    { h: '7. 어린이', p: ['훌훌은 만 14세 이상이 쓰는 앱이에요.'] },
+    { h: '8. 문의', p: ['개인정보 관련 문의는 설정 → 문의하기로 보내 주세요.'] },
   ],
 };
 
 // 영어·일본어판. 한국어판을 고치면 여기도 같은 뜻으로 고쳐요 (어긋나면 한국어판이 기준이에요)
-export const UPDATED_EN = 'December 29, 2026';
-export const UPDATED_JA = '2026年12月29日';
+export const UPDATED_EN = 'December 30, 2026';
+export const UPDATED_JA = '2026年12月30日';
 
 export const TERMS_EN: LegalDoc = {
   title: 'Terms of Use',
@@ -173,10 +181,18 @@ export const PRIVACY_EN: LegalDoc = {
     },
     {
       h: '5. Deleting your data',
-      p: ['Settings → Delete all my data immediately deletes your posts, reactions, reports, blocks, push token, messages and anonymous account.', 'Deleting only the app leaves your posts on the server. Please delete your data first, then the app.'],
+      p: ['Settings → Delete all my data immediately deletes your posts, reactions, reports, blocks, push token, messages and anonymous account.', 'Deleting only the app leaves your posts on the server. Please delete your data first, then the app.', 'Settings → Export my posts gives you everything you wrote as a text file, at any time.'],
     },
-    { h: '6. Children', p: ['HULHUL is for people aged 14 and over.'] },
-    { h: '7. Contact', p: ['For privacy questions, please write to us from Settings → Contact.'] },
+    {
+      h: '6. Your rights',
+      p: [
+        'You can access (export), correct (edit), and erase (delete all my data) your data, and ask us to restrict or stop processing it. Do it in the app, or ask via Settings → Contact.',
+        'We show your posts to provide the app you agreed to use (performance of a contract). Reviewing reports, suspensions and error logs are based on our legitimate interest in keeping everyone safe.',
+        'If you live in the EU or UK, you can also complain to your local data protection authority.',
+      ],
+    },
+    { h: '7. Children', p: ['HULHUL is for people aged 14 and over.'] },
+    { h: '8. Contact', p: ['For privacy questions, please write to us from Settings → Contact.'] },
   ],
 };
 
@@ -246,9 +262,17 @@ export const PRIVACY_JA: LegalDoc = {
         '停止の記録とその端末番号は、再投稿を防ぐために保存されます。',
       ],
     },
-    { h: '5. 削除', p: ['設定 → データをすべて削除を押すと、投稿、リアクション、通報、ブロック、通知トークン、お問い合わせ、匿名アカウントがすぐに削除されます。', 'アプリだけを削除すると、サーバーの投稿は残ります。先にデータを削除してからアプリを削除してください。'] },
-    { h: '6. 子ども', p: ['HULHULは14歳以上の方向けのアプリです。'] },
-    { h: '7. お問い合わせ', p: ['プライバシーに関するお問い合わせは、設定 → お問い合わせからご連絡ください。'] },
+    { h: '5. 削除', p: ['設定 → データをすべて削除を押すと、投稿、リアクション、通報、ブロック、通知トークン、お問い合わせ、匿名アカウントがすぐに削除されます。', 'アプリだけを削除すると、サーバーの投稿は残ります。先にデータを削除してからアプリを削除してください。', '設定 → 自分の投稿を書き出す から、書いた投稿をいつでもテキストで受け取れます。'] },
+    {
+      h: '6. あなたの権利',
+      p: [
+        '自分のデータの閲覧（書き出し）、訂正（投稿の編集）、削除（データをすべて削除）、処理の停止を求めることができます。アプリから直接、または 設定 → お問い合わせ からご依頼ください。',
+        '投稿の表示はアプリ利用の約束（利用規約）に基づき、通報の確認・停止・エラー記録はみんなの安全を守るための正当な利益に基づいています。',
+        'EU・英国にお住まいの場合は、お住まいの国のデータ保護機関に苦情を申し立てることもできます。',
+      ],
+    },
+    { h: '7. 子ども', p: ['HULHULは14歳以上の方向けのアプリです。'] },
+    { h: '8. お問い合わせ', p: ['プライバシーに関するお問い合わせは、設定 → お問い合わせからご連絡ください。'] },
   ],
 };
 

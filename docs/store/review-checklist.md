@@ -73,3 +73,12 @@ Safety: when a post contains self-harm language, the app shows local crisis hotl
 
 Account deletion: Settings → Delete all my data.
 ```
+
+## 출시 빌드 순서 (애플 개발자 계정이 생기면)
+
+빌드 번호는 EAS가 빌드마다 자동으로 올려요 (`eas.json` production `autoIncrement`). 앱 버전(1.0.0)은 `app.json` 에서 직접 올려요.
+
+1. `cd mobile && npx eas-cli build --platform ios --profile production` (처음엔 애플 계정으로 로그인하고 인증서를 만들도록 물어봐요)
+2. `npx eas-cli submit --platform ios --latest` → App Store Connect 의 TestFlight 에 올라가요
+3. 출시 뒤 앱 고침은 `npx eas-cli update --branch production` 으로 보내요 (지금까지 쓰던 `preview` 는 시험용)
+4. 출시하면 서버 `app_config.store_url` 에 App Store 주소를 넣어요 (업데이트 안내 버튼이 이 주소로 가요)
