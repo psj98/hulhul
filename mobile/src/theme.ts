@@ -1,6 +1,6 @@
 import { ImageStyle, Platform, StyleSheet, TextStyle, ViewStyle } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { tr } from './i18n';
+import { LANG, tr } from './i18n';
 
 // HULHUL 색. 화면 코드에는 색을 직접 쓰지 않고 여기 이름만 써요 (색 후보를 바꿔 끼울 수 있게).
 type Palette = {
@@ -153,10 +153,8 @@ export function themed<const T extends Record<string, ViewStyle | TextStyle | Im
   });
 }
 
-export const fonts = {
-  title: 'Jua_400Regular',
-  body: 'IBMPlexSansKR_400Regular',
-  medium: 'IBMPlexSansKR_500Medium',
-  bold: 'IBMPlexSansKR_700Bold',
-  logo: 'Jua_400Regular',
-};
+// 일본어는 Jua·IBM Plex KR 에 가나가 없어서 같은 둥근 느낌의 M PLUS Rounded 1c 로 써요 (굵기 2개만 넣어 앱 크기를 아껴요)
+export const fonts =
+  LANG === 'ja'
+    ? { title: 'MPLUSRounded1c_800ExtraBold', body: 'MPLUSRounded1c_400Regular', medium: 'MPLUSRounded1c_400Regular', bold: 'MPLUSRounded1c_800ExtraBold', logo: 'Jua_400Regular' }
+    : { title: 'Jua_400Regular', body: 'IBMPlexSansKR_400Regular', medium: 'IBMPlexSansKR_500Medium', bold: 'IBMPlexSansKR_700Bold', logo: 'Jua_400Regular' };

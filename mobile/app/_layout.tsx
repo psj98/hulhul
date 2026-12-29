@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Jua_400Regular } from '@expo-google-fonts/jua';
+import { MPLUSRounded1c_400Regular, MPLUSRounded1c_800ExtraBold } from '@expo-google-fonts/m-plus-rounded-1c';
 import { IBMPlexSansKR_400Regular, IBMPlexSansKR_500Medium, IBMPlexSansKR_700Bold } from '@expo-google-fonts/ibm-plex-sans-kr';
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -12,7 +13,7 @@ import { openScreenFromNotifications } from '../src/push';
 import { logError, watchErrors } from '../src/errors';
 import { colors } from '../src/theme';
 import { Offline } from '../src/components/Mongle';
-import { tr } from '../src/i18n';
+import { LANG, tr } from '../src/i18n';
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -20,6 +21,7 @@ export default function RootLayout() {
     IBMPlexSansKR_500Medium,
     IBMPlexSansKR_700Bold,
     Jua_400Regular,
+    ...(LANG === 'ja' ? { MPLUSRounded1c_400Regular, MPLUSRounded1c_800ExtraBold } : {}),
   });
   useEffect(openScreenFromNotifications, []);
   useEffect(watchErrors, []);
