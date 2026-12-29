@@ -49,4 +49,8 @@
 설문에서 "사용자 생성 콘텐츠"가 있다고 답해요. 약관상 만 14세 이상.
 
 ## 지원 URL · 개인정보처리방침 URL
-아직 없음. docs/privacy.md 를 공개 주소(예: GitHub Pages)에 올린 뒤 넣어요.
+- 개인정보처리방침: https://psj98.github.io/hulhul/privacy
+- 이용약관: https://psj98.github.io/hulhul/terms
+- 지원 URL: https://psj98.github.io/hulhul/ (문의는 앱 설정 → 문의하기)
+
+(docs 폴더가 GitHub Pages로 나가요. 글을 고치면 mobile 에서 node --experimental-strip-types scripts/make-legal-docs.ts)
