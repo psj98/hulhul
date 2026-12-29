@@ -229,6 +229,13 @@ export default function Me() {
                   </View>
                 )}
                 <Txt style={{ lineHeight: 24 }}>{p.body}</Txt>
+                {p.hidden && (
+                  <View style={styles.hiddenNote}>
+                    <Txt size={13} color={colors.muted} style={{ lineHeight: 19 }}>
+                      신고가 들어와 다른 사람에게는 잠시 가려져 있어요. 운영자가 살펴본 뒤 괜찮으면 다시 보여요.
+                    </Txt>
+                  </View>
+                )}
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
                     <Icon name={p.likes > 0 ? 'heartFill' : 'heart'} size={16} color={p.likes > 0 ? colors.accent : colors.muted} />
@@ -266,6 +273,7 @@ export default function Me() {
 }
 
 const styles = themed(() => ({
+  hiddenNote: { padding: 10, borderRadius: 12, backgroundColor: colors.bg },
   root: { flex: 1, backgroundColor: colors.bg },
   stat: { flex: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 20, padding: 16, gap: 10 },
