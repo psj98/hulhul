@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from '../src/state';
-import { LockGate, Toast } from '../src/components/Overlays';
+import { LockGate, Toast, UpdateGate } from '../src/components/Overlays';
 import { openScreenFromNotifications } from '../src/push';
 import { logError, watchErrors } from '../src/errors';
 import { colors } from '../src/theme';
@@ -30,6 +30,7 @@ export default function RootLayout() {
       <AppProvider>
         <Nav />
         <Toast />
+        <UpdateGate />
         <LockGate />
       </AppProvider>
     </SafeAreaProvider>

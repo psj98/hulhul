@@ -42,7 +42,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "check:safety": "node --experimental-strip-types scripts/check-safety.ts && node --experimental-strip-types scripts/check-reaction.ts"
+    "check:safety": "node --experimental-strip-types scripts/check-safety.ts && node --experimental-strip-types scripts/check-reaction.ts && node --experimental-strip-types scripts/check-version.ts"
   },
   "private": true
 }

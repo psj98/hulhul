@@ -27,7 +27,7 @@ const ago = (iso: string) => {
 // 운영자 화면: 신고된 글을 보고 숨기거나 되살려요. 세계 지도 화면의 HULHUL 글자를 길게 누르면 열려요.
 export default function Admin() {
   const [state, setState] = useState<
-    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: { id: string; body: string; created_at: string }[]; stats: Record<string, number>; errors: Awaited<ReturnType<typeof api.adminErrors>> }
+    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: Awaited<ReturnType<typeof api.adminFeedback>>; banned: Awaited<ReturnType<typeof api.adminBanned>>; stats: Record<string, number>; errors: Awaited<ReturnType<typeof api.adminErrors>> }
   >({ kind: 'loading' });
 
   const { ready } = useApp();
@@ -38,13 +38,27 @@ export default function Admin() {
         const { data } = await supabase.auth.getUser();
         return setState({ kind: 'denied', myId: data.user?.id ?? '' });
       }
-      const [rows, feedback, stats, errors] = await Promise.all([api.adminReports(), api.adminFeedback(), api.adminStats(), api.adminErrors()]);
-      setState({ kind: 'ok', rows, feedback, stats, errors });
+      const [rows, feedback, stats, errors, banned] = await Promise.all([api.adminReports(), api.adminFeedback(), api.adminStats(), api.adminErrors(), api.adminBanned()]);
+      setState({ kind: 'ok', rows, feedback, stats, errors, banned });
     } catch (e) {
       setState({ kind: 'error', msg: (e as Error).message });
     }
   }, [ready]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const act = async (f: () => Promise<void>) => {
+    try {
+      await f();
+      await load();
+    } catch (e) {
+      Alert.alert('바꾸지 못했어요', (e as Error).message);
+    }
+  };
+  const unban = (user: string) => {
+    const msg = '다시 글을 올릴 수 있게 돼요. 정지 때 숨긴 글은 그대로 숨겨져 있어요.';
+    if (Platform.OS === 'web') return window.confirm(msg) && act(() => api.adminUnban(user));
+    Alert.alert('정지를 풀까요?', msg, [{ text: '취소', style: 'cancel' }, { text: '풀기', onPress: () => act(() => api.adminUnban(user)) }]);
+  };
 
   const toggle = async (r: AdminReport) => {
     try {
@@ -138,13 +152,45 @@ export default function Admin() {
         {state.kind === 'ok' && state.feedback.length === 0 && <Txt color={colors.muted}>받은 문의가 없어요.</Txt>}
         {state.kind === 'ok' &&
           state.feedback.map((f) => (
-            <View key={f.id} style={styles.card}>
+            <View key={f.id} style={[styles.card, f.done && { opacity: 0.55 }]}>
               <Txt size={12} color={colors.muted}>
                 {ago(f.created_at)}
+                {f.done ? ' · 확인함' : ''}
               </Txt>
               <Txt selectable style={{ lineHeight: 23 }}>
                 {f.body}
               </Txt>
+              <Button
+                label={f.done ? '확인 취소' : '확인함'}
+                variant="outline"
+                onPress={() => act(() => api.adminFeedbackDone(f.id, !f.done))}
+                style={{ alignSelf: 'flex-start', height: 36, borderRadius: 999, paddingHorizontal: 14 }}
+              />
+            </View>
+          ))}
+        {state.kind === 'ok' && (
+          <Txt weight="title" size={18} style={{ marginTop: 12 }} accessibilityRole="header">
+            정지한 사람
+          </Txt>
+        )}
+        {state.kind === 'ok' && state.banned.length === 0 && <Txt color={colors.muted}>정지한 사람이 없어요.</Txt>}
+        {state.kind === 'ok' &&
+          state.banned.map((b) => (
+            <View key={b.user_id} style={styles.card}>
+              <Txt size={12} color={colors.muted}>
+                {ago(b.created_at)} 정지 · 글 {b.posts}개 (모두 숨김)
+              </Txt>
+              {b.last_body && (
+                <Txt size={14} numberOfLines={2} style={{ lineHeight: 21 }}>
+                  {b.last_body}
+                </Txt>
+              )}
+              <Button
+                label="정지 풀기"
+                variant="outline"
+                onPress={() => unban(b.user_id)}
+                style={{ alignSelf: 'flex-start', height: 36, borderRadius: 999, paddingHorizontal: 14 }}
+              />
             </View>
           ))}
         {state.kind === 'ok' && (
