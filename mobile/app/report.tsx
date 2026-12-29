@@ -19,12 +19,12 @@ const REASONS: { id: ReportReason | 'block'; title: string; desc: string }[] = [
 // 글 신고·숨기기 (아래에서 올라오는 창)
 export default function Report() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [pick, setPick] = useState<ReportReason | 'block'>('danger');
+  const [pick, setPick] = useState<ReportReason | 'block' | null>(null); // 미리 골라 두면 그냥 눌러도 '위험' 신고가 돼서, 직접 고르게 해요
   const [sending, setSending] = useState(false);
   const { say } = useApp();
   // 신고하거나 숨긴 글은 나에게서 바로 사라져요. 3명이 신고하면 모두에게서 숨겨져요.
   const done = async () => {
-    if (!id || sending) return;
+    if (!id || sending || !pick) return;
     setSending(true);
     try {
       if (pick === 'block') await api.blockAuthor(id);
@@ -73,7 +73,7 @@ export default function Report() {
             );
           })}
         </View>
-        {pick === 'danger' && (
+        {pick && pick !== 'hide' && pick !== 'block' && (
           <View style={styles.warn}>
             <Txt size={13} color={colors.warnText} style={{ lineHeight: 20 }}>
               {tr('신고가 기록되고 이 글은 나에게서 숨겨져요. 여러 사람이 신고하면 운영자가 확인하기 전까지 모두에게서 숨겨져요.', 'Your report is recorded and the post is hidden for you. If several people report it, it is hidden from everyone until reviewed.', '通報が記録され、この投稿はあなたに非表示になります。複数の人が通報すると、運営者が確認するまで全員に非表示になります。')}
@@ -82,7 +82,7 @@ export default function Report() {
         )}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button label={tr('취소', 'Cancel', 'キャンセル')} variant="outlineDark" style={{ flex: 1 }} onPress={() => router.back()} />
-          <Button label={pick === 'block' ? tr('차단하기', 'Block', 'ブロック') : pick === 'hide' ? tr('숨기기', 'Hide', '非表示') : tr('신고하기', 'Report', '通報する')} variant="dark" style={{ flex: 1.3 }} onPress={done} />
+          <Button label={pick === 'block' ? tr('차단하기', 'Block', 'ブロック') : pick === 'hide' ? tr('숨기기', 'Hide', '非表示') : tr('신고하기', 'Report', '通報する')} variant="dark" style={[{ flex: 1.3 }, !pick && { opacity: 0.4 }]} onPress={done} />
         </View>
       </Sheet>
     </View>
