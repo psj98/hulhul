@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, View, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, HELPLINE_FINDER, HELPLINES } from '../src/data/mock';
 import { useApp } from '../src/state';
+import { api } from '../src/api';
 import { colors, themed } from '../src/theme';
 import { tr } from '../src/i18n';
 
@@ -14,6 +15,8 @@ export default function Crisis() {
   const lines = HELPLINES[app.country] ?? [];
   const others = Object.entries(HELPLINES).filter(([code]) => code !== app.country);
   const [sending, setSending] = useState(false);
+  // 몇 번 떴고 무엇을 눌렀는지 숫자만 세요 (위기 감지가 맞게 잡는지 보려고)
+  useEffect(() => void api.logCrisis('shown'), []);
 
   return (
     <SafeAreaView style={styles.root}>
@@ -37,7 +40,7 @@ export default function Crisis() {
             {countryName(app.country)}
           </Txt>
           {lines.length === 0 && (
-            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(HELPLINE_FINDER)} style={styles.line}>
+            <Pressable accessibilityRole="link" onPress={() => (api.logCrisis('called'), Linking.openURL(HELPLINE_FINDER))} style={styles.line}>
               <View style={{ flex: 1, gap: 2 }}>
                 <Txt weight="bold">{tr('내 나라 상담 전화 찾기', 'Find a helpline in your country', '自分の国の相談窓口を探す')}</Txt>
                 <Txt size={13} color={colors.muted}>
@@ -57,7 +60,7 @@ export default function Crisis() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={tr(`${l.name} ${l.number} 전화하기`, `Call ${l.name} ${l.number}`, `${l.name} ${l.number}に電話`)}
-                onPress={() => Linking.openURL(`tel:${l.tel}`)}
+                onPress={() => (api.logCrisis('called'), Linking.openURL(`tel:${l.tel}`))}
                 style={[styles.call, { backgroundColor: i === 0 ? colors.calm : colors.land }]}
               >
                 <Txt weight="bold" size={15} color={i === 0 ? colors.onCalm : colors.text}>
@@ -88,7 +91,7 @@ export default function Crisis() {
       </ScrollView>
 
       <View style={styles.actions}>
-        <Button label={tr('글 고치기', 'Edit post', '投稿を編集')} variant="outline" style={{ flex: 1 }} onPress={() => router.back()} />
+        <Button label={tr('글 고치기', 'Edit post', '投稿を編集')} variant="outline" style={{ flex: 1 }} onPress={() => (api.logCrisis('edited'), router.back())} />
         <Button
           label={sending ? tr('올리는 중…', 'Posting…', '投稿中…') : tr('그래도 올릴게요', 'Post anyway', 'このまま投稿')}
           variant="outline"
@@ -99,6 +102,7 @@ export default function Crisis() {
             const editing = !!app.draft.editId;
             try {
               await app.publishDraft();
+              api.logCrisis('posted');
               if (editing) app.say(tr('고쳤어요', 'Updated', '編集しました'));
               router.replace(editing ? '/me' : '/posted');
             } catch (e) {

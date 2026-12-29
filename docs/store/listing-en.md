@@ -32,10 +32,13 @@ When a post sounds very heavy, Mongle closes its eyes and just stays with you. T
 If a post sounds like you're struggling, we show helplines for your country before it's posted. There's a one-minute breathing exercise too.
 
 ■ Let worries fade
-Have a post disappear after 1, 7 or 30 days. Lock the app with Face ID.
+Have a post disappear after 1, 7 or 30 days. Lock the app with Face ID, and export everything you wrote at any time.
 
 ■ Safe by design
-Slurs and attacks on others can't be posted. Reports are reviewed, and you can block anyone.
+Slurs, attacks on others, phone numbers, links and social media IDs can't be posted. Reports are reviewed, and you can block anyone.
+
+■ English, 한국어, 日本語
+Switch the app language any time. Signs of crisis are noticed in many languages, with helplines for your country.
 
 HULHUL is not a counseling service. If you are in danger right now, call your local emergency number.
 

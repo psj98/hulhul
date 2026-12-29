@@ -9,6 +9,7 @@
 |---|---|---|
 | 불쾌한 콘텐츠를 거르는 방법 | 남을 공격·비하하는 표현은 올리기 전에 서버에서 막아요 | `has_bad_words`, 글쓰기 |
 | 신고 기능 | 모든 글의 `⋯` → 신고 (위험해 보임·혐오·개인정보·광고) | 글 카드 → 신고 화면 |
+| 연락처·광고 막기 | 전화번호, 이메일, 링크, SNS 아이디가 든 글은 서버에서 막아요 (익명 보호, 만남·광고 방지) | `has_contact`, 글쓰기·글 고치기 |
 | 사용자 차단 | 신고 화면에서 "이 사람 글은 모두 안 볼래요" | 신고 화면, 설정 → 차단 풀기 |
 | 운영자가 빠르게 대응 | 신고 즉시 운영자 알림(10분마다), 서로 다른 기기 3대가 신고하면 자동 숨김, 작성자 정지 | 운영자 화면 |
 | 연락처 공개 | 설정 → 문의하기 | 설정 |
@@ -65,13 +66,15 @@ HULHUL is an anonymous app for sharing worries. No sign-in is needed; an anonymo
 
 Moderation:
 - Posts containing slurs or attacks on others are blocked on the server before posting.
+- Phone numbers, emails, links and social media IDs are blocked too, so users stay anonymous and can't arrange to meet.
 - Every post has a menu (⋯) to report it or block its author.
 - The operator gets a push notification for new reports and can hide posts and ban authors. Posts reported from 3 different devices are hidden automatically.
 - Contact: Settings → Contact.
 
-Safety: when a post contains self-harm language, the app shows local crisis hotlines before posting.
+Safety: when a post contains self-harm language (Korean, English, Japanese and 7 more languages), the app shows local crisis hotlines before posting.
 
 Account deletion: Settings → Delete all my data.
+Data export: Settings → Export my posts.
 ```
 
 ## 출시 빌드 순서 (애플 개발자 계정이 생기면)
