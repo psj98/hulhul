@@ -12,8 +12,15 @@ const CRISIS_WORDS = [
   // English
   'killmyself', 'suicid', 'selfharm', 'endmylife', 'endingmylife', 'endmyself', 'wanttodie', 'wannadie', 'wishiwasdead',
   'wishiweredead', 'dontwanttolive', 'donotwanttolive', 'noreasontolive', 'betteroffdead', 'cutmyself', 'hurtmyself', 'takemyownlife',
+  'icantgoon', 'cantgoonanymore', 'toenditall', 'nopointinliving', 'nopointlivinganymore', 'tiredofliving', 'tiredoflife', 'betteroffwithoutme',
+  'wanttodisappear', 'wanttobedead', 'dontwanttobehereanymore', 'unalivemyself', 'hangmyself', 'slitmywrist', 'overdose', 'goingtojump',
   // 日本語
-  '死にたい', '自殺', '消えたい', '自傷', 'リストカット', '生きたくない',
+  '死にたい', '自殺', '消えたい', '自傷', 'リストカット', '生きたくない', '消えてしまいたい', '死んでしまいたい', '死んだほうがまし', '死んだ方がまし',
+  '死んだほうが楽', '死んだ方が楽', '生きていたくない', '生きる意味', 'いなくなりたい', '首を吊', '飛び降りたい', 'オーバードーズ', '遺書',
+  // 상담 번호를 넣은 나라 말 (스페인어·포르투갈어·프랑스어·이탈리아어·네덜란드어·독일어·인도네시아어). 과장 표현("matarme estudiando")은 피하려고 '원해요' 꼴만 넣어요
+  'quieromorir', 'quieromatarme', 'noquierovivir', 'quitarmelavida', 'suicíd', 'queromorrer', 'queromematar', 'nãoqueroviver', 'naoqueroviver',
+  'enviedemourir', 'veuxmourir', 'enviedenfinir', 'vogliomorire', 'vogliouccidermi', 'farlafinita', 'zelfmoord', 'wildood', 'nietmeerleven',
+  'selbstmord', 'willsterben', 'nichtmehrleben', 'bunuhdiri', 'inginmati', 'pengenmati', 'mengakhirihidup',
 ];
 
 /** 소문자로 바꾸고 띄어쓰기·문장부호·이모지를 지워요. 글자(한글·영문·일본어 등)와 숫자만 남겨요. */

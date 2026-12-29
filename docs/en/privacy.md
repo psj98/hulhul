@@ -2,7 +2,7 @@
 
 HULHUL does not ask for your name, email or phone number. We store only what the app needs to work.
 
-Last updated: December 29, 2026
+Last updated: December 30, 2026
 
 ## 1. What we store
 
@@ -40,11 +40,18 @@ Last updated: December 29, 2026
 
 - Settings → Delete all my data immediately deletes your posts, reactions, reports, blocks, push token, messages and anonymous account.
 - Deleting only the app leaves your posts on the server. Please delete your data first, then the app.
+- Settings → Export my posts gives you everything you wrote as a text file, at any time.
 
-## 6. Children
+## 6. Your rights
+
+- You can access (export), correct (edit), and erase (delete all my data) your data, and ask us to restrict or stop processing it. Do it in the app, or ask via Settings → Contact.
+- We show your posts to provide the app you agreed to use (performance of a contract). Reviewing reports, suspensions and error logs are based on our legitimate interest in keeping everyone safe.
+- If you live in the EU or UK, you can also complain to your local data protection authority.
+
+## 7. Children
 
 - HULHUL is for people aged 14 and over.
 
-## 7. Contact
+## 8. Contact
 
 - For privacy questions, please write to us from Settings → Contact.

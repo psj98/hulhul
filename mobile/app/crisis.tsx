@@ -90,7 +90,7 @@ export default function Crisis() {
       <View style={styles.actions}>
         <Button label={tr('글 고치기', 'Edit post', '投稿を編集')} variant="outline" style={{ flex: 1 }} onPress={() => router.back()} />
         <Button
-          label={sending ? tr('올리는 중…', 'Posting…', '投稿中…') : tr('그래도 털어놓을게요', 'Post anyway', 'このまま投稿')}
+          label={sending ? tr('올리는 중…', 'Posting…', '投稿中…') : tr('그래도 올릴게요', 'Post anyway', 'このまま投稿')}
           variant="outline"
           style={{ flex: 1 }}
           onPress={async () => {

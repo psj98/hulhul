@@ -40,6 +40,8 @@ export const FRIENDLY: Record<string, string> = {
   banned: tr('운영 정책에 어긋나는 글이 있어 이 기기에서는 글쓰기가 멈췄어요. 잘못된 것 같으면 문의해 주세요.', 'Posting is paused on this device because of a post that broke our rules. If you think this is a mistake, please contact us.', 'ルールに反する投稿があったため、この端末からの投稿は停止されています。間違いだと思う場合はお問い合わせください。'),
   'too many posts, try again later': tr('잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)', 'Take a short break and try again. (Up to 10 posts an hour)', '少し休んでからもう一度投稿してください。（1時間に10件まで）'),
   'too many reactions': tr('공감을 너무 빨리 보내고 있어요. 잠깐 쉬었다가 다시 보내 주세요.', 'You\'re reacting very fast. Take a short break and try again.', 'リアクションが速すぎます。少し休んでからもう一度どうぞ。'),
+  'too many edits, try again later': tr('글은 1시간에 10번까지 고칠 수 있어요. 잠깐 뒤에 다시 고쳐 주세요.', 'You can edit a post up to 10 times an hour. Try again a bit later.', '投稿の編集は1時間に10回までです。少し時間をおいてからどうぞ。'),
+  'contact info': tr('전화번호·이메일·링크·SNS 아이디는 올릴 수 없어요. 익명을 지키고 광고를 막기 위해서예요.', "Phone numbers, emails, links and social media IDs can't be posted. This keeps everyone anonymous and stops spam.", '電話番号・メール・リンク・SNSのIDは投稿できません。匿名を守り、広告を防ぐためです。'),
   'too many reports': tr('신고는 1시간에 20번까지 할 수 있어요.', 'You can report up to 20 times an hour.', '通報は1時間に20回までです。'),
   'too many messages': tr('문의는 1시간에 5번까지 보낼 수 있어요.', 'You can send up to 5 messages an hour.', 'お問い合わせは1時間に5回までです。'),
 };
@@ -116,6 +118,8 @@ export const api = {
   setPush: (token: string | null, enabled: boolean, lang: Lang) => rpc<void>('set_push', { p_token: token, p_enabled: enabled, p_lang: lang }),
   isAdmin: () => rpc<boolean>('is_admin'),
   adminReports: () => rpc<AdminReport[]>('admin_reports'),
+  adminRecentPosts: () => rpc<AdminReport[]>('admin_recent_posts'),
+  adminCountryStats: () => rpc<{ country: string; posts: number; reports: number }[]>('admin_country_stats'),
   adminSetHidden: (id: string, hidden: boolean) => rpc<void>('admin_set_hidden', { p_post: id, p_hidden: hidden }),
   /** 이 글을 쓴 사람의 글을 나에게서 모두 안 보이게 해요 */
   blockAuthor: (postId: string) => rpc<void>('block_author', { p_post: postId }),

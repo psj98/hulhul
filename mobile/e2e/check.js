@@ -25,6 +25,7 @@ const wait = (p, ms = 1500) => p.waitForTimeout(ms);
   const go = async (p, path, ms = 2000) => { await p.goto(U + path, { waitUntil: 'networkidle' }); await wait(p, ms); };
   const body = `[test] 점검 ${Date.now() % 100000}`;
   const A = await mk();
+  let B;
   try {
     ok('onboarding → world', A.url().endsWith('/world'));
     // 글쓰기: 글자 수 안내, 마음 추천, 임시저장
@@ -53,7 +54,7 @@ const wait = (p, ms = 1500) => p.waitForTimeout(ms);
     await go(A, '/me');
     ok('edited', (await A.getByText(body + ' (고침)').count()) === 1);
     // 다른 사람이 공감 → 새 공감 배너
-    const B = await mk();
+    B = await mk();
     await go(B, '/country/KR', 2500);
     ok('other user sees post', (await B.getByText(body + ' (고침)').count()) === 1);
     await B.getByRole('button', { name: /^나도 그래요/ }).first().click(); await wait(B);
@@ -80,6 +81,14 @@ const wait = (p, ms = 1500) => p.waitForTimeout(ms);
       await A.getByLabel('글 메뉴').first().click(); await A.getByText('지우기', { exact: true }).click(); await wait(A, 2000);
     }
     ok('cleaned up', (await A.getByText(/\[test\]/).count()) === 0);
+    // 테스트 계정도 설정 → 내 데이터 모두 지우기로 서버에서 지워요. 지운 뒤 새 익명 계정이 생기지 않게 가입 요청은 막아요
+    for (const p of [A, B].filter(Boolean)) {
+      await p.context().route('**/auth/v1/signup**', (r) => r.abort());
+      await go(p, '/settings', 1500);
+      const wiped = p.waitForResponse((r) => r.url().includes('/rpc/delete_my_data'));
+      await p.getByText('내 데이터 모두 지우기', { exact: true }).click();
+      ok('test account deleted', (await wiped).ok());
+    }
     await b.close();
   }
   console.log(failed ? `\n${failed} FAIL` : '\nALL PASS');

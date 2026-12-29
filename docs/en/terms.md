@@ -2,7 +2,7 @@
 
 HULHUL is an app for sharing worries anonymously and sending support only through set reactions. By using the app, you agree to these terms.
 
-Last updated: December 29, 2026
+Last updated: December 30, 2026
 
 ## 1. Account
 

@@ -2,7 +2,6 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Jua_400Regular } from '@expo-google-fonts/jua';
-import { MPLUSRounded1c_400Regular, MPLUSRounded1c_800ExtraBold } from '@expo-google-fonts/m-plus-rounded-1c';
 import { IBMPlexSansKR_400Regular, IBMPlexSansKR_500Medium, IBMPlexSansKR_700Bold } from '@expo-google-fonts/ibm-plex-sans-kr';
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -21,7 +20,8 @@ export default function RootLayout() {
     IBMPlexSansKR_500Medium,
     IBMPlexSansKR_700Bold,
     Jua_400Regular,
-    ...(LANG === 'ja' ? { MPLUSRounded1c_400Regular, MPLUSRounded1c_800ExtraBold } : {}),
+    // 일본어 글꼴은 자주 쓰는 글자만 남긴 파일이에요 (scripts/subset-ja-font.py)
+    ...(LANG === 'ja' ? { MPLUSRounded1c_400Regular: require('../assets/fonts/MPLUSRounded1c_400Regular.ttf'), MPLUSRounded1c_800ExtraBold: require('../assets/fonts/MPLUSRounded1c_800ExtraBold.ttf') } : {}),
   });
   useEffect(openScreenFromNotifications, []);
   useEffect(watchErrors, []);
