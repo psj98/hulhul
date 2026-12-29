@@ -1,5 +1,6 @@
 // 지도 위치·나라 이름 같은 고정 데이터예요. 걱정 글과 개수는 서버(src/api.ts)에서 받아요.
 import { CONTINENT_OF, COUNTRY_POS, SUBREGION_OF, VIEWS } from './geo';
+import { LANG, tr } from '../i18n';
 
 export { CONTINENT_OF };
 
@@ -30,12 +31,12 @@ export type Bubble = { id: string; name: string; count: number; x: number; y: nu
 
 // 세계 지도(520×229 기준 좌표를 화면 폭 390에 맞춰 0.75배) 위 대륙 버블
 export const CONTINENTS: Bubble[] = [
-  { id: 'NA', name: '북아메리카', count: 2790, x: 94, y: 46, r: 32, target: 'northAmerica' },
-  { id: 'SA', name: '남아메리카', count: 1040, x: 130, y: 117, r: 22, target: 'southAmerica' },
-  { id: 'EU', name: '유럽', count: 2280, x: 206, y: 32, r: 29, target: 'europe' },
-  { id: 'AF', name: '아프리카', count: 740, x: 217, y: 100, r: 19, target: 'africa' },
-  { id: 'AS', name: '아시아', count: 6600, x: 294, y: 56, r: 44, hot: true, target: 'asia' },
-  { id: 'OC', name: '오세아니아', count: 380, x: 340, y: 138, r: 16, target: 'oceania' },
+  { id: 'NA', name: tr('북아메리카', 'North America', '北アメリカ'), count: 2790, x: 94, y: 46, r: 32, target: 'northAmerica' },
+  { id: 'SA', name: tr('남아메리카', 'South America', '南アメリカ'), count: 1040, x: 130, y: 117, r: 22, target: 'southAmerica' },
+  { id: 'EU', name: tr('유럽', 'Europe', 'ヨーロッパ'), count: 2280, x: 206, y: 32, r: 29, target: 'europe' },
+  { id: 'AF', name: tr('아프리카', 'Africa', 'アフリカ'), count: 740, x: 217, y: 100, r: 19, target: 'africa' },
+  { id: 'AS', name: tr('아시아', 'Asia', 'アジア'), count: 6600, x: 294, y: 56, r: 44, hot: true, target: 'asia' },
+  { id: 'OC', name: tr('오세아니아', 'Oceania', 'オセアニア'), count: 380, x: 340, y: 138, r: 16, target: 'oceania' },
 ];
 
 export type RegionId = keyof typeof VIEWS;
@@ -43,12 +44,12 @@ type Region = { title: string; continent: string; focus?: string; bubbles: Bubbl
 
 // 대륙 → 그 안의 지역 (나라 목록은 scripts/make-geo.mjs 의 SUB)
 const SUBS: Record<string, { id: RegionId; title: string; continent: string; subs: [RegionId, string][] }> = {
-  AS: { id: 'asia', title: '아시아', continent: 'AS', subs: [['northeastAsia', '동북아시아'], ['southeastAsia', '동남아시아'], ['southAsia', '남아시아'], ['centralAsia', '중앙아시아'], ['westAsia', '서아시아']] },
-  EU: { id: 'europe', title: '유럽', continent: 'EU', subs: [['westernEurope', '서유럽'], ['northernEurope', '북유럽'], ['southernEurope', '남유럽'], ['easternEurope', '동유럽']] },
-  AF: { id: 'africa', title: '아프리카', continent: 'AF', subs: [['northAfrica', '북아프리카'], ['westAfrica', '서아프리카'], ['centralAfrica', '중앙아프리카'], ['eastAfrica', '동아프리카'], ['southernAfrica', '남아프리카']] },
-  NA: { id: 'northAmerica', title: '북아메리카', continent: 'NA', subs: [['northernAmerica', '미국·캐나다'], ['centralAmerica', '중앙아메리카'], ['caribbean', '카리브해']] },
-  SA: { id: 'southAmerica', title: '남아메리카', continent: 'SA', subs: [['andes', '안데스'], ['brazilGuianas', '브라질·기아나'], ['southernCone', '남부 (아르헨티나·칠레)']] },
-  OC: { id: 'oceania', title: '오세아니아', continent: 'OC', subs: [['australiaNZ', '호주·뉴질랜드'], ['pacificIslands', '태평양 섬나라']] },
+  AS: { id: 'asia', title: tr('아시아', 'Asia', 'アジア'), continent: 'AS', subs: [['northeastAsia', tr('동북아시아', 'Northeast Asia', '東アジア')], ['southeastAsia', tr('동남아시아', 'Southeast Asia', '東南アジア')], ['southAsia', tr('남아시아', 'South Asia', '南アジア')], ['centralAsia', tr('중앙아시아', 'Central Asia', '中央アジア')], ['westAsia', tr('서아시아', 'West Asia', '西アジア')]] },
+  EU: { id: 'europe', title: tr('유럽', 'Europe', 'ヨーロッパ'), continent: 'EU', subs: [['westernEurope', tr('서유럽', 'Western Europe', '西ヨーロッパ')], ['northernEurope', tr('북유럽', 'Northern Europe', '北ヨーロッパ')], ['southernEurope', tr('남유럽', 'Southern Europe', '南ヨーロッパ')], ['easternEurope', tr('동유럽', 'Eastern Europe', '東ヨーロッパ')]] },
+  AF: { id: 'africa', title: tr('아프리카', 'Africa', 'アフリカ'), continent: 'AF', subs: [['northAfrica', tr('북아프리카', 'North Africa', '北アフリカ')], ['westAfrica', tr('서아프리카', 'West Africa', '西アフリカ')], ['centralAfrica', tr('중앙아프리카', 'Central Africa', '中部アフリカ')], ['eastAfrica', tr('동아프리카', 'East Africa', '東アフリカ')], ['southernAfrica', tr('남아프리카', 'Southern Africa', '南部アフリカ')]] },
+  NA: { id: 'northAmerica', title: tr('북아메리카', 'North America', '北アメリカ'), continent: 'NA', subs: [['northernAmerica', tr('미국·캐나다', 'US & Canada', 'アメリカ・カナダ')], ['centralAmerica', tr('중앙아메리카', 'Central America', '中央アメリカ')], ['caribbean', tr('카리브해', 'Caribbean', 'カリブ海')]] },
+  SA: { id: 'southAmerica', title: tr('남아메리카', 'South America', '南アメリカ'), continent: 'SA', subs: [['andes', tr('안데스', 'Andes', 'アンデス')], ['brazilGuianas', tr('브라질·기아나', 'Brazil & Guianas', 'ブラジル・ギアナ')], ['southernCone', tr('남부 (아르헨티나·칠레)', 'Southern Cone', '南部（アルゼンチン・チリ）')]] },
+  OC: { id: 'oceania', title: tr('오세아니아', 'Oceania', 'オセアニア'), continent: 'OC', subs: [['australiaNZ', tr('호주·뉴질랜드', 'Australia & NZ', 'オーストラリア・NZ')], ['pacificIslands', tr('태평양 섬나라', 'Pacific Islands', '太平洋の島々')]] },
 };
 const FOCUS: Partial<Record<RegionId, string>> = { northeastAsia: 'KR', westernEurope: 'GB', northernAmerica: 'US' };
 
@@ -86,7 +87,7 @@ export const regionCount = (id: RegionId, counts: Record<string, number>) =>
   Object.entries(counts).reduce((s, [code, n]) => s + (inRegion(id, code) ? n : 0), 0);
 
 /** 대륙 화면 버블: 세부 지역이 있으면 지역들, 없으면 손으로 배치한 나라 + 글이 있는 다른 나라 */
-export function regionBubbles(id: RegionId, counts: Record<string, number>, lang: 'ko' | 'en' = 'ko'): Bubble[] {
+export function regionBubbles(id: RegionId, counts: Record<string, number>, lang: Lang = LANG): Bubble[] {
   const r = REGIONS[id];
   if (r.children) {
     // 아시아 지도 위 자리는 손으로 정했어요 (서아시아는 지도 왼쪽 끝 바깥이라 가장자리에).
@@ -122,38 +123,38 @@ export function regionBubbles(id: RegionId, counts: Record<string, number>, lang
 export type Helpline = { name: string; number: string; note: string; tel: string };
 export const HELPLINES: Record<string, Helpline[]> = {
   KR: [
-    { name: '자살예방 상담전화', number: '109', note: '24시간', tel: '109' },
-    { name: '정신건강 위기상담', number: '1577-0199', note: '24시간', tel: '15770199' },
-    { name: '청소년 상담 (9~24세)', number: '1388', note: '24시간 · 문자·카톡도 가능', tel: '1388' },
-    { name: '지금 위험하다면', number: '119', note: '응급', tel: '119' },
+    { name: tr('자살예방 상담전화', 'Suicide prevention line', '自殺予防相談電話'), number: '109', note: tr('24시간', '24 hours', '24時間'), tel: '109' },
+    { name: tr('정신건강 위기상담', 'Mental health crisis line', 'メンタルヘルス危機相談'), number: '1577-0199', note: tr('24시간', '24 hours', '24時間'), tel: '15770199' },
+    { name: tr('청소년 상담 (9~24세)', 'Youth line (ages 9–24)', '青少年相談（9〜24歳）'), number: '1388', note: tr('24시간 · 문자·카톡도 가능', '24 hours · text & KakaoTalk too', '24時間・SMS・カカオトークも可'), tel: '1388' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '119', note: tr('응급', 'Emergency', '緊急'), tel: '119' },
   ],
   US: [
-    { name: '988 Suicide & Crisis Lifeline', number: '988', note: '24시간 · 문자 가능', tel: '988' },
-    { name: '지금 위험하다면', number: '911', note: '응급', tel: '911' },
+    { name: '988 Suicide & Crisis Lifeline', number: '988', note: tr('24시간 · 문자 가능', '24 hours · text too', '24時間・SMS可'), tel: '988' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '911', note: tr('응급', 'Emergency', '緊急'), tel: '911' },
   ],
   CA: [
-    { name: '9-8-8 Suicide Crisis Helpline', number: '988', note: '24시간 · 문자 가능', tel: '988' },
-    { name: '지금 위험하다면', number: '911', note: '응급', tel: '911' },
+    { name: '9-8-8 Suicide Crisis Helpline', number: '988', note: tr('24시간 · 문자 가능', '24 hours · text too', '24時間・SMS可'), tel: '988' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '911', note: tr('응급', 'Emergency', '緊急'), tel: '911' },
   ],
   GB: [
-    { name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' },
-    { name: '지금 위험하다면', number: '999', note: '응급', tel: '999' },
+    { name: 'Samaritans', number: '116 123', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '116123' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '999', note: tr('응급', 'Emergency', '緊急'), tel: '999' },
   ],
   IE: [
-    { name: 'Samaritans', number: '116 123', note: '24시간 · 무료', tel: '116123' },
-    { name: '지금 위험하다면', number: '112', note: '응급', tel: '112' },
+    { name: 'Samaritans', number: '116 123', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '116123' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
   ],
   JP: [
-    { name: 'よりそいホットライン', number: '0120-279-338', note: '24시간 · 무료 · 외국어는 2번 (10~22시)', tel: '0120279338' },
-    { name: '지금 위험하다면', number: '119', note: '응급', tel: '119' },
+    { name: 'よりそいホットライン', number: '0120-279-338', note: tr('24시간 · 무료 · 외국어는 2번 (10~22시)', '24 hours · free · other languages: press 2 (10am–10pm)', '24時間・無料・外国語は2番（10〜22時）'), tel: '0120279338' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '119', note: tr('응급', 'Emergency', '緊急'), tel: '119' },
   ],
   AU: [
-    { name: 'Lifeline', number: '13 11 14', note: '24시간 · 문자 0477 13 11 14', tel: '131114' },
-    { name: '지금 위험하다면', number: '000', note: '응급', tel: '000' },
+    { name: 'Lifeline', number: '13 11 14', note: tr('24시간 · 문자 0477 13 11 14', '24 hours · text 0477 13 11 14', '24時間・SMS 0477 13 11 14'), tel: '131114' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '000', note: tr('응급', 'Emergency', '緊急'), tel: '000' },
   ],
   DE: [
-    { name: 'TelefonSeelsorge', number: '0800 111 0 111', note: '24시간 · 무료 · 독일어', tel: '08001110111' },
-    { name: '지금 위험하다면', number: '112', note: '응급', tel: '112' },
+    { name: 'TelefonSeelsorge', number: '0800 111 0 111', note: tr('24시간 · 무료 · 독일어', '24 hours · free · German', '24時間・無料・ドイツ語'), tel: '08001110111' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
   ],
 };
 export const HELPLINE_FINDER = 'https://findahelpline.com';
@@ -177,10 +178,10 @@ export function withCounts(bubbles: Bubble[], counts: Record<string, number>): B
   });
 }
 
-export function countryName(code: string, lang: Lang = 'ko') {
+export function countryName(code: string, lang: Lang = LANG) {
   const known = lang === 'ja' ? undefined : COUNTRIES[code]?.[lang];
   if (known) return known;
-  const bubble = lang === 'ko' ? Object.values(REGIONS).flatMap((r) => r.bubbles).find((b) => b.id === code) : undefined;
+  const bubble = lang === LANG ? Object.values(REGIONS).flatMap((r) => r.bubbles).find((b) => b.id === code) : undefined;
   if (bubble) return bubble.name;
   try {
     return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code;

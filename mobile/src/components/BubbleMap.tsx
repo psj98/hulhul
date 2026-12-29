@@ -5,6 +5,7 @@ import { VIEWS } from '../data/geo';
 import { MAPS } from '../data/maps';
 import { colors, themed } from '../theme';
 import { Txt } from './ui';
+import { tr } from '../i18n';
 
 export type MapName = RegionId | 'world';
 
@@ -55,7 +56,7 @@ export function BubbleMap({ map, bubbles, width, baseScale = 1, insideLabelMin =
           <View key={b.id} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${b.name} 걱정 ${b.count.toLocaleString('ko-KR')}개`}
+              accessibilityLabel={tr(`${b.name} 걱정 ${b.count}개`, `${b.name}, ${b.count} worries`, `${b.name} 心配${b.count}件`)}
               onPress={() => onPressBubble?.(b)}
               hitSlop={Math.max(0, 22 - r)} // 작은 버블도 손가락으로 누르기 쉽게 (최소 44pt)
               style={[

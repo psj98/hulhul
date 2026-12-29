@@ -4,16 +4,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPushToken } from './push';
 import { api, ensureSignedIn, MyPost } from './api';
 import { kv } from './kv';
+import { LANG } from './i18n';
 import { Lang, Topic } from './data/mock';
 import { currentPalette, setPalette as applyPalette } from './theme';
 
 // 나라는 따로 고르지 않고 휴대폰의 지역 설정에서 정해요. GPS 위치는 쓰지 않아요.
 function detectCountry(): { country: string; lang: Lang } {
   const loc = getLocales()[0];
-  const country = (loc?.regionCode ?? 'KR').toUpperCase();
-  const code = loc?.languageCode;
-  const lang: Lang = code === 'ko' || code === 'ja' ? code : 'en';
-  return { country, lang };
+  return { country: (loc?.regionCode ?? 'KR').toUpperCase(), lang: LANG };
 }
 
 /** editId 가 있으면 내 글 고치기, 없으면 새 글이에요. expireDays 가 null 이면 계속 남아요. */

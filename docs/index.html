@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>훌훌 HULHUL · 걱정을 훌훌</title>
+<meta name="description" content="이름 없이 걱정을 털어놓고, 정해진 공감으로만 마음을 나누는 앱">
+<link rel="icon" href="assets/icon.png">
+<style>
+@font-face { font-family: Jua; src: url(assets/jua.woff) format('woff'); font-display: swap; }
+:root { --bg: #F6F0EA; --card: #FFFCF8; --text: #2E2A33; --muted: #7A6F72; --accent: #D9805F; --line: #EADFD6; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+h1, h2 { font-family: Jua, sans-serif; font-weight: 400; letter-spacing: -0.5px; }
+h1 { font-size: 40px; line-height: 1.25; margin: 18px 0 8px; }
+h2 { font-size: 26px; margin: 48px 0 14px; }
+.logo { display: flex; align-items: center; gap: 12px; color: var(--accent); font-weight: 800; letter-spacing: 2px; }
+.logo img { width: 56px; height: 56px; border-radius: 14px; }
+.sub { color: var(--muted); font-size: 18px; margin: 0; }
+.badge { display: inline-block; margin-top: 18px; padding: 8px 16px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 14px; }
+.shots { display: flex; gap: 12px; overflow-x: auto; margin: 32px -20px 0; padding: 0 20px 8px; scroll-snap-type: x mandatory; }
+.shots img { height: 420px; border-radius: 18px; scroll-snap-align: start; flex: none; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+.card b { display: block; margin-bottom: 4px; }
+.card span { color: var(--muted); font-size: 14px; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: 700; }
+details p { margin: 10px 0 2px; color: var(--muted); }
+a { color: var(--accent); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 2; }
+footer a { margin-right: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="assets/icon.png" alt="">HULHUL</div>
+  <h1>털어놓으면 마음이 훌훌</h1>
+  <p class="sub">이름 없이, 세계 어딘가에 지금의 걱정을 내려놓아요.<br>댓글 대신 정해진 공감만 오가서 상처 주는 말이 없어요.</p>
+  <span class="badge">App Store 출시 준비 중</span>
+
+  <div class="shots" aria-label="앱 화면">
+    <img src="assets/shot1.jpg" alt="세계 지도에 나라별 걱정 수가 보이는 화면">
+    <img src="assets/shot2.jpg" alt="나라별 걱정과 이번 주 많이 털어놓은 걱정">
+    <img src="assets/shot3.jpg" alt="이름 없이 걱정을 쓰는 화면">
+    <img src="assets/shot4.jpg" alt="내 걱정에 공감이 온 화면">
+    <img src="assets/shot5.jpg" alt="해결된 이야기 모아 보기">
+  </div>
+
+  <h2>훌훌의 약속</h2>
+  <div class="cards">
+    <div class="card"><b>이름 없이, 나라만</b><span>가입도, 이름도, 전화번호도 없어요. 누가 썼는지 아무도 몰라요.</span></div>
+    <div class="card"><b>댓글 대신 공감만</b><span>"나도 그래요", "힘내요" 같은 공감만 보낼 수 있어요.</span></div>
+    <div class="card"><b>힘들 땐 도움 연결</b><span>많이 힘든 글이면 올리기 전에 내 나라 상담 번호를 먼저 보여 드려요.</span></div>
+  </div>
+
+  <h2>자주 묻는 질문</h2>
+  <details><summary>누가 썼는지 정말 모르나요?</summary><p>네. 기기마다 이름 없는 익명 계정이 자동으로 만들어지고, 글에는 나라만 보여요. 운영자도 누가 썼는지 알 수 없어요.</p></details>
+  <details><summary>내 글을 고치거나 지우고 싶어요</summary><p>아래 탭 "내 걱정"에서 글 오른쪽 위 ⋯ 를 누르면 고치기·지우기가 있어요. 쓸 때 "하루 뒤 / 7일 뒤 / 30일 뒤 사라지기"를 고르면 그날 자동으로 지워져요.</p></details>
+  <details><summary>불편한 글을 봤어요</summary><p>글의 ⋯ 를 눌러 신고하거나, 나에게서만 숨기거나, 그 사람을 차단할 수 있어요. 신고된 글은 운영자가 24시간 안에 확인해요.</p></details>
+  <details><summary>알림을 끄고 싶어요</summary><p>"내 걱정" → 설정 → 공감 알림을 끄면 돼요. 알림은 하루에 한 번, 저녁에만 모아서 보내요.</p></details>
+  <details><summary>내 데이터를 모두 지우고 싶어요</summary><p>설정 → 내 데이터 모두 지우기를 누르면 내 글, 공감, 기록과 익명 계정이 서버에서 바로 지워져요. 앱만 지우면 서버의 글은 남으니, 먼저 데이터를 지워 주세요.</p></details>
+  <details><summary>글을 올릴 수 없다고 나와요</summary><p>운영 정책을 어긴 글이 있으면 그 기기에서 글쓰기가 멈춰요. 잘못된 것 같으면 설정 → 문의하기로 알려 주세요.</p></details>
+  <details><summary>지금 너무 힘들어요</summary><p>혼자 견디지 않아도 돼요. 한국이라면 자살예방 상담전화 <a href="tel:109">109</a>(24시간), 지금 위험하다면 <a href="tel:119">119</a>로 연락해 주세요. 다른 나라는 <a href="https://findahelpline.com">findahelpline.com</a>에서 찾을 수 있어요.</p></details>
+
+  <h2>문의</h2>
+  <p>앱의 설정 → 문의하기로 보내 주세요. 이름 없이 보내져서 답장은 드릴 수 없지만, 모두 읽고 앱에 반영해요.</p>
+
+  <h2 lang="en">In English</h2>
+  <p lang="en">HULHUL is an app for sharing worries anonymously. No sign-up, no names, no comments — only gentle reactions. If a post sounds like someone is struggling, the app shows local helplines first. To contact us, open Settings → Contact in the app.</p>
+  <p lang="ja">HULHUL（フルフル）は、名前を出さずに心配ごとを打ち明けるアプリです。お問い合わせはアプリの設定 → お問い合わせからどうぞ。</p>
+
+  <footer>
+    <a href="privacy">개인정보처리방침</a><a href="terms">이용약관</a><br>
+    <a href="en/privacy" lang="en">Privacy Policy</a><a href="en/terms" lang="en">Terms of Use</a><br>
+    <a href="ja/privacy" lang="ja">プライバシーポリシー</a><a href="ja/terms" lang="ja">利用規約</a>
+  </footer>
+</main>
+</body>
+</html>

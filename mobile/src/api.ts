@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import type { Lang, Topic } from './data/mock';
+import { tr } from './i18n';
 
 // 공개해도 되는 키예요. 데이터는 서버의 RLS와 함수 권한(supabase/migrations)이 지켜요.
 const URL = 'https://qlapudmizxbvltpkktnp.supabase.co';
@@ -34,13 +35,13 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 
 // 서버가 막은 이유를 사람 말로
 export const FRIENDLY: Record<string, string> = {
-  'duplicate post': '방금 올린 글과 같은 글이에요. 한 번만 올려도 충분히 전해져요.',
-  'bad words': '다른 사람을 공격하거나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.',
-  banned: '운영 정책에 어긋나는 글이 있어 이 기기에서는 글쓰기가 멈췄어요. 잘못된 것 같으면 문의해 주세요.',
-  'too many posts, try again later': '잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)',
-  'too many reactions': '공감을 너무 빨리 보내고 있어요. 잠깐 쉬었다가 다시 보내 주세요.',
-  'too many reports': '신고는 1시간에 20번까지 할 수 있어요.',
-  'too many messages': '문의는 1시간에 5번까지 보낼 수 있어요.',
+  'duplicate post': tr('방금 올린 글과 같은 글이에요. 한 번만 올려도 충분히 전해져요.', 'You just posted the same thing. Once is enough to be heard.', 'さっきと同じ投稿です。一度で十分伝わります。'),
+  'bad words': tr('다른 사람을 공격하거나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.', 'Words that attack or demean others can\'t be posted. Please rephrase.', '他の人を攻撃したり見下したりする言葉は投稿できません。言い方を変えてください。'),
+  banned: tr('운영 정책에 어긋나는 글이 있어 이 기기에서는 글쓰기가 멈췄어요. 잘못된 것 같으면 문의해 주세요.', 'Posting is paused on this device because of a post that broke our rules. If you think this is a mistake, please contact us.', 'ルールに反する投稿があったため、この端末からの投稿は停止されています。間違いだと思う場合はお問い合わせください。'),
+  'too many posts, try again later': tr('잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)', 'Take a short break and try again. (Up to 10 posts an hour)', '少し休んでからもう一度投稿してください。（1時間に10件まで）'),
+  'too many reactions': tr('공감을 너무 빨리 보내고 있어요. 잠깐 쉬었다가 다시 보내 주세요.', 'You\'re reacting very fast. Take a short break and try again.', 'リアクションが速すぎます。少し休んでからもう一度どうぞ。'),
+  'too many reports': tr('신고는 1시간에 20번까지 할 수 있어요.', 'You can report up to 20 times an hour.', '通報は1時間に20回までです。'),
+  'too many messages': tr('문의는 1시간에 5번까지 보낼 수 있어요.', 'You can send up to 5 messages an hour.', 'お問い合わせは1時間に5回までです。'),
 };
 
 // 기기 번호: 앱을 지웠다 깔아도 남는 키체인에 둬요. 운영자가 정지한 사람이 새 익명 계정으로 다시 올리는 걸 막는 데 써요.

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Icon, IconButton, Txt } from '../src/components/ui';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
+import { tr } from '../src/i18n';
 
 const HALF = 4000; // 4초 들이쉬고 4초 내쉬어요
 const TOTAL = 60;
@@ -43,7 +44,7 @@ export default function Breathe() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={{ alignItems: 'flex-end' }}>
-        <IconButton label="닫기" onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={{ marginRight: -12 }}>
+        <IconButton label={tr('닫기', 'Close', '閉じる')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={{ marginRight: -12 }}>
           <Icon name="close" />
         </IconButton>
       </View>
@@ -51,10 +52,10 @@ export default function Breathe() {
         {done ? (
           <>
             <Txt weight="title" size={26} style={{ textAlign: 'center', lineHeight: 36 }} accessibilityRole="header">
-              조금 가벼워졌길 바라요
+              {tr('조금 가벼워졌길 바라요', 'Hope you feel a little lighter', '少し軽くなりましたように')}
             </Txt>
             <Txt size={15} color={colors.muted} style={{ textAlign: 'center', lineHeight: 24 }}>
-              아직 마음에 남은 게 있다면{'\n'}털어놓고 자도 괜찮아요.
+              {tr('아직 마음에 남은 게 있다면\n털어놓고 자도 괜찮아요.', "If something's still on your mind,\nit's okay to share it before you sleep.", 'まだ心に残っていることがあれば、\n打ち明けてから眠っても大丈夫です。')}
             </Txt>
           </>
         ) : (
@@ -63,17 +64,17 @@ export default function Breathe() {
               style={[styles.circle, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }), transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }] }]}
             />
             <Txt weight="title" size={26} accessibilityLiveRegion="polite" style={{ marginTop: 32 }}>
-              {inhale ? '천천히 들이쉬어요' : '천천히 내쉬어요'}
+              {inhale ? tr('천천히 들이쉬어요', 'Breathe in slowly', 'ゆっくり吸って') : tr('천천히 내쉬어요', 'Breathe out slowly', 'ゆっくり吐いて')}
             </Txt>
             <Txt size={14} color={colors.muted}>
-              {left}초
+              {left}{tr('초', 's', '秒')}
             </Txt>
           </>
         )}
       </View>
       <View style={{ gap: 4, paddingBottom: 8 }}>
-        {done && <Button label="털어놓기" style={{ height: 56 }} onPress={() => router.replace('/write')} />}
-        <Button label={done ? '지도로 돌아가기' : '그만하기'} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} />
+        {done && <Button label={tr('털어놓기', 'Share', '打ち明ける')} style={{ height: 56 }} onPress={() => router.replace('/write')} />}
+        <Button label={done ? tr('지도로 돌아가기', 'Back to map', 'マップに戻る') : tr('그만하기', 'Stop', 'やめる')} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} />
       </View>
     </SafeAreaView>
   );

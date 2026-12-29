@@ -10,6 +10,7 @@ import { Button, Icon, IconButton, Sheet, Txt } from '../src/components/ui';
 import { CONTINENTS, countryName, sumByContinent, Topic, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
+import { tr, LANG } from '../src/i18n';
 
 // 세계 지도: 대륙별 버블. 버블이나 + 버튼을 누르면 대륙이 확대돼요.
 export default function World() {
@@ -43,32 +44,32 @@ export default function World() {
               <Txt weight="logo" size={20} style={{ letterSpacing: 1.2 }} onLongPress={() => api.isAdmin().then((ok) => ok && router.push('/admin'), () => {})}>
                 HULHUL
               </Txt>
-              <IconButton label="설정" onPress={() => router.push('/settings')} style={{ marginRight: -10 }}>
+              <IconButton label={tr('설정', 'Settings', '設定')} onPress={() => router.push('/settings')} style={{ marginRight: -10 }}>
                 <Icon name="menu" />
               </IconButton>
             </View>
             <Txt weight="title" size={25} accessibilityRole="header">
-              세계가 털어놓은 걱정
+              {tr('세계가 털어놓은 걱정', 'Worries the world shared', '世界が打ち明けた心配')}
             </Txt>
             <Txt size={14} color={colors.muted}>
               <Txt weight="bold" size={14} color={colors.accent}>
-                {total.toLocaleString('ko-KR')}
+                {total.toLocaleString()}
               </Txt>
-              개 ·{' '}
+              {tr('개 · ', ' worries · ', '件・')}
               <Txt weight="bold" size={14}>
                 {entries.length}
               </Txt>
-              개 나라에서
+              {tr('개 나라에서', ' countries', 'か国から')}
             </Txt>
             {night && (
               <Pressable accessibilityRole="button" onPress={() => router.push('/breathe')} style={styles.night}>
                 <Icon name="moon" size={22} color={colors.accent} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Txt weight="bold" size={14}>
-                    잠이 안 오나요?
+                    {tr('잠이 안 오나요?', "Can't sleep?", '眠れませんか？')}
                   </Txt>
                   <Txt size={13} color={colors.muted}>
-                    1분만 같이 천천히 숨 쉬어요
+                    {tr('1분만 같이 천천히 숨 쉬어요', "Let's breathe slowly together for a minute", '1分だけ一緒にゆっくり呼吸しましょう')}
                   </Txt>
                 </View>
                 <View style={{ transform: [{ rotate: '180deg' }] }}>
@@ -80,15 +81,15 @@ export default function World() {
               <View style={styles.quiet}>
                 <Mongle mood="calm" size={52} />
                 <Txt weight="bold" style={{ textAlign: 'center' }}>
-                  아직 세계가 조용해요
+                  {tr('아직 세계가 조용해요', 'The world is quiet so far', '世界はまだ静かです')}
                 </Txt>
                 <Txt size={14} color={colors.muted} style={{ textAlign: 'center', lineHeight: 21 }}>
-                  마음에 걸리는 게 있다면{'\n'}첫 번째로 털어놓아 보세요
+                  {tr('마음에 걸리는 게 있다면\n첫 번째로 털어놓아 보세요', 'If something is on your mind,\nbe the first to share it', '気になることがあれば、\n最初に打ち明けてみませんか')}
                 </Txt>
-                <Button label="털어놓기" onPress={() => router.push('/write')} style={{ height: 44, alignSelf: 'stretch' }} />
+                <Button label={tr('털어놓기', 'Share', '打ち明ける')} onPress={() => router.push('/write')} style={{ height: 44, alignSelf: 'stretch' }} />
               </View>
             )}
-            {app.error && <Offline text={'서버에 연결하지 못했어요.\n인터넷 연결을 확인해 주세요.'} onRetry={app.retry} />}
+            {app.error && <Offline text={tr('서버에 연결하지 못했어요.\n인터넷 연결을 확인해 주세요.', "Couldn't reach the server.\nPlease check your internet connection.", 'サーバーに接続できませんでした。\nインターネット接続を確認してください。')} onRetry={app.retry} />}
           </View>
 
           <View style={{ marginTop: 16, alignSelf: 'center', zIndex: 10 }}>
@@ -102,17 +103,17 @@ export default function World() {
           <View style={styles.hint}>
             <Icon name="search" size={14} color={colors.label} />
             <Txt size={12} color={colors.label}>
-              대륙을 누르면 들어가 볼 수 있어요
+              {tr('대륙을 누르면 들어가 볼 수 있어요', 'Tap a continent to look inside', '大陸をタップすると中を見られます')}
             </Txt>
           </View>
 
           <Sheet style={{ marginTop: 24, paddingBottom: 120, flexGrow: 1 }}>
             <Txt weight="title" size={19} color={colors.sheetText}>
-              걱정이 많은 나라
+              {tr('걱정이 많은 나라', 'Countries with the most worries', '心配が多い国')}
             </Txt>
             {top.length === 0 && (
               <Txt size={14} color={colors.sheetMuted}>
-                아직 올라온 걱정이 없어요. 처음으로 털어놓아 보세요.
+                {tr('아직 올라온 걱정이 없어요. 처음으로 털어놓아 보세요.', 'No worries yet. Be the first to share.', 'まだ心配はありません。最初に打ち明けてみましょう。')}
               </Txt>
             )}
             {top.map(([code, count], i) => (
@@ -136,7 +137,7 @@ export default function World() {
             {week.length > 0 && (
               <View style={{ gap: 10, marginBottom: 20 }}>
                 <Txt weight="title" size={19} color={colors.sheetText}>
-                  이번 주 세계가 가장 많이 털어놓은 걱정
+                  {tr('이번 주 세계가 가장 많이 털어놓은 걱정', "This week's most shared worries", '今週世界で一番多かった心配')}
                 </Txt>
                 {week.slice(0, 3).map((w, i) => {
                   const max = week[0].n;
@@ -144,16 +145,16 @@ export default function World() {
                     <Pressable
                       key={w.topic}
                       accessibilityRole="link"
-                      accessibilityLabel={`${i + 1}위 ${TOPICS.find((x) => x.id === w.topic)?.ko} ${w.n}개`}
+                      accessibilityLabel={tr(`${i + 1}위 ${TOPICS.find((x) => x.id === w.topic)?.ko} ${w.n}개`, `No. ${i + 1} ${TOPICS.find((x) => x.id === w.topic)?.en}, ${w.n}`, `${i + 1}位 ${TOPICS.find((x) => x.id === w.topic)?.ja} ${w.n}件`)}
                       onPress={() => router.push({ pathname: '/topic/[id]', params: { id: w.topic } })}
                       style={{ gap: 6 }}
                     >
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <Txt weight="medium" color={colors.sheetText}>
-                          {TOPICS.find((x) => x.id === w.topic)?.ko}
+                          {TOPICS.find((x) => x.id === w.topic)?.[LANG]}
                         </Txt>
                         <Txt size={13} color={colors.sheetMuted}>
-                          {w.n.toLocaleString('ko-KR')}개
+                          {w.n.toLocaleString()}{tr('개', '', '件')}
                         </Txt>
                       </View>
                       <View style={styles.barBg}>
@@ -165,7 +166,7 @@ export default function World() {
               </View>
             )}
             <Txt weight="title" size={19} color={colors.sheetText} style={{ marginTop: 12 }}>
-              같은 걱정 모아 보기
+              {tr('같은 걱정 모아 보기', 'Browse by worry', '同じ心配をまとめて見る')}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {TOPICS.map((tp) => (
@@ -176,7 +177,7 @@ export default function World() {
                   style={styles.topic}
                 >
                   <Txt weight="medium" size={13} color={colors.sheetText}>
-                    {tp.ko}
+                    {tp[LANG]}
                   </Txt>
                 </Pressable>
               ))}
@@ -187,7 +188,7 @@ export default function World() {
               >
                 <Icon name="sun" size={13} color={colors.accent} />
                 <Txt weight="medium" size={13} color={colors.sheetText}>
-                  해결된 이야기
+                  {tr('해결된 이야기', 'Resolved stories', '解決したお話')}
                 </Txt>
               </Pressable>
             </View>

@@ -1,20 +1,24 @@
-import { ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Icon, IconButton, Txt } from '../../src/components/ui';
-import { PRIVACY, TERMS, UPDATED } from '../../src/legal';
+import { LEGAL } from '../../src/legal';
 import { useApp } from '../../src/state';
 import { colors, themed } from '../../src/theme';
+import { LANG, tr } from '../../src/i18n';
 
 // 이용약관(/legal/terms)·개인정보처리방침(/legal/privacy)
 export default function Legal() {
   useApp();
   const { doc } = useLocalSearchParams<{ doc: string }>();
-  const d = doc === 'privacy' ? PRIVACY : TERMS;
+  const L = LEGAL[LANG];
+  const d = doc === 'privacy' ? L.privacy : L.terms;
+  // 앱스토어에 적은 공개 주소와 같은 글이에요 (docs/ 를 GitHub Pages 로 내보내요)
+  const web = `https://psj98.github.io/hulhul/${LANG === 'ko' ? '' : LANG + '/'}${doc === 'privacy' ? 'privacy' : 'terms'}`;
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.top}>
-        <IconButton label="뒤로" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -12 }}>
+        <IconButton label={tr('뒤로', 'Back', '戻る')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ marginLeft: -12 }}>
           <Icon name="back" />
         </IconButton>
         <Txt weight="title" size={22} accessibilityRole="header">
@@ -25,7 +29,7 @@ export default function Legal() {
         <View style={{ gap: 6 }}>
           <Txt style={{ lineHeight: 24 }}>{d.intro}</Txt>
           <Txt size={12} color={colors.muted}>
-            {UPDATED} 고침
+            {LANG === 'ko' ? `${L.updated} ${L.edited}` : `${L.edited}: ${L.updated}`}
           </Txt>
         </View>
         {d.sections.map((s) => (
@@ -40,6 +44,9 @@ export default function Legal() {
             ))}
           </View>
         ))}
+        <Txt size={13} color={colors.muted} accessibilityRole="link" onPress={() => Linking.openURL(web)} style={{ textDecorationLine: 'underline' }}>
+          {tr('웹에서 보기', 'View on the web', 'Webで見る')}: {web.replace('https://', '')}
+        </Txt>
       </ScrollView>
     </SafeAreaView>
   );
