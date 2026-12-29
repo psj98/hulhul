@@ -119,6 +119,8 @@ export function regionBubbles(id: RegionId, counts: Record<string, number>, lang
 // 나라별 상담 연락처. 2026-12-28 각 기관 공식 누리집에서 확인, 2026-12-29 한국·일본 번호 다시 확인했어요:
 // mohw.go.kr(109, 1577-0199), kyci.or.kr·mogef.go.kr(1388), 988lifeline.org, 988.ca, samaritans.org,
 // mhlw.go.jp·since2011.net(よりそい), lifeline.org.au, telefonseelsorge.de. 바뀔 수 있으니 출시 전과 해마다 다시 확인해요.
+// 2026-12-29 추가: mohw.gov.tw(1925), sante.gouv.fr(3114), sanidad.gob.es(024), cvv.org.br(188), 1737.org.nz, sos.org.sg(1767),
+// pib.gov.in·mohfw(Tele MANAS 14416), 멕시코 Línea de la Vida(800 911 2000)는 정부 산하 CONASAMA 운영, 여러 공공 안내로 확인.
 // 여기에 없는 나라는 위기 화면에서 findahelpline.com 으로 안내해요.
 export type Helpline = { name: string; number: string; note: string; tel: string };
 export const HELPLINES: Record<string, Helpline[]> = {
@@ -155,6 +157,38 @@ export const HELPLINES: Record<string, Helpline[]> = {
   DE: [
     { name: 'TelefonSeelsorge', number: '0800 111 0 111', note: tr('24시간 · 무료 · 독일어', '24 hours · free · German', '24時間・無料・ドイツ語'), tel: '08001110111' },
     { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
+  ],
+  TW: [
+    { name: '安心專線', number: '1925', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '1925' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '119', note: tr('응급', 'Emergency', '緊急'), tel: '119' },
+  ],
+  FR: [
+    { name: 'Numéro national de prévention du suicide', number: '3114', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '3114' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
+  ],
+  ES: [
+    { name: 'Línea 024', number: '024', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '024' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
+  ],
+  BR: [
+    { name: 'CVV', number: '188', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '188' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '192', note: tr('응급', 'Emergency', '緊急'), tel: '192' },
+  ],
+  NZ: [
+    { name: '1737 Need to talk?', number: '1737', note: tr('24시간 · 무료 · 문자 가능', '24 hours · free · text too', '24時間・無料・SMS可'), tel: '1737' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '111', note: tr('응급', 'Emergency', '緊急'), tel: '111' },
+  ],
+  SG: [
+    { name: 'Samaritans of Singapore', number: '1767', note: tr('24시간', '24 hours', '24時間'), tel: '1767' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '995', note: tr('응급', 'Emergency', '緊急'), tel: '995' },
+  ],
+  IN: [
+    { name: 'Tele MANAS', number: '14416', note: tr('24시간 · 무료 · 20여 개 언어', '24 hours · free · about 20 languages', '24時間・無料・約20言語'), tel: '14416' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '112', note: tr('응급', 'Emergency', '緊急'), tel: '112' },
+  ],
+  MX: [
+    { name: 'Línea de la Vida', number: '800 911 2000', note: tr('24시간 · 무료', '24 hours · free', '24時間・無料'), tel: '8009112000' },
+    { name: tr('지금 위험하다면', "If you're in danger now", '今危ないなら'), number: '911', note: tr('응급', 'Emergency', '緊急'), tel: '911' },
   ],
 };
 export const HELPLINE_FINDER = 'https://findahelpline.com';

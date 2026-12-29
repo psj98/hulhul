@@ -7,11 +7,11 @@ import { kv } from '../src/kv';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { Icon, IconButton, Txt } from '../src/components/ui';
+import { Chip, Icon, IconButton, Txt } from '../src/components/ui';
 import { api } from '../src/api';
 import { useApp } from '../src/state';
 import { colors, DEFAULT_PALETTE, PALETTES, themed } from '../src/theme';
-import { tr } from '../src/i18n';
+import { LANG, LANG_KEY, tr } from '../src/i18n';
 
 const ORDER = ['mong', 'moon', 'night', 'candle', 'sea', 'plum'] as const;
 
@@ -47,6 +47,15 @@ export default function Settings() {
       }, (e: Error) => Alert.alert(tr('풀지 못했어요', "Couldn't unblock", '解除できませんでした'), e.message));
     if (Platform.OS === 'web') return window.confirm(tr(`차단한 ${blocked}명을 모두 풀까요?`, `Unblock all ${blocked} people?`, `ブロックした${blocked}人をすべて解除しますか？`)) && go();
     Alert.alert(tr('차단을 모두 풀까요?', 'Unblock everyone?', 'すべてのブロックを解除しますか？'), tr(`${blocked}명의 글이 다시 보여요.`, `Posts from ${blocked} people will show again.`, `${blocked}人の投稿が再び表示されます。`), [{ text: tr('취소', 'Cancel', 'キャンセル'), style: 'cancel' }, { text: tr('풀기', 'Unblock', '解除'), onPress: go }]);
+  };
+  // 언어를 바꾸면 알림 언어도 맞추고 앱을 다시 열어요 (화면 글자는 앱을 열 때 정해져요)
+  const chosen = kv.get(LANG_KEY);
+  const pickLang = async (l: string | null) => {
+    if (l === chosen) return;
+    l ? kv.set(LANG_KEY, l) : kv.remove(LANG_KEY);
+    if (app.notify) await api.setPush(null, true, (l ?? LANG) as typeof LANG).catch(() => {});
+    if (Platform.OS === 'web') return window.location.reload();
+    await Updates.reloadAsync().catch(() => DevSettings.reload());
   };
   const wipe = () => {
     const go = async () => {
@@ -138,6 +147,15 @@ export default function Settings() {
             })}
           </View>
         )}
+
+        <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
+          {tr('언어', 'Language', '言語')}
+        </Txt>
+        <View style={[styles.card, { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }]}>
+          {([[null, tr('폰 설정 따르기', 'Phone setting', '端末の設定')], ['ko', '한국어'], ['en', 'English'], ['ja', '日本語']] as const).map(([l, label]) => (
+            <Chip key={label} label={label} on={chosen === l} onPress={() => pickLang(l)} />
+          ))}
+        </View>
 
         <Txt weight="bold" size={13} color={colors.muted} style={{ marginTop: 16 }}>
           {tr('알림·잠금', 'Notifications & lock', '通知・ロック')}

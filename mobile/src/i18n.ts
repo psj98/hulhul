@@ -1,8 +1,10 @@
 import { getLocales } from 'expo-localization';
+import { kv } from './kv';
 import type { Lang } from './data/mock';
 
-// 화면 글자 언어: 폰 언어가 한국어·일본어면 그대로, 나머지는 영어. 웹 테스트는 localStorage 'lang' 으로 바꿀 수 있어요
-const forced = typeof localStorage !== 'undefined' ? (localStorage.getItem('lang') as Lang | null) : null;
+// 화면 글자 언어: 설정에서 고른 게 있으면 그것, 없으면 폰 언어(한국어·일본어 그대로, 나머지는 영어). 바꾸면 앱을 다시 열어요
+export const LANG_KEY = 'lang';
+const forced = kv.get(LANG_KEY) as Lang | null;
 const code = forced ?? getLocales()[0]?.languageCode;
 export const LANG: Lang = code === 'ko' || code === 'ja' ? code : 'en';
 
