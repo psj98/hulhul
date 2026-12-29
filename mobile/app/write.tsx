@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FRIENDLY } from '../src/api';
 import { Button, Chip, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, TOPICS } from '../src/data/mock';
 import { looksLikeCrisis } from '../src/safety';
@@ -37,9 +38,11 @@ export default function Write() {
         router.back();
       } else router.replace('/posted');
     } catch (e) {
+      const msg = (e as Error).message;
+      const banned = msg === FRIENDLY.banned; // 정지됐으면 이의 제기할 곳(문의하기)을 같이 알려 줘요
       // 웹에서는 Alert 가 안 떠서 브라우저 알림으로
-      if (Platform.OS === 'web') window.alert((e as Error).message);
-      else Alert.alert('올리지 못했어요', (e as Error).message);
+      if (Platform.OS === 'web') banned ? window.confirm(msg + '\n\n문의하기로 갈까요?') && router.push('/contact') : window.alert(msg);
+      else Alert.alert('올리지 못했어요', msg, banned ? [{ text: '닫기', style: 'cancel' }, { text: '문의하기', onPress: () => router.push('/contact') }] : undefined);
     } finally {
       setSending(false);
     }

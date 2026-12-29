@@ -1,0 +1,38 @@
+# 매일 데이터베이스를 내려받아 이 저장소의 Actions 기록에 30일 동안 보관해요 (무료 요금제는 백업이 없어서)
+# 준비: Supabase → Connect → "Session pooler" 주소(비밀번호 넣은 것)를 GitHub 저장소 Settings → Secrets → Actions 에 SUPABASE_DB_URL 로 저장
+# 되살리기: 받은 hulhul.dump 를 pg_restore --clean --if-exists -d "<주소>" hulhul.dump
+name: backup
+on:
+  schedule:
+    - cron: '41 18 * * *' # 한국 새벽 3시 41분
+  workflow_dispatch:
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret
+        id: s
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB" ]; then echo "::warning::SUPABASE_DB_URL 이 아직 없어서 백업을 건너뛰어요"; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Install pg_dump 17
+        if: steps.s.outputs.ok == '1'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump
+        if: steps.s.outputs.ok == '1'
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" -Fc --no-owner --no-privileges -n public -n auth -f hulhul.dump
+          ls -lh hulhul.dump
+      - uses: actions/upload-artifact@v4
+        if: steps.s.outputs.ok == '1'
+        with:
+          name: hulhul-db-${{ github.run_number }}
+          path: hulhul.dump
+          retention-days: 30

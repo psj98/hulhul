@@ -18,7 +18,7 @@ export type FeedPost = {
   id: string; country?: string; topic: Topic; body: string; lang: Lang; created_at: string;
   likes: number; liked: boolean; mine: boolean; reactions: Partial<Record<Reaction, number>>; my_reaction: Reaction | null;
 };
-export type MyPost = { id: string; topic: Topic; body: string; created_at: string; likes: number; resolved: boolean; reactions: Partial<Record<Reaction, number>>; expires_at: string | null };
+export type MyPost = { id: string; topic: Topic; body: string; created_at: string; likes: number; resolved: boolean; reactions: Partial<Record<Reaction, number>>; expires_at: string | null; hidden: boolean };
 export type ReportReason = 'danger' | 'hate' | 'privacy' | 'spam' | 'hide';
 
 /** 서버가 한 번에 주는 글 수 (이만큼 왔으면 더 있을 수 있어요) */
@@ -33,10 +33,10 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 }
 
 // 서버가 막은 이유를 사람 말로
-const FRIENDLY: Record<string, string> = {
+export const FRIENDLY: Record<string, string> = {
   'duplicate post': '방금 올린 글과 같은 글이에요. 한 번만 올려도 충분히 전해져요.',
   'bad words': '다른 사람을 공격하거나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.',
-  banned: '신고가 많아 이 기기에서는 글을 올릴 수 없어요. 문의는 설정 → 문의하기로 보내 주세요.',
+  banned: '운영 정책에 어긋나는 글이 있어 이 기기에서는 글쓰기가 멈췄어요. 잘못된 것 같으면 문의해 주세요.',
   'too many posts, try again later': '잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)',
   'too many reactions': '공감을 너무 빨리 보내고 있어요. 잠깐 쉬었다가 다시 보내 주세요.',
   'too many reports': '신고는 1시간에 20번까지 할 수 있어요.',
