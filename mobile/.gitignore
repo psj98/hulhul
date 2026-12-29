@@ -40,3 +40,4 @@ yarn-error.*
 /ios
 /android
 e2e/out/
+scripts/store/raw/

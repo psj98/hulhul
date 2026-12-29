@@ -70,7 +70,7 @@ export default function Region() {
           </View>
         </IconButton>
         <View style={styles.titlePill}>
-          <Txt weight="title" size={17}>
+          <Txt weight="title" size={17} accessibilityRole="header">
             {region.title}
           </Txt>
           <Txt weight="bold" color={colors.accent}>

@@ -57,6 +57,7 @@ export function BubbleMap({ map, bubbles, width, baseScale = 1, insideLabelMin =
               accessibilityRole="button"
               accessibilityLabel={`${b.name} 걱정 ${b.count.toLocaleString('ko-KR')}개`}
               onPress={() => onPressBubble?.(b)}
+              hitSlop={Math.max(0, 22 - r)} // 작은 버블도 손가락으로 누르기 쉽게 (최소 44pt)
               style={[
                 styles.bubble,
                 { left: b.x * k - r, top: b.y * k - r, width: r * 2, height: r * 2, borderRadius: r },

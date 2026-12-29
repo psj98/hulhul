@@ -75,7 +75,7 @@ export default function Write() {
           </View>
 
           <View style={{ gap: 8 }}>
-            <Txt weight="title" size={23} nativeID="worryLabel">
+            <Txt weight="title" size={23} nativeID="worryLabel" accessibilityRole="header">
               요즘 무엇이 마음을 무겁게 하나요?
             </Txt>
             <TextInput
