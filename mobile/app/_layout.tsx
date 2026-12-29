@@ -2,27 +2,26 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Jua_400Regular } from '@expo-google-fonts/jua';
-import { GowunDodum_400Regular } from '@expo-google-fonts/gowun-dodum';
 import { IBMPlexSansKR_400Regular, IBMPlexSansKR_500Medium, IBMPlexSansKR_700Bold } from '@expo-google-fonts/ibm-plex-sans-kr';
-import { Unbounded_700Bold } from '@expo-google-fonts/unbounded';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from '../src/state';
 import { LockGate, Toast } from '../src/components/Overlays';
 import { openScreenFromNotifications } from '../src/push';
+import { logError, watchErrors } from '../src/errors';
 import { colors } from '../src/theme';
+import { Offline } from '../src/components/Mongle';
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    GowunDodum_400Regular,
     IBMPlexSansKR_400Regular,
     IBMPlexSansKR_500Medium,
     IBMPlexSansKR_700Bold,
-    Unbounded_700Bold,
     Jua_400Regular,
   });
   useEffect(openScreenFromNotifications, []);
+  useEffect(watchErrors, []);
 
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
 
@@ -62,5 +61,15 @@ function Nav() {
         <Stack.Screen name="report" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom' }} />
       </Stack>
     </>
+  );
+}
+
+// 화면이 그리다가 멈추면: 기록하고 다시 시도 버튼을 보여 줘요 (expo-router 가 이 이름을 찾아 써요)
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  useEffect(() => logError(error, 'screen'), [error]);
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: colors.bg }}>
+      <Offline text={'잠깐 문제가 생겼어요.\n다시 시도해 주세요.'} onRetry={retry} />
+    </View>
   );
 }

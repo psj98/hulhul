@@ -119,6 +119,10 @@ export const api = {
   },
   /** 운영자: 작성자를 정지하고 그 사람 글을 모두 숨겨요. 숨긴 글 수를 돌려줘요. */
   adminBanAuthor: (postId: string) => rpc<number>('admin_ban_author', { p_post: postId }),
+  adminStats: () => rpc<Record<string, number>>('admin_stats'),
+  adminErrors: () => rpc<{ message: string; where_: string; platform: string; version: string; n: number; last_at: string }[]>('admin_errors'),
+  logError: (message: string, where: string, platform: string, version: string) =>
+    rpc<void>('log_error', { p_message: message, p_where: where, p_platform: platform, p_version: version }),
   adminFeedback: () => rpc<{ id: string; body: string; created_at: string }[]>('admin_feedback'),
 };
 

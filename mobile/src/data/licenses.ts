@@ -1,22 +1,12 @@
 // scripts/make-licenses.mjs 로 만들어요. 손으로 고치지 마세요.
 export const LICENSES: { name: string; version: string; license: string }[] = [
   {
-    "name": "@expo-google-fonts/gowun-dodum",
-    "version": "0.4.1",
-    "license": "MIT AND OFL-1.1"
-  },
-  {
     "name": "@expo-google-fonts/ibm-plex-sans-kr",
     "version": "0.4.1",
     "license": "MIT AND OFL-1.1"
   },
   {
     "name": "@expo-google-fonts/jua",
-    "version": "0.4.1",
-    "license": "MIT AND OFL-1.1"
-  },
-  {
-    "name": "@expo-google-fonts/unbounded",
     "version": "0.4.1",
     "license": "MIT AND OFL-1.1"
   },

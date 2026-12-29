@@ -9,6 +9,16 @@ import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
 
 const REASON: Record<string, string> = { danger: '위험해 보임', hate: '혐오·괴롭힘', privacy: '개인정보', spam: '광고·스팸' };
+const STATS: [string, string][] = [
+  ['posts_today', '오늘 글'],
+  ['reactions_today', '오늘 공감'],
+  ['writers_week', '이번 주 글쓴이'],
+  ['active_week', '이번 주 사용자'],
+  ['open_reports', '처리할 신고'],
+  ['errors_today', '오늘 오류'],
+  ['posts_total', '전체 글'],
+  ['resolved_total', '해결된 글'],
+];
 const ago = (iso: string) => {
   const m = minutesAgo(iso);
   return m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
@@ -17,7 +27,7 @@ const ago = (iso: string) => {
 // 운영자 화면: 신고된 글을 보고 숨기거나 되살려요. 세계 지도 화면의 HULHUL 글자를 길게 누르면 열려요.
 export default function Admin() {
   const [state, setState] = useState<
-    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: { id: string; body: string; created_at: string }[] }
+    { kind: 'loading' } | { kind: 'denied'; myId: string } | { kind: 'error'; msg: string } | { kind: 'ok'; rows: AdminReport[]; feedback: { id: string; body: string; created_at: string }[]; stats: Record<string, number>; errors: Awaited<ReturnType<typeof api.adminErrors>> }
   >({ kind: 'loading' });
 
   const { ready } = useApp();
@@ -28,8 +38,8 @@ export default function Admin() {
         const { data } = await supabase.auth.getUser();
         return setState({ kind: 'denied', myId: data.user?.id ?? '' });
       }
-      const [rows, feedback] = await Promise.all([api.adminReports(), api.adminFeedback()]);
-      setState({ kind: 'ok', rows, feedback });
+      const [rows, feedback, stats, errors] = await Promise.all([api.adminReports(), api.adminFeedback(), api.adminStats(), api.adminErrors()]);
+      setState({ kind: 'ok', rows, feedback, stats, errors });
     } catch (e) {
       setState({ kind: 'error', msg: (e as Error).message });
     }
@@ -67,7 +77,7 @@ export default function Admin() {
           <Icon name="back" />
         </IconButton>
         <Txt weight="title" size={22} accessibilityRole="header">
-          신고된 글
+          운영자
         </Txt>
       </View>
       <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 24 }}>
@@ -83,6 +93,25 @@ export default function Admin() {
               insert into public.admins values ('{state.myId}');
             </Txt>
           </View>
+        )}
+        {state.kind === 'ok' && (
+          <View style={styles.stats}>
+            {STATS.map(([k, label]) => (
+              <View key={k} style={styles.stat}>
+                <Txt size={12} color={colors.muted}>
+                  {label}
+                </Txt>
+                <Txt weight="bold" size={20} color={(k === 'open_reports' || k === 'errors_today') && state.stats[k] > 0 ? colors.accent : colors.text}>
+                  {Number(state.stats[k] ?? 0).toLocaleString('ko-KR')}
+                </Txt>
+              </View>
+            ))}
+          </View>
+        )}
+        {state.kind === 'ok' && (
+          <Txt weight="title" size={18} style={{ marginTop: 12 }} accessibilityRole="header">
+            신고된 글
+          </Txt>
         )}
         {state.kind === 'ok' && state.rows.length === 0 && <Txt color={colors.muted}>신고된 글이 없어요.</Txt>}
         {state.kind === 'ok' &&
@@ -118,6 +147,23 @@ export default function Admin() {
               </Txt>
             </View>
           ))}
+        {state.kind === 'ok' && (
+          <Txt weight="title" size={18} style={{ marginTop: 12 }} accessibilityRole="header">
+            앱 오류 (최근 14일)
+          </Txt>
+        )}
+        {state.kind === 'ok' && state.errors.length === 0 && <Txt color={colors.muted}>기록된 오류가 없어요.</Txt>}
+        {state.kind === 'ok' &&
+          state.errors.map((e, i) => (
+            <View key={i} style={styles.card}>
+              <Txt size={12} color={colors.muted}>
+                {e.platform} {e.version} · {e.where_} · {e.n}번 · {ago(e.last_at)}
+              </Txt>
+              <Txt size={13} selectable style={{ lineHeight: 20 }}>
+                {e.message}
+              </Txt>
+            </View>
+          ))}
       </ScrollView>
     </SafeAreaView>
   );
@@ -127,5 +173,7 @@ const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 20 },
   top: { height: 52, flexDirection: 'row', alignItems: 'center', gap: 4 },
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 16, padding: 16, gap: 10 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  stat: { width: '48%', flexGrow: 1, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, gap: 2 },
   code: { fontFamily: 'monospace', backgroundColor: colors.bg, padding: 10, borderRadius: 8, color: colors.text },
 }));
