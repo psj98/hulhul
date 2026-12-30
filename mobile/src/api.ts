@@ -29,12 +29,18 @@ const reactQueue = new Map<string, Promise<unknown>>();
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
-  if (error) throw new Error(FRIENDLY[error.message] ?? error.message);
+  if (error) throw new Error(FRIENDLY[error.message] ?? (NO_NET.test(error.message) ? FRIENDLY.offline : error.message));
   return data as T;
 }
 
+// 인터넷이 끊겼을 때 나는 오류 (웹: Failed to fetch, iOS·안드로이드: Network request failed)
+const NO_NET = /Failed to fetch|Network request failed|NetworkError|Load failed/i;
+/** 서버에 닿는지만 봐요 (어떤 응답이든 오면 연결된 거예요) */
+export const isOnline = () => fetch(URL + '/rest/v1/', { method: 'HEAD' }).then(() => true, () => false);
+
 // 서버가 막은 이유를 사람 말로
 export const FRIENDLY: Record<string, string> = {
+  offline: tr('인터넷이 끊긴 것 같아요. 쓴 글은 폰에 저장돼 있어요.', 'You seem to be offline. Your writing is saved on your phone.', 'インターネットにつながっていないようです。書いた内容は端末に保存されています。'),
   'duplicate post': tr('방금 올린 글과 같은 글이에요. 한 번만 올려도 충분히 전해져요.', 'You just posted the same thing. Once is enough to be heard.', 'さっきと同じ投稿です。一度で十分伝わります。'),
   'bad words': tr('다른 사람을 공격하거나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.', 'Words that attack or demean others can\'t be posted. Please rephrase.', '他の人を攻撃したり見下したりする言葉は投稿できません。言い方を変えてください。'),
   banned: tr('운영 정책에 어긋나는 글이 있어 이 기기에서는 글쓰기가 멈췄어요. 잘못된 것 같으면 문의해 주세요.', 'Posting is paused on this device because of a post that broke our rules. If you think this is a mistake, please contact us.', 'ルールに反する投稿があったため、この端末からの投稿は停止されています。間違いだと思う場合はお問い合わせください。'),

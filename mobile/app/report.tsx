@@ -82,7 +82,7 @@ export default function Report() {
         )}
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button label={tr('취소', 'Cancel', 'キャンセル')} variant="outlineDark" style={{ flex: 1 }} onPress={() => router.back()} />
-          <Button label={pick === 'block' ? tr('차단하기', 'Block', 'ブロック') : pick === 'hide' ? tr('숨기기', 'Hide', '非表示') : tr('신고하기', 'Report', '通報する')} variant="dark" style={[{ flex: 1.3 }, !pick && { opacity: 0.4 }]} onPress={done} />
+          <Button label={pick === 'block' ? tr('차단하기', 'Block', 'ブロック') : pick === 'hide' ? tr('숨기기', 'Hide', '非表示') : tr('신고하기', 'Report', '通報する')} variant="dark" style={{ flex: 1.3 }} disabled={!pick || sending} onPress={done} />
         </View>
       </Sheet>
     </View>

@@ -6,15 +6,17 @@ import { tr } from '../i18n';
 
 type TxtProps = TextProps & { weight?: 'body' | 'medium' | 'bold' | 'title' | 'logo'; size?: number; color?: string };
 
-// 한글이 단어 중간에서 줄바꿈되지 않게 해요 (iOS: hangul-word, 웹: keep-all)
+// 한글이 단어 중간에서 줄바꿈되지 않게 해요 (iOS: hangul-word, 웹: keep-all). 한글이 없는 글(일본어 등)엔 안 걸어요: 웹에서 。에서만 줄이 바뀌어요
 const keepWords = Platform.OS === 'web' ? ({ wordBreak: 'keep-all' } as unknown as TextStyle) : null;
 
 export function Txt({ weight = 'body', size = 15, color = colors.text, style, ...rest }: TxtProps) {
-  return <Text lineBreakStrategyIOS="hangul-word" maxFontSizeMultiplier={1.6} {...rest} style={[{ fontFamily: fonts[weight], fontSize: size, color }, keepWords, style]} />;
+  return <Text lineBreakStrategyIOS="hangul-word" maxFontSizeMultiplier={1.6} {...rest} style={[{ fontFamily: fonts[weight], fontSize: size, color }, typeof rest.children === 'string' && !/[가-힣]/.test(rest.children) ? null : keepWords, style]} />;
 }
 
 type BtnProps = {
   label: string;
+  /** 흐리게 보이고 눌리지 않아요. 화면 읽기에도 '사용할 수 없음'으로 알려요 */
+  disabled?: boolean;
   onPress?: () => void;
   variant?: 'accent' | 'dark' | 'outline' | 'ghost' | 'outlineDark';
   style?: StyleProp<ViewStyle>;
@@ -22,14 +24,16 @@ type BtnProps = {
   accessibilityLabel?: string;
 };
 
-export function Button({ label, onPress, variant = 'accent', style, icon, accessibilityLabel }: BtnProps) {
+export function Button({ label, onPress, variant = 'accent', style, icon, accessibilityLabel, disabled }: BtnProps) {
   const v = buttonVariants()[variant];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.btn, v.box, pressed && { opacity: 0.85 }, style]}
+      style={({ pressed }) => [styles.btn, v.box, pressed && { opacity: 0.85 }, style, disabled && { opacity: 0.45 }]}
     >
       {icon}
       {/* 버튼 높이가 정해져 있어서, 큰 글씨 설정에서도 한 줄에 맞게 줄여요 */}
