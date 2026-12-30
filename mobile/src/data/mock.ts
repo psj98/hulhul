@@ -87,34 +87,14 @@ export const regionCount = (id: RegionId, counts: Record<string, number>) =>
   Object.entries(counts).reduce((s, [code, n]) => s + (inRegion(id, code) ? n : 0), 0);
 
 /** 대륙 화면 버블: 세부 지역이 있으면 지역들, 없으면 손으로 배치한 나라 + 글이 있는 다른 나라 */
-export function regionBubbles(id: RegionId, counts: Record<string, number>, lang: Lang = LANG): Bubble[] {
-  const r = REGIONS[id];
-  if (r.children) {
-    // 아시아 지도 위 자리는 손으로 정했어요 (서아시아는 지도 왼쪽 끝 바깥이라 가장자리에).
-    // 다른 대륙은 그 지역 나라들의 가운데에 놓아요.
-    const HAND: Record<string, [number, number]> = {
-      northeastAsia: [262, 205], southeastAsia: [212, 378], southAsia: [84, 300], centralAsia: [100, 168], westAsia: [34, 236],
-    };
-    const v = VIEWS[id];
-    const center = (sub: RegionId): [number, number] => {
-      if (HAND[sub]) return HAND[sub];
-      const pts = Object.keys(SUBREGION_OF).filter((c) => SUBREGION_OF[c] === sub && COUNTRY_POS[c] && !['RU', 'GL', 'FK'].includes(c)).map((c) => COUNTRY_POS[c]);
-      if (!pts.length) return [195, 300];
-      const x = pts.reduce((a, p) => a + p[0], 0) / pts.length, y = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-      return [Math.max(36, Math.min(354, x * v.kx + v.tx)), Math.max(60, Math.min(520, y * v.ky + v.ty))];
-    };
-    const subs = r.children.map((sub) => { const [x, y] = center(sub); return { id: sub, name: REGIONS[sub].title, count: 0, x, y, r: 34, target: sub }; });
-    const n = Object.fromEntries(r.children.map((sub) => [sub, regionCount(sub, counts)]));
-    return withCounts(subs, n);
-  }
-  const extra = Object.keys(counts)
-    .filter((code) => counts[code] > 0 && inRegion(id, code) && !r.bubbles.some((b) => b.id === code))
-    .flatMap((code) => {
-      const p = placeCountry(code);
-      return p ? [{ id: code, name: countryName(code, lang), count: 0, x: p.x, y: p.y, r: 14 }] : [];
-    });
-  return withCounts([...r.bubbles, ...extra], counts);
+/** 이 지역에서 글이 있는 나라 (많은 순) */
+export function regionCountries(id: RegionId, counts: Record<string, number>, lang: Lang = LANG): Bubble[] {
+  return Object.entries(counts)
+    .filter(([code, n]) => n > 0 && inRegion(id, code))
+    .sort((a, b) => b[1] - a[1])
+    .map(([code, n]) => ({ id: code, name: countryName(code, lang), count: n, x: 0, y: 0, r: 0 }));
 }
+
 
 // 나라별 상담 연락처. 2026-12-28 각 기관 공식 누리집에서 확인, 2026-12-29 한국·일본 번호 다시 확인했어요:
 // mohw.go.kr(109, 1577-0199), kyci.or.kr·mogef.go.kr(1388), 988lifeline.org, 988.ca, samaritans.org,

@@ -15,29 +15,32 @@ const SPOT: Record<string, { x: number; y: number; turn: number; color: number }
   AS: { x: 270, y: 110, turn: 6, color: 4 },
   OC: { x: 276, y: 240, turn: -24, color: 5 },
 };
+// 대륙 안 나라 덩어리 자리 (많은 순으로 0번부터). 340×300 기준
+const SLOTS = [[170, 150, 0], [62, 70, -10], [170, 48, 16], [278, 70, -6], [58, 196, 12], [282, 196, -18], [120, 250, 8], [222, 250, -14]];
 const BLOB = 'M8 40c-6-14 2-34 22-34s30 18 24 32-40 16-46 2z'; // 몽글이와 같은 덩어리 모양 (60×50)
 
 /** 대륙 덩어리 지도. 누르면 그 덩어리 쪽으로 확대되며 들어가요. */
-export function BlobMap({ width, bubbles, onOpen }: { width: number; bubbles: Bubble[]; onOpen: (b: Bubble) => void }) {
+export function BlobMap({ width, bubbles, onOpen, selected, small }: { width: number; bubbles: Bubble[]; onOpen: (b: Bubble) => void; selected?: string; small?: boolean }) {
   const k = width / 340;
   const height = 300 * k;
   const { dive, style } = useDive(width, height);
   const max = Math.max(1, ...bubbles.map((b) => b.count));
   return (
     <Animated.View style={[{ width, height }, style]}>
-      {bubbles.map((b) => {
-        const s = SPOT[b.id];
+      {bubbles.map((b, i) => {
+        const slot = SLOTS[i];
+        const s = SPOT[b.id] ?? (slot && { x: slot[0], y: slot[1], turn: slot[2], color: i % 6 });
         if (!s) return null;
         // 걱정이 많을수록 커져요 (넓이가 개수에 비례하게)
-        const r = (46 + 20 * Math.sqrt(b.count / max)) * k;
+        const r = (small ? 34 + 26 * Math.sqrt(b.count / max) : 46 + 20 * Math.sqrt(b.count / max)) * k;
         const empty = b.count === 0;
         return (
           <Pressable
             key={b.id}
             accessibilityRole="button"
             accessibilityLabel={tr(`${b.name} 걱정 ${b.count}개`, `${b.name}, ${b.count} worries`, `${b.name} 心配${b.count}件`)}
-            onPress={() => dive(s.x * k, s.y * k, () => onOpen(b))}
-            style={({ pressed }) => ({ position: 'absolute', left: s.x * k - r, top: s.y * k - r * 0.9, width: r * 2, height: r * 1.8, alignItems: 'center', justifyContent: 'center', opacity: empty ? 0.55 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] })}
+            onPress={() => (small ? onOpen(b) : dive(s.x * k, s.y * k, () => onOpen(b)))}
+            style={({ pressed }) => ({ position: 'absolute', left: s.x * k - r, top: s.y * k - r * 0.9, width: r * 2, height: r * 1.8, alignItems: 'center', justifyContent: 'center', opacity: empty || (selected && selected !== b.id) ? 0.55 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] })}
           >
             <Svg width={r * 2} height={r * 1.8} viewBox="0 0 60 50" style={{ position: 'absolute', transform: [{ rotate: `${s.turn}deg` }] }}>
               <Path d={BLOB} fill={colors.blobs[s.color]} />

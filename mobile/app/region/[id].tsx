@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { BubbleMap } from '../../src/components/BubbleMap';
-import { Button, Enter, Icon, IconButton, Sheet, Txt } from '../../src/components/ui';
+import { BlobMap } from '../../src/components/BlobMap';
+import { Mongle } from '../../src/components/Mongle';
+import { Button, Chip, Enter, Icon, IconButton, Sheet, Txt } from '../../src/components/ui';
 import { api, FeedPost } from '../../src/api';
-import { Bubble, RegionId, REGIONS, regionBubbles, regionCount } from '../../src/data/mock';
-import { useDive } from '../../src/components/Dive';
+import { RegionId, REGIONS, regionCount, regionCountries } from '../../src/data/mock';
 import { useApp } from '../../src/state';
 import { colors, themed } from '../../src/theme';
 import { tr } from '../../src/i18n';
 
-// 대륙 확대: 나라별 버블. 버블을 누르면 아래 카드가 그 나라로 바뀌어요.
+// 대륙 안: 글이 많은 나라 8곳을 몽글 덩어리로, 나머지는 아래 목록으로. 덩어리를 누르면 아래 카드가 그 나라로 바뀌어요.
 export default function Region() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const rid: RegionId = id && id in REGIONS ? (id as RegionId) : 'asia';
@@ -19,27 +19,20 @@ export default function Region() {
   const { width } = useWindowDimensions();
   const w = Math.min(width, 480);
   const app = useApp();
-  const counted = regionBubbles(rid, app.counts);
-  // 처음엔 정해 둔 나라, 없으면 걱정이 가장 많은 나라를 골라 둬요
-  const first = region.focus ?? [...counted].sort((a, b) => b.count - a.count)[0]?.id;
+  const counted = regionCountries(rid, app.counts);
+  const shown = counted.slice(0, 8);
   const [picked, setSelected] = useState<string | undefined>();
-  const selected = picked ?? first;
-
-  const bubbles = counted.map((b) => ({ ...b, hot: b.id === selected }));
+  const selected = picked ?? counted[0]?.id;
   const cur = counted.find((b) => b.id === selected);
   const total = regionCount(rid, app.counts);
-  const k = w / 390;
-  const { dive, style: diveStyle } = useDive(w, 600 * k);
-  const enter = (b: Bubble, go: () => void) => dive(b.x * k, b.y * k, go);
-  const openSub = (b: Bubble) => b.target && enter(b, () => router.push({ pathname: '/region/[id]', params: { id: b.target! } }));
-  const openCountry = (b: Bubble) => enter(b, () => router.push({ pathname: '/country/[code]', params: { code: b.id } }));
+  const openCountry = (code: string) => router.push({ pathname: '/country/[code]', params: { code } });
   const back = region.parent ? REGIONS[region.parent].title : tr('세계', 'World', '世界');
 
   // 고른 나라에서 공감이 가장 많은 글 하나를 미리 보여 줘요
   // undefined: 불러오는 중, null: 글 없음
   const [sample, setSample] = useState<FeedPost | null | undefined>(undefined);
   useEffect(() => {
-    if (!app.ready || !selected || region.children) return;
+    if (!app.ready || !selected) return;
     let live = true;
     setSample(undefined);
     api
@@ -53,14 +46,6 @@ export default function Region() {
 
   return (
     <View style={styles.root}>
-      <View style={{ position: 'absolute', top: 0, alignSelf: 'center' }}>
-        <Enter from="land">
-          <Animated.View style={diveStyle}>
-            <BubbleMap map={rid} width={w} bubbles={bubbles} onPressBubble={(b) => (region.children ? openSub(b) : setSelected(b.id))} />
-          </Animated.View>
-        </Enter>
-      </View>
-
       <SafeAreaView edges={['top']} style={styles.topBar} pointerEvents="box-none">
         <IconButton label={tr(`${back}로 돌아가기`, `Back to ${back}`, `${back}に戻る`)} onPress={() => router.back()} style={styles.pillBtn}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
@@ -83,31 +68,24 @@ export default function Region() {
         </IconButton>
       </SafeAreaView>
 
+      <Enter from="land">
+        <View style={{ alignSelf: 'center', marginTop: 12 }}>
+          {shown.length ? (
+            <BlobMap small width={Math.min(w - 32, 380)} bubbles={shown} selected={selected} onOpen={(b) => setSelected(b.id)} />
+          ) : (
+            <View style={{ alignItems: 'center', gap: 10, paddingTop: 140 }}>
+              <Mongle mood="sleepy" size={64} />
+              <Txt size={14} color={colors.muted}>
+                {tr('아직 조용해요', 'All quiet here', 'まだ静かです')}
+              </Txt>
+            </View>
+          )}
+        </View>
+      </Enter>
       <View style={{ flex: 1 }} pointerEvents="none" />
       <Enter from="up">
       <Sheet>
-        {region.children ? (
-          <>
-            <Txt weight="title" size={19} color={colors.sheetText}>
-              {tr('어느 지역을 볼까요?', 'Which region?', 'どの地域を見ますか？')}
-            </Txt>
-            {counted.map((b, i) => (
-              <Pressable
-                key={b.id}
-                accessibilityRole="button"
-                onPress={() => openSub(b)}
-                style={[styles.subRow, i < counted.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.sheetLine }]}
-              >
-                <Txt weight="medium" color={colors.sheetText} style={{ flex: 1 }}>
-                  {b.name}
-                </Txt>
-                <Txt weight="bold" color={b.count ? colors.sheetText : colors.sheetMuted}>
-                  {b.count.toLocaleString('ko-KR')}
-                </Txt>
-              </Pressable>
-            ))}
-          </>
-        ) : !cur ? (
+        {!cur ? (
           <>
             <Txt size={14} color={colors.sheetText} style={{ lineHeight: 22 }}>
               {tr(`아직 ${region.title}에서 올라온 걱정이 없어요.`, `No worries from ${region.title} yet.`, `${region.title}からの心配はまだありません。`)}
@@ -150,10 +128,22 @@ export default function Region() {
             label={tr('걱정 보기', 'See worries', '心配を見る')}
             variant="outlineDark"
             style={{ flex: 1 }}
-            onPress={() => openCountry(cur)}
+            onPress={() => openCountry(cur.id)}
           />
           <Button label={tr('나도 털어놓기', 'Share mine too', '私も打ち明ける')} variant="dark" style={{ flex: 1.3 }} onPress={() => router.push('/write')} />
         </View>
+        {counted.length > 8 && (
+          <>
+            <Txt size={13} color={colors.sheetMuted}>
+              {tr('그 밖의 나라', 'Other countries', 'その他の国')}
+            </Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {counted.slice(8).map((b) => (
+                <Chip key={b.id} label={`${b.name} ${b.count}`} on={b.id === selected} onPress={() => setSelected(b.id)} />
+              ))}
+            </View>
+          </>
+        )}
           </>
         )}
       </Sheet>
@@ -168,7 +158,6 @@ const styles = themed(() => ({
   pillBtn: { width: 'auto', minWidth: 44, paddingLeft: 10, paddingRight: 14, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
   titlePill: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
   square: { borderRadius: 14, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
-  subRow: { flexDirection: 'row', alignItems: 'center', height: 44 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   darkBadge: { width: 34, height: 24, borderRadius: 6, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' },
   quote: { backgroundColor: colors.sheetQuote, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, gap: 4 },
