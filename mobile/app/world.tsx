@@ -4,11 +4,11 @@ import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../src/api';
 import { Backdrop } from '../src/components/Backdrop';
-import { BlobMap } from '../src/components/BlobMap';
+import { Globe } from '../src/components/Globe';
 import { Mongle, Offline } from '../src/components/Mongle';
 import { TabBar } from '../src/components/TabBar';
 import { Ticker } from '../src/components/Ticker';
-import { Button, Icon, IconButton, Sheet, Txt } from '../src/components/ui';
+import { Button, Icon, IconButton, Sheet, Squish, Txt } from '../src/components/ui';
 import { CONTINENTS, countryName, sumByContinent, Topic, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
 import { colors, themed } from '../src/theme';
@@ -34,6 +34,8 @@ export default function World() {
   const entries = Object.entries(app.counts);
   const total = entries.reduce((s, [, n]) => s + n, 0);
   const top = entries.sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const continents = withCounts(CONTINENTS, sumByContinent(app.counts));
+  const openContinent = (b: { target?: string }) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } });
   const hour = new Date().getHours();
   const night = hour >= 23 || hour < 5; // 밤 11시~새벽 5시
 
@@ -96,18 +98,36 @@ export default function World() {
           </View>
 
           <View style={{ marginTop: 16, alignSelf: 'center', zIndex: 10 }}>
-            <BlobMap
-              width={Math.min(w - 32, 380)}
-              bubbles={withCounts(CONTINENTS, sumByContinent(app.counts))}
-              onOpen={(b) => b.target && router.push({ pathname: '/region/[id]', params: { id: b.target } })}
-            />
+            <Globe width={Math.min(w - 32, 380)} bubbles={continents} onOpen={openContinent} />
+          </View>
+          <View style={styles.cards}>
+            {continents.map((b, i) => (
+              <Squish
+                key={b.id}
+                accessibilityRole="button"
+                accessibilityLabel={tr(`${b.name} 걱정 ${b.count}개`, `${b.name}, ${b.count} worries`, `${b.name} 心配${b.count}件`)}
+                onPress={() => openContinent(b)}
+                style={{ width: '31.5%' }}
+                contentStyle={styles.card}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.blobs[i] }} />
+                  <Txt size={12} color={colors.label} numberOfLines={1}>
+                    {b.name}
+                  </Txt>
+                </View>
+                <Txt weight="title" size={17} color={b.count ? colors.text : colors.muted}>
+                  {b.count.toLocaleString('ko-KR')}
+                </Txt>
+              </Squish>
+            ))}
           </View>
 
           {app.ready && <Ticker refresh={app.counts} />}
           <View style={styles.hint}>
             <Icon name="search" size={14} color={colors.label} />
             <Txt size={12} color={colors.label}>
-              {tr('대륙을 누르면 들어가 볼 수 있어요', 'Tap a continent to look inside', '大陸をタップすると中を見られます')}
+              {tr('지구본을 밀어 돌리고, 숫자를 누르면 들어가요', 'Swipe to spin, tap a number to look inside', '地球をスワイプで回して、数字をタップ')}
             </Txt>
           </View>
 
@@ -211,6 +231,8 @@ const styles = themed(() => ({
   root: { flex: 1, backgroundColor: colors.bg },
   header: { paddingHorizontal: 20, paddingTop: 8, gap: 10 },
   row: { height: 44, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  cards: { marginTop: 14, marginHorizontal: 16, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  card: { alignItems: 'center', gap: 2, paddingVertical: 8, borderRadius: 14, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder },
   hint: {
     marginTop: 16,
     alignSelf: 'center',
