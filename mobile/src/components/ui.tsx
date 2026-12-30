@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, DimensionValue, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, DimensionValue, Easing, Platform, Pressable, PressableProps, StyleProp, StyleSheet, Text, TextProps, TextStyle, View, ViewProps, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { colors, fonts, themed } from '../theme';
 import { tr } from '../i18n';
@@ -57,6 +57,23 @@ export function IconButton({ onPress, label, children, style }: { onPress?: () =
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={[styles.iconBtn, style]}>
       {children}
+    </Pressable>
+  );
+}
+
+let calm = false; // 움직임 줄이기 설정
+AccessibilityInfo.isReduceMotionEnabled().then((r) => (calm = r), () => {});
+export const isCalm = () => calm;
+
+/** 누르면 말랑하게 눌렸다가 통 튀어 올라요. style 은 누르는 자리, contentStyle 은 줄었다 커지는 내용 */
+export function Squish({ style, contentStyle, children, ...rest }: Omit<PressableProps, 'style' | 'children'> & { style?: StyleProp<ViewStyle>; contentStyle?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const s = useRef(new Animated.Value(1)).current;
+  const flat = StyleSheet.flatten(contentStyle);
+  const to = (v: number, bounciness: number) => !calm && Animated.spring(s, { toValue: v, speed: 40, bounciness, useNativeDriver: Platform.OS !== 'web' }).start();
+  return (
+    <Pressable {...rest} style={style} onPressIn={() => to(0.9, 0)} onPressOut={() => to(1, 14)}>
+      {/* contentStyle 에 이미 transform(둥실거림 등)이 있으면 거기에 이어 붙여요 */}
+      <Animated.View style={[flat, { transform: [...((flat?.transform as object[]) ?? []), { scale: s }] as ViewStyle['transform'] }]}>{children}</Animated.View>
     </Pressable>
   );
 }

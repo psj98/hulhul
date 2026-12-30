@@ -1,9 +1,10 @@
-import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { FeedPost, minutesAgo, Reaction, REACTIONS } from '../api';
 export { applyReaction } from '../reaction';
-import { CodeBadge, Icon, IconButton, Txt } from './ui';
+import { CodeBadge, Icon, IconButton, isCalm, Squish, Txt } from './ui';
 import { Lang, TOPICS } from '../data/mock';
 import { FEED_T, LOCALE } from '../feedText';
 import { isHeavy } from '../safety';
@@ -14,6 +15,26 @@ import { Mongle } from './Mongle';
 const translateUrl = (text: string, to: string) =>
   `https://translate.google.com/?sl=auto&tl=${to}&text=${encodeURIComponent(text)}&op=translate`;
 
+/** 공감을 누르면 버튼 위로 작은 아이콘이 퐁 떠올랐다 사라져요 */
+function Puff({ children }: { children: React.ReactNode }) {
+  const a = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(a, { toValue: 1, duration: 700, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, []);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={{
+        position: 'absolute', left: 0, right: 0, top: -10, alignItems: 'center',
+        opacity: a.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }),
+        transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [0, -26] }) }, { scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1.3] }) }],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 const ICON: Record<Reaction, 'heart' | 'sun' | 'hug'> = { metoo: 'heart', cheer: 'sun', hug: 'hug' };
 
 export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang: Lang; onReact: (k: Reaction) => void; showCountry?: boolean }) {
@@ -22,6 +43,7 @@ export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang:
   const heavy = isHeavy(p);
   // 무거운 글은 공감을 "곁에 있어요" 하나로만 (hug 로 저장). 나머지 공감 수도 합쳐서 보여 줘요.
   const kinds: Reaction[] = heavy ? ['hug'] : REACTIONS;
+  const [puff, setPuff] = useState<{ k: Reaction; n: number } | null>(null);
   const total = REACTIONS.reduce((a, k) => a + (p.reactions[k] ?? 0), 0);
   return (
     <View style={[styles.card, heavy && styles.heavy]}>
@@ -68,7 +90,7 @@ export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang:
           const n = heavy ? total : p.reactions[k] ?? 0;
           const label = heavy ? t.stay : t.react[k];
           return (
-            <Pressable
+            <Squish
               key={k}
               accessibilityRole="button"
               disabled={p.mine}
@@ -76,16 +98,20 @@ export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang:
               accessibilityLabel={`${label} ${n}`}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+                if (!on && !isCalm()) setPuff({ k, n: Date.now() });
                 onReact(heavy && p.my_reaction ? p.my_reaction : k);
               }}
-              style={({ pressed }) => [styles.react, on && styles.reactOn, p.mine && { opacity: 0.5 }, pressed && { opacity: 0.8 }]}
+              contentStyle={[styles.react, on && styles.reactOn, p.mine && { opacity: 0.5 }]}
             >
+              {puff?.k === k && (
+                <Puff key={puff.n}>{heavy ? <Mongle mood="smile" size={22} /> : <Icon name={ICON[k]} size={18} color={colors.accent} />}</Puff>
+              )}
               {heavy ? <Mongle mood="calm" size={22} /> : <Icon name={ICON[k]} size={15} color={on ? colors.bg : colors.textSoft} />}
               <Txt weight="medium" size={12} color={on ? colors.bg : colors.textSoft}>
                 {label}
                 {n > 0 ? ` ${n.toLocaleString(LOCALE[lang])}` : ''}
               </Txt>
-            </Pressable>
+            </Squish>
           );
         })}
       </View>
