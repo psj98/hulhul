@@ -62,7 +62,7 @@ export const PRIVACY: LegalDoc = {
     },
     {
       h: '2. 쓰는 곳',
-      p: ['글을 나라별로 보여 주기, 공감 수 세기, 하루 한 번 공감 알림 보내기', '신고된 글 확인과 약관을 어긴 사람 정지', '문의에 대한 앱 개선'],
+      p: ['글을 나라별로 보여 주기, 공감 수 세기, 하루 한 번 공감 알림 보내기, 글을 쓰고 일주일 뒤나 2주 동안 앱을 열지 않았을 때 안부 알림 한 번 보내기 (알림을 켠 경우에만)', '신고된 글 확인과 약관을 어긴 사람 정지', '문의에 대한 앱 개선'],
     },
     {
       h: '3. 맡기는 곳',
@@ -159,7 +159,7 @@ export const PRIVACY_EN: LegalDoc = {
     },
     {
       h: '2. How we use it',
-      p: ['Showing posts by country, counting reactions, sending a daily reaction notification', 'Reviewing reported posts and suspending people who break the terms', 'Improving the app based on your messages'],
+      p: ['Showing posts by country, counting reactions, sending a daily reaction notification, and one check-in notification a week after you post or after two weeks without opening the app (only if notifications are on)', 'Reviewing reported posts and suspending people who break the terms', 'Improving the app based on your messages'],
     },
     {
       h: '3. Service providers',
@@ -248,7 +248,7 @@ export const PRIVACY_JA: LegalDoc = {
         '位置情報（GPS）、連絡先、写真、広告識別子は集めません。',
       ],
     },
-    { h: '2. 使い道', p: ['国ごとの投稿表示、リアクションの集計、1日1回のリアクション通知', '通報された投稿の確認と、規約に違反した人の停止', 'お問い合わせに基づくアプリの改善'] },
+    { h: '2. 使い道', p: ['国ごとの投稿表示、リアクションの集計、1日1回のリアクション通知、投稿の1週間後や2週間アプリを開かなかったときの見守り通知1回（通知をオンにした場合のみ）', '通報された投稿の確認と、規約に違反した人の停止', 'お問い合わせに基づくアプリの改善'] },
     {
       h: '3. 委託先',
       p: ['Supabase：データの保存（韓国・ソウルのサーバー）', 'Expo：通知の送信（通知トークンのみ）', '投稿の「翻訳」を押すとGoogle翻訳が開き、その投稿がGoogleに送られます。', 'それ以外の第三者に販売・提供することはありません。'],
