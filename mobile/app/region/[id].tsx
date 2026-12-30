@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Backdrop } from '../../src/components/Backdrop';
 import { BlobMap } from '../../src/components/BlobMap';
 import { Mongle } from '../../src/components/Mongle';
 import { Button, Chip, Enter, Icon, IconButton, Sheet, Txt } from '../../src/components/ui';
@@ -46,6 +47,7 @@ export default function Region() {
 
   return (
     <View style={styles.root}>
+      <Backdrop />
       <SafeAreaView edges={['top']} style={styles.topBar} pointerEvents="box-none">
         <IconButton label={tr(`${back}로 돌아가기`, `Back to ${back}`, `${back}に戻る`)} onPress={() => router.back()} style={styles.pillBtn}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>

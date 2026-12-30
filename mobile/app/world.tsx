@@ -3,9 +3,11 @@ import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 're
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../src/api';
+import { Backdrop } from '../src/components/Backdrop';
 import { BlobMap } from '../src/components/BlobMap';
 import { Mongle, Offline } from '../src/components/Mongle';
 import { TabBar } from '../src/components/TabBar';
+import { Ticker } from '../src/components/Ticker';
 import { Button, Icon, IconButton, Sheet, Txt } from '../src/components/ui';
 import { CONTINENTS, countryName, sumByContinent, Topic, TOPICS, withCounts } from '../src/data/mock';
 import { useApp } from '../src/state';
@@ -37,6 +39,7 @@ export default function World() {
 
   return (
     <View style={styles.root}>
+      <Backdrop />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
           <View style={styles.header}>
@@ -100,6 +103,7 @@ export default function World() {
             />
           </View>
 
+          {app.ready && <Ticker refresh={app.counts} />}
           <View style={styles.hint}>
             <Icon name="search" size={14} color={colors.label} />
             <Txt size={12} color={colors.label}>

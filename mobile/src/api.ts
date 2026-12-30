@@ -150,6 +150,8 @@ export const api = {
   adminFeedbackDone: (id: string, done: boolean) => rpc<void>('admin_feedback_done', { p_id: id, p_done: done }),
   adminBanned: () => rpc<{ user_id: string; created_at: string; posts: number; last_body: string | null }[]>('admin_banned'),
   adminUnban: (user: string) => rpc<void>('admin_unban', { p_user: user }),
+  /** 다른 사람이 최근에 올린 글 12개 (본문 앞 80자) */
+  recentPosts: () => rpc<{ id: string; country: string; topic: Topic; body: string; created_at: string }[]>('recent_posts'),
   appVersion: () => rpc<{ min: string; latest: string; url: string | null }>('app_version'),
 };
 
