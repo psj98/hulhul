@@ -1,0 +1,38 @@
+# 코드를 올릴 때마다 자동 점검: 타입 검사 + 위기 감지·공감·버전 검사.
+# main 에 합쳐질 때(그리고 손으로 누를 때)는 웹으로 앱을 띄워 전체 흐름(e2e)도 돌려요.
+# e2e 는 실제 서버에 [test] 글과 익명 계정을 만들었다가 끝에 스스로 지워요. 실패하면 GitHub 이 메일로 알려 줘요.
+name: ci
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check:safety
+  e2e:
+    needs: check
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    concurrency: e2e # 두 번 겹쳐 돌면 같은 서버에서 글이 섞여요
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - run: npm ci && npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Start web app
+        run: |
+          (EXPO_OFFLINE=1 CI=1 npx expo start --web --port 8081 > web.log 2>&1 &)
+          for i in $(seq 1 90); do curl -sf http://localhost:8081 > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:8081 > /dev/null # 첫 번들 만들기
+      - run: node e2e/check.js
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: e2e-screens, path: mobile/e2e/out, retention-days: 7 }

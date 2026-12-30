@@ -18,7 +18,7 @@ Last updated: December 30, 2026
 
 ## 2. How we use it
 
-- Showing posts by country, counting reactions, sending a daily reaction notification
+- Showing posts by country, counting reactions, sending a daily reaction notification, and one check-in notification a week after you post or after two weeks without opening the app (only if notifications are on)
 - Reviewing reported posts and suspending people who break the terms
 - Improving the app based on your messages
 
