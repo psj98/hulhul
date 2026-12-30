@@ -14,8 +14,9 @@ const wait = (p, ms = 1500) => p.waitForTimeout(ms);
 (async () => {
   const b = await chromium.launch();
   const mk = async () => {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul' });
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'ko-KR', timezoneId: 'Asia/Seoul', acceptDownloads: true });
     const p = await c.newPage();
+    p.ctx = c;
     p.on('pageerror', (e) => { console.log('PAGE ERROR', e.message); failed++; });
     p.on('dialog', (d) => { p.lastDialog = d.message(); d.accept(); });
     await p.goto(U + '/', { waitUntil: 'networkidle' }); await wait(p);
@@ -35,7 +36,23 @@ const wait = (p, ms = 1500) => p.waitForTimeout(ms);
     ok('char warning', (await A.getByText(/40자 남았어요/).count()) === 1);
     await box.fill('[test] 요즘은 다 놓고 싶어요');
     ok('mind nudge', (await A.getByText("'마음'으로 바꾸기").count()) === 1);
+    // 욕설·연락처는 서버가 막아요
+    await box.fill('[test] 너 같은 병신은 꺼져');
+    await A.getByText('훌훌 털어놓기', { exact: true }).click(); await wait(A, 2500);
+    ok('bad words blocked', /공격하거나 비하/.test(A.lastDialog || '') && A.url().endsWith('/write'));
+    await box.fill('[test] 연락은 hulhul@example.com 으로');
+    await A.getByText('훌훌 털어놓기', { exact: true }).click(); await wait(A, 2500);
+    ok('contact info blocked', /이메일/.test(A.lastDialog || ''));
+    // 인터넷이 끊기면 글을 지키고, 다시 연결되면 올릴지 물어봐요 (여기선 '취소'를 골라요)
     await box.fill(body);
+    await A.ctx.route('**/rest/v1/**', (r) => r.abort('internetdisconnected'));
+    A.lastDialog = '';
+    await A.getByText('훌훌 털어놓기', { exact: true }).click(); await wait(A, 2000);
+    ok('offline notice', (await A.getByText(/인터넷이 끊긴 것 같아요/).count()) === 1 && (await box.inputValue()) === body);
+    A.removeAllListeners('dialog'); A.on('dialog', (d) => { A.lastDialog = d.message(); d.dismiss(); });
+    await A.ctx.unroute('**/rest/v1/**'); await wait(A, 9500);
+    ok('back online asks', /다시 연결됐어요/.test(A.lastDialog || ''));
+    A.removeAllListeners('dialog'); A.on('dialog', (d) => { A.lastDialog = d.message(); d.accept(); });
     await go(A, '/world', 800); await go(A, '/write', 1200);
     ok('draft kept', (await A.locator('textarea').first().inputValue()) === body);
     await A.getByText('훌훌 털어놓기', { exact: true }).click(); await wait(A, 2500);
@@ -58,10 +75,28 @@ const wait = (p, ms = 1500) => p.waitForTimeout(ms);
     await go(B, '/country/KR', 2500);
     ok('other user sees post', (await B.getByText(body + ' (고침)').count()) === 1);
     await B.getByRole('button', { name: /^나도 그래요/ }).first().click(); await wait(B);
+    // 위기 표현이 든 글은 상담 화면을 먼저 보여 줘요
+    await go(A, '/write', 1200);
+    await A.locator('textarea').first().fill('[test] 요즘 너무 힘들어서 죽고 싶다는 생각이 들어');
+    await A.getByText('훌훌 털어놓기', { exact: true }).click(); await wait(A, 2000);
+    ok('crisis screen', A.url().endsWith('/crisis') && (await A.getByText('109').count()) >= 1);
+    await A.getByText('그래도 올릴게요', { exact: true }).click(); await wait(A, 3000);
+    ok('crisis post anyway', A.url().endsWith('/posted'));
+    // 신고 창: 미리 고른 이유가 없고, 고르기 전엔 버튼이 눌리지 않아요
+    await go(B, '/country/KR', 2500);
+    await B.getByRole('button', { name: '신고·숨기기' }).first().click(); await wait(B);
+    ok('report sheet no preselect', (await B.getByRole('button', { name: '신고하기' }).getAttribute('aria-disabled')) === 'true');
+    await B.getByText('이 사람 글은 모두 안 볼래요').click(); await B.getByText('차단하기', { exact: true }).click(); await wait(B, 2500);
+    await go(B, '/country/KR', 2500);
+    ok('blocked author hidden', (await B.getByText(/\[test\]/).count()) === 0);
+    // 내 글 내보내기
+    await go(A, '/settings', 1500);
+    const dl = A.waitForEvent('download'); await A.getByText('내 글 내보내기', { exact: true }).click();
+    ok('export', (fs.readFileSync(await (await dl).path(), 'utf8').match(/\[test\]/g) || []).length === 2);
     await go(A, '/world', 800); await go(A, '/me', 2500);
     ok('new likes banner', (await A.getByText(/새 공감 1개가 왔어요/).count()) === 1);
     // 해결 → 해결된 이야기 + 회고
-    await A.getByText('이제 괜찮아요').first().click(); await wait(A, 2000);
+    await A.getByText('이제 괜찮아요').last().click(); await wait(A, 2000); // 맨 아래가 처음 쓴 글이에요
     ok('recap', (await A.getByText(/해결됐어요$/).count()) >= 1);
     await A.screenshot({ path: OUT + '/me.png' });
     await go(A, '/topic/resolved');

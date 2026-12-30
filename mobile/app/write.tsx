@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { FRIENDLY } from '../src/api';
+import { FRIENDLY, isOnline } from '../src/api';
 import { Button, Chip, Icon, IconButton, Txt } from '../src/components/ui';
 import { countryName, TOPICS } from '../src/data/mock';
 import { looksLikeCrisis } from '../src/safety';
@@ -26,6 +26,7 @@ export default function Write() {
   const editing = !!draft.editId;
   const country = countryName(app.country);
   const [sending, setSending] = useState(false);
+  const [waitNet, setWaitNet] = useState(false); // 인터넷이 끊겨 못 올렸으면, 다시 연결될 때 올릴지 물어봐요
 
   const submit = async () => {
     if (!text.trim() || sending) return;
@@ -40,6 +41,7 @@ export default function Write() {
       } else router.replace('/posted');
     } catch (e) {
       const msg = (e as Error).message;
+      if (msg === FRIENDLY.offline) return setWaitNet(true);
       const banned = msg === FRIENDLY.banned; // 정지됐으면 이의 제기할 곳(문의하기)을 같이 알려 줘요
       // 웹에서는 Alert 가 안 떠서 브라우저 알림으로
       if (Platform.OS === 'web') banned ? window.confirm(msg + tr('\n\n문의하기로 갈까요?', '\n\nGo to Contact?', '\n\nお問い合わせに進みますか？')) && router.push('/contact') : window.alert(msg);
@@ -48,6 +50,21 @@ export default function Write() {
       setSending(false);
     }
   };
+
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  useEffect(() => {
+    if (!waitNet) return;
+    const t = setInterval(async () => {
+      if (!(await isOnline())) return;
+      clearInterval(t);
+      setWaitNet(false);
+      const q = tr('다시 연결됐어요. 지금 올릴까요?', "You're back online. Post it now?", 'つながりました。今投稿しますか？');
+      if (Platform.OS === 'web') window.confirm(q) && submitRef.current();
+      else Alert.alert(q, undefined, [{ text: tr('나중에', 'Later', 'あとで'), style: 'cancel' }, { text: tr('올리기', 'Post', '投稿する'), onPress: () => submitRef.current() }]);
+    }, 8000);
+    return () => clearInterval(t);
+  }, [waitNet]);
 
   return (
     <SafeAreaView style={styles.root}>
@@ -142,7 +159,12 @@ export default function Write() {
         </ScrollView>
 
         <View style={{ gap: 10, paddingBottom: 8 }}>
-          <Button label={sending ? tr('보내는 중…', 'Sending…', '送信中…') : editing ? tr('고치기', 'Save', '保存') : tr('훌훌 털어놓기', 'Let it out', 'そっと打ち明ける')} onPress={submit} style={{ height: 56, opacity: sending || !text.trim() ? 0.6 : 1 }} />
+          {waitNet && (
+            <Txt size={13} color={colors.accent} style={{ textAlign: 'center', lineHeight: 20 }} accessibilityLiveRegion="polite">
+              {FRIENDLY.offline} {tr('다시 연결되면 올릴지 물어볼게요.', "We'll ask to post it when you're back online.", '再びつながったら投稿するかお聞きします。')}
+            </Txt>
+          )}
+          <Button label={sending ? tr('보내는 중…', 'Sending…', '送信中…') : editing ? tr('고치기', 'Save', '保存') : tr('훌훌 털어놓기', 'Let it out', 'そっと打ち明ける')} onPress={submit} disabled={sending || !text.trim()} style={{ height: 56 }} />
           <Txt size={12} color={colors.muted} style={{ textAlign: 'center' }}>
             {tr('힘든 표현이 있으면 올리기 전에 도움받을 곳을 먼저 알려 드려요', 'If it sounds like you are struggling, we show where to get help before posting', 'つらそうな言葉があれば、投稿前に相談先をお知らせします')}
           </Txt>

@@ -3,9 +3,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 // 글꼴은 쓰는 굵기만 하나씩 가져와요 (묶음 전체를 가져오면 안 쓰는 굵기 4개, 약 11MB가 앱에 같이 실려요)
 import { Jua_400Regular } from '@expo-google-fonts/jua/400Regular';
-import { IBMPlexSansKR_400Regular } from '@expo-google-fonts/ibm-plex-sans-kr/400Regular';
-import { IBMPlexSansKR_500Medium } from '@expo-google-fonts/ibm-plex-sans-kr/500Medium';
-import { IBMPlexSansKR_700Bold } from '@expo-google-fonts/ibm-plex-sans-kr/700Bold';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -19,9 +16,10 @@ import { LANG, tr } from '../src/i18n';
 
 export default function RootLayout() {
   const [loaded] = useFonts({
-    IBMPlexSansKR_400Regular,
-    IBMPlexSansKR_500Medium,
-    IBMPlexSansKR_700Bold,
+    // 한국어 본문 글꼴은 자주 쓰는 한글 2350자만 남긴 파일이에요 (scripts/subset-ko-font.py)
+    IBMPlexSansKR_400Regular: require('../assets/fonts/IBMPlexSansKR_400Regular.ttf'),
+    IBMPlexSansKR_500Medium: require('../assets/fonts/IBMPlexSansKR_500Medium.ttf'),
+    IBMPlexSansKR_700Bold: require('../assets/fonts/IBMPlexSansKR_700Bold.ttf'),
     Jua_400Regular,
     // 일본어 글꼴은 자주 쓰는 글자만 남긴 파일이에요 (scripts/subset-ja-font.py)
     ...(LANG === 'ja' ? { MPLUSRounded1c_400Regular: require('../assets/fonts/MPLUSRounded1c_400Regular.ttf'), MPLUSRounded1c_800ExtraBold: require('../assets/fonts/MPLUSRounded1c_800ExtraBold.ttf') } : {}),

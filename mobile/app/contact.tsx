@@ -49,7 +49,7 @@ export default function Contact() {
           placeholderTextColor={colors.placeholder}
           style={styles.input}
         />
-        <Button label={sending ? tr('보내는 중…', 'Sending…', '送信中…') : tr('보내기', 'Send', '送信')} variant="accent" onPress={send} style={!text.trim() ? { opacity: 0.5 } : undefined} />
+        <Button label={sending ? tr('보내는 중…', 'Sending…', '送信中…') : tr('보내기', 'Send', '送信')} variant="accent" onPress={send} disabled={!text.trim() || sending} />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
