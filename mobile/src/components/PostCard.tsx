@@ -71,13 +71,14 @@ export function PostCard({ p, lang, onReact, showCountry }: { p: FeedPost; lang:
             <Pressable
               key={k}
               accessibilityRole="button"
-              accessibilityState={{ selected: on }}
+              disabled={p.mine}
+              accessibilityState={{ selected: on, disabled: p.mine }}
               accessibilityLabel={`${label} ${n}`}
               onPress={() => {
                 if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
                 onReact(heavy && p.my_reaction ? p.my_reaction : k);
               }}
-              style={({ pressed }) => [styles.react, on && styles.reactOn, pressed && { opacity: 0.8 }]}
+              style={({ pressed }) => [styles.react, on && styles.reactOn, p.mine && { opacity: 0.5 }, pressed && { opacity: 0.8 }]}
             >
               {heavy ? <Mongle mood="calm" size={22} /> : <Icon name={ICON[k]} size={15} color={on ? colors.bg : colors.textSoft} />}
               <Txt weight="medium" size={12} color={on ? colors.bg : colors.textSoft}>

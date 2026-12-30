@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -62,10 +62,13 @@ export default function TopicFeed() {
     });
   };
   const name = TOPICS.find((x) => x.id === topic)![lang];
+  // 주제를 바꾸면 같은 화면이 재사용돼 스크롤 위치가 남아서, 맨 위로 올려요
+  const scroll = useRef<{ scrollTo: (o: { y: number; animated: boolean }) => void }>(null);
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [id]);
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120, gap: 12 }}>
+      <ScrollView ref={scroll as never} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120, gap: 12 }}>
         <IconButton label={t.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/world'))} style={{ marginLeft: -12 }}>
           <Icon name="back" />
         </IconButton>
