@@ -45,6 +45,7 @@ export const FRIENDLY: Record<string, string> = {
   'bad words': tr('다른 사람을 공격하거나 비하하는 표현은 올릴 수 없어요. 표현을 바꿔 주세요.', 'Words that attack or demean others can\'t be posted. Please rephrase.', '他の人を攻撃したり見下したりする言葉は投稿できません。言い方を変えてください。'),
   banned: tr('운영 정책에 어긋나는 글이 있어 이 기기에서는 글쓰기가 멈췄어요. 잘못된 것 같으면 문의해 주세요.', 'Posting is paused on this device because of a post that broke our rules. If you think this is a mistake, please contact us.', 'ルールに反する投稿があったため、この端末からの投稿は停止されています。間違いだと思う場合はお問い合わせください。'),
   'too many posts, try again later': tr('잠깐 쉬었다가 다시 올려 주세요. (1시간에 10개까지)', 'Take a short break and try again. (Up to 10 posts an hour)', '少し休んでからもう一度投稿してください。（1時間に10件まで）'),
+  'own post': tr('내 글에는 공감할 수 없어요.', "You can't react to your own post.", '自分の投稿にはリアクションできません。'),
   'too many reactions': tr('공감을 너무 빨리 보내고 있어요. 잠깐 쉬었다가 다시 보내 주세요.', 'You\'re reacting very fast. Take a short break and try again.', 'リアクションが速すぎます。少し休んでからもう一度どうぞ。'),
   'too many edits, try again later': tr('글은 1시간에 10번까지 고칠 수 있어요. 잠깐 뒤에 다시 고쳐 주세요.', 'You can edit a post up to 10 times an hour. Try again a bit later.', '投稿の編集は1時間に10回までです。少し時間をおいてからどうぞ。'),
   'contact info': tr('전화번호·이메일·링크·SNS 아이디는 올릴 수 없어요. 익명을 지키고 광고를 막기 위해서예요.', "Phone numbers, emails, links and social media IDs can't be posted. This keeps everyone anonymous and stops spam.", '電話番号・メール・リンク・SNSのIDは投稿できません。匿名を守り、広告を防ぐためです。'),

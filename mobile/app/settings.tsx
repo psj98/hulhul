@@ -197,7 +197,7 @@ export default function Settings() {
             <Switch
               accessibilityLabel={tr('공감 알림', 'Reaction notifications', 'リアクション通知')}
               value={app.notify}
-              onValueChange={(v) => app.setNotify(v).catch((e: Error) => Alert.alert(tr('알림을 바꾸지 못했어요', "Couldn't change notifications", '通知を変更できませんでした'), e.message))}
+              onValueChange={(v) => app.setNotify(v).catch((e: Error) => (Platform.OS === 'web' ? window.alert(e.message) : Alert.alert(tr('알림을 바꾸지 못했어요', "Couldn't change notifications", '通知を変更できませんでした'), e.message)))}
               trackColor={{ true: colors.accent, false: colors.border }}
               thumbColor={app.notify ? colors.bg : colors.text}
             />

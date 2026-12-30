@@ -83,13 +83,13 @@ export default function Posted() {
         <View style={{ flex: 1, gap: 2 }}>
           <Txt weight="medium">{tr('공감을 받으면 알려 드릴까요?', 'Want a notification when people react?', 'リアクションが届いたら通知しますか？')}</Txt>
           <Txt size={13} color={colors.muted}>
-            {tr('하루에 한 번만 모아서 알려 드려요', 'Just once a day, all together', '1日1回まとめてお知らせします')}
+            {tr('공감은 하루에 한 번 모아서, 오래 안 오면 안부를 한 번만 물어요', 'Reactions once a day, plus one check-in if you have been away', 'リアクションは1日1回まとめて、しばらく来ないときは一度だけ様子を伺います')}
           </Txt>
         </View>
         <Switch
           accessibilityLabel={tr('공감 알림', 'Reaction notifications', 'リアクション通知')}
           value={app.notify}
-          onValueChange={(v) => app.setNotify(v).catch((e: Error) => Alert.alert(tr('알림을 바꾸지 못했어요', "Couldn't change notifications", '通知を変更できませんでした'), e.message))}
+          onValueChange={(v) => app.setNotify(v).catch((e: Error) => (Platform.OS === 'web' ? window.alert(e.message) : Alert.alert(tr('알림을 바꾸지 못했어요', "Couldn't change notifications", '通知を変更できませんでした'), e.message)))}
           trackColor={{ true: colors.accent, false: colors.border }}
           thumbColor={app.notify ? colors.bg : colors.text}
         />
