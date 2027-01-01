@@ -24,6 +24,14 @@ export function Globe({ width, bubbles, onOpen }: { width: number; bubbles: Bubb
   const spin = useRef(new Animated.Value(0)).current; // 저절로 도는 양
   const drag = useRef(new Animated.Value(0)).current; // 손으로 민 양
   const base = useRef(0);
+  const box = useRef<{ measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => void }>(null);
+  // 몽글이 밖으로 가려진 스티커는 안 눌리게: 누른 자리가 몸(대략 타원) 안일 때만 열어요
+  const openIfInside = (b: Bubble, px: number, py: number) =>
+    box.current?.measureInWindow((x, y, w, h) => {
+      const nx = (px - x) / w - 0.5;
+      const ny = (py - y) / h - 0.49;
+      if ((nx * nx) / 0.25 + (ny * ny) / 0.24 <= 0.9) onOpen(b);
+    });
   useEffect(() => {
     if (isCalm()) return;
     const l = Animated.loop(Animated.timing(spin, { toValue: -mw, duration: 90000, easing: Easing.linear, useNativeDriver: native }));
@@ -59,7 +67,7 @@ export function Globe({ width, bubbles, onOpen }: { width: number; bubbles: Bubb
             key={b.id}
             accessibilityRole="button"
             accessibilityLabel={tr(`${b.name} 걱정 ${b.count}개`, `${b.name}, ${b.count} worries`, `${b.name} 心配${b.count}件`)}
-            onPress={() => onOpen(b)}
+            onPress={(e) => openIfInside(b, e.nativeEvent.pageX, e.nativeEvent.pageY)}
             style={{ position: 'absolute', left: s.x * k - r, top: s.y * k - r, width: r * 2, height: r * 2 }}
             contentStyle={{ flex: 1, borderRadius: r, borderWidth: 2.5, borderColor: '#FFFFFF', backgroundColor: colors.blobs[s.color], alignItems: 'center', justifyContent: 'center', transform: [{ rotate: `${(s.x % 7) - 3}deg` }] }}
           >
@@ -72,7 +80,7 @@ export function Globe({ width, bubbles, onOpen }: { width: number; bubbles: Bubb
     </View>
   );
   return (
-    <View {...pan.panHandlers} style={{ width, height, overflow: 'hidden' }}>
+    <View ref={box as never} {...pan.panHandlers} style={{ width, height, overflow: 'hidden' }}>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.blobs[0] }]} />
       <Animated.View style={{ position: 'absolute', top: (height - mh) / 2 + height * 0.04, flexDirection: 'row', transform: [{ translateX: x }] }}>
         {sheet(true)}
